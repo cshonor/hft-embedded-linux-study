@@ -282,8 +282,9 @@
 | 外P | 陈硕 PNP / muduo 实战 | [04-cpp/M4-cpp-network-programming/](./04-cpp/M4-cpp-network-programming/) · [PNP 笔记](https://github.com/cshonor/Computer-Networking/tree/main/PNP) | **`04` C++ M1 之后** |
 | 外B | UNIX Network Programming Vol.1 — Stevens | [03.5-unix-network-api/](./03.5-unix-network-api/) · [笔记](https://github.com/cshonor/Computer-Networking/tree/main/UNP_Vol1) | PNP **之后** |
 | 外A | TCP/IP Illustrated Vol.1 — Stevens | [11-tcpip-protocols/](./11-tcpip-protocols/) · [笔记](https://github.com/cshonor/Computer-Networking/tree/main/TCP-IP-Volume1-Protocols) | UNP **之后**，Rosen **之前** |
+| 外A2 | TCP/IP Illustrated Vol.2 — Wright & Stevens（实现，4.4BSD/Net/3） | [11.2-tcpip-implementation/](./11.2-tcpip-implementation/)（31 章笔记已入本仓） | 卷一 **之后**，Rosen **之前**（先懂协议、再看 BSD 代码、再看 Linux） |
 
-> **不要整本迁入本仓库。** 分工：**PNP** = 动手实验；**UNP** = API；**TCP/IP** = 协议；**Rosen** = 内核实现。详见 [HFT-READING-ROADMAP.md](./HFT-READING-ROADMAP.md)。
+> **不要整本迁入本仓库**（卷二例外：31 章实现笔记已在本仓 `11.2/`，为卷一协议笔记的配套）。分工：**PNP** = 动手实验；**UNP** = API；**TCP/IP 卷一** = 协议；**TCP/IP 卷二** = BSD 实现；**Rosen** = Linux 内核实现。详见 [HFT-READING-ROADMAP.md](./HFT-READING-ROADMAP.md)。
 
 ---
 

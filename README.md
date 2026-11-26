@@ -37,6 +37,7 @@ git clone https://github.com/cshonor/hft-embedded-linux-study.git
 | **09** | [device-drivers-dt](./09-device-drivers-dt/) | 驱动 + 设备树 | 5A |
 | **10** | [motion-control](./10-motion-control/) | PID / 姿态 / 飞控（兴趣） | 5A/6 |
 | **11** | [tcpip-protocols](./11-tcpip-protocols/) | TCP/IP 协议（Stevens 卷一） | 5B |
+| **11.2** | [tcpip-implementation](./11.2-tcpip-implementation/) | TCP/IP 实现（卷二 · Wright & Stevens · 4.4BSD/Net/3 · 31 章） | 5B |
 | **11.5** | [wireshark-packet-analysis](./11.5-wireshark-packet-analysis/) | 抓包分析实战 | 5B |
 | **12** | [kernel-networking](./12-kernel-networking/) | 内核网络栈（Rosen） | 5B |
 | **12.5** | [modern-networking](./12.5-modern-networking/) | 现代网络：XDP / eBPF / io_uring | 5B |

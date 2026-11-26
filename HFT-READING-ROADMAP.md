@@ -91,19 +91,20 @@
 
 ---
 
-## 二、外部仓库书目（UNP + TCP/IP 卷一）
+## 二、外部仓库书目（UNP + TCP/IP 卷一/卷二）
 
 ### 要不要「搬」到本仓库？
 
-**结论：不建议把整本书笔记复制过来。**
+**结论：卷一/UNP 不建议整本搬；卷二（实现）已按 31 章笔记入本仓。**
 
 | 方案 | 说明 |
 |------|------|
-| ✅ **推荐** | 笔记留在 [Computer-Networking](https://github.com/cshonor/Computer-Networking)；本仓库 [`11-tcpip-protocols/`](./11-tcpip-protocols/)、[`03.5-unix-network-api/`](./03.5-unix-network-api/) 做**索引 + HFT 裁剪清单** |
+| ✅ **推荐** | 卷一/UNP 笔记留在 [Computer-Networking](https://github.com/cshonor/Computer-Networking)；本仓库 [`11-tcpip-protocols/`](./11-tcpip-protocols/)、[`03.5-unix-network-api/`](./03.5-unix-network-api/) 做**索引 + HFT 裁剪清单** |
+| ✅ **卷二例外** | [`11.2-tcpip-implementation/`](./11.2-tcpip-implementation/) 已入本仓：4.4BSD-Lite 实现的 31 章笔记，是卷一协议笔记的配套（协议 ↔ 代码），不与 Rosen 的 Linux 实现重复 |
 | ⚠️ 可选 | 只把「HFT 必读章节」的笔记摘要链过来，不要 duplicate 全书 |
-| ❌ 不推荐 | 整本迁移 — 与 Rosen / CSAPP Ch11 重叠，且双倍维护 |
+| ❌ 不推荐 | 卷一整本迁移 — 与卷二/Rosen 重叠，且双倍维护 |
 
-**为什么不漏：** Rosen 讲**内核怎么收发包**；UNP 讲**用户态怎么调 Socket**；TCP/IP 卷一讲**线上字节长什么样**。HFT 三条都要，但分属不同层，各读裁剪章节即可。
+**为什么不漏：** Rosen 讲**Linux 内核怎么收发包**；UNP 讲**用户态怎么调 Socket**；TCP/IP 卷一讲**线上字节长什么样**；TCP/IP 卷二讲**BSD 内核里代码怎么写**。HFT 四条都要，但分属不同层，各读裁剪章节即可。
 
 > 笔记仓库：[cshonor/Computer-Networking](https://github.com/cshonor/Computer-Networking) · TCP/IP → [`TCP-IP-Volume1-Protocols/`](https://github.com/cshonor/Computer-Networking/tree/main/TCP-IP-Volume1-Protocols) · UNP → [`UNP_Vol1/`](https://github.com/cshonor/Computer-Networking/tree/main/UNP_Vol1)
 

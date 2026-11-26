@@ -74,6 +74,7 @@ BOOKS = [
     _b("03.6-userspace-debugging", "用户态调试", "gdb / strace / valgrind / sanitizer / perf", "sysprog"),
     # ---- 网络协议 · 内核网络 ----
     _b("11-tcpip-protocols", "TCP/IP 详解", "卷一 协议 · 中文笔记", "network"),
+    _b("11.2-tcpip-implementation", "TCP/IP 卷二 · 实现", "Wright & Stevens · 4.4BSD/Net/3 · 31 章笔记", "network"),
     _b("11.5-wireshark-packet-analysis", "Wireshark 抓包分析", "包分析实践 · 全 13 章", "network"),
     _b("11.5-wireshark-packet-analysis/hft-scenarios", "抓包 · HFT 场景", "低延迟 TCP 延迟 / 卸载 / bypass 实战", "network"),
     _b("11.5-wireshark-packet-analysis/cheatsheet", "抓包 · 速查表", "安装验证与常用命令笔记", "network"),
