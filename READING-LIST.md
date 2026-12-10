@@ -288,6 +288,18 @@
 
 ---
 
+## 补充：用户态调试（`03.6` 文件夹）
+
+> 笔记目录：[03.6-userspace-debugging/](./03.6-userspace-debugging/) · 模块定位与参考书目：[模块 README](./03.6-userspace-debugging/README.md) · **主书 18 章精读/选读/跳读裁剪 → [BOOK-MAP.md](./03.6-userspace-debugging/BOOK-MAP.md)**
+
+> **主书：《高效 C/C++ 调试》**（严琦、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717）。中文原创、现代，覆盖 ASan / rr / eBPF / perf / strace / Core Analyzer / GDB Python 扩展，与 `03.6` 七章「崩溃 / 内存 / 并发 / 行为 / 性能 / 实战」对齐；命令权威由 GDB、LLVM Sanitizer、valgrind、strace、perf、rr 官方手册补。
+> **读法：双轴，不重排目录。** 模块按「症状」组织 7 章作上手主干，主书按「底层机制 + 工具」组织 18 章作原理纵深，两根轴正交；18 章逐章映射、11 个实战故事归位与「书里没有、模块补了什么」集中在 `BOOK-MAP.md`，此处不重复，避免两处维护。
+> **裁剪摘要：** 🔴 精读 10 章（`1/3/5/6/7/8/10/12/14/18`）· 🟡 选读 4 章（`2/9/11/16`）· ⚪ 跳读 4 章（`4/13/15/17` —— C++ 对象布局 / 崩溃上报 / 协程 / 容器，对纯 C 嵌入式与 HFT 主线冗余）· 附录 A/B/C 全跳。
+
+**HFT 产出：** 崩溃（core + gdb）、内存（ASan / valgrind）、并发（TSan / rr）、行为（strace）、性能（perf）五类症状的分诊与工具选型 —— 直接支撑[能力阶梯 L0–L5 的「调试技术」列](./README.md)，这也是「正确性 → 性能 → 持续观测」三层顺序的第一层。
+
+---
+
 ## 补充：C++ 学习链（`04` 文件夹）
 
 > 笔记正文：[04-cpp/](./04-cpp/)（自 [cpp-learning-notes](https://github.com/cshonor/cpp-learning-notes) 复制）· 里程碑：[OUTLINE.md](./04-cpp/OUTLINE.md)

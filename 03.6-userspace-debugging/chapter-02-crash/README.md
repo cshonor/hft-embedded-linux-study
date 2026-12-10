@@ -8,6 +8,23 @@
 
 ---
 
+## 📖 对应主书章节
+
+> 主书《高效 C/C++ 调试》（严琦、卢宪廷 · 清华社 2024）。章节号/页码逐字核自[官方目录](https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=10204101)；全局 18 章映射见 [BOOK-MAP](../BOOK-MAP.md)。
+
+| 书章 | 书里给什么 | 本模块怎么接 |
+|------|------------|--------------|
+| **Ch1** 调试符号和调试器 · p1 | `1.1` 调试符号 / DWARF 格式、`1.4.6` 断点不工作 | [2.1 gdb 入门与调试信息](notes/01-gdb-intro-build.md)、[2.2 断点与观察点](notes/02-breakpoints.md) |
+| **Ch5** 优化后的二进制 · p102 | `5.1` 调试版与发行版的区别、`5.3.4` 函数调用习惯、`5.4` 分析优化后的代码 | [2.7 Debug 构建 vs Release 构建](notes/07-debug-vs-release-build.md)、[2.3 栈帧与回溯](notes/03-stack-backtrace.md) —— 正对「`-O0` 下全对、一上线就崩」 |
+| **Ch6** 进程镜像 · p142 | `6.1` ELF 格式、`6.3.10` 核心转储文件格式、`6.3.11` 核心转储文件分析工具 | [2.4 core 生成配置](notes/04-core-dump-config.md)、[2.5 加载 core 回溯](notes/05-load-core-backtrace.md)、[2.6 深入内存分析](notes/06-analyze-corrupted-memory.md) |
+| **Ch11** Core Analyzer · p236 | 水平 / 垂直搜索、内存模式分析、堆遍历 | 2.6 用 gdb `x/` 达成同类目的 —— **工具不同、思路相通**，Core Analyzer 是作者自研工具 |
+
+> **读法**：书 **Ch1 / Ch5 / Ch6 精读**，Ch11 选读；书讲 DWARF 与 core 格式，但**不讲编译选项等级、不讲 `core_pattern` 怎么配**。
+
+> **本模块额外补的（书里没有）**：2.1 引 GCC 官方 `-g0..-g3` 四级逐字口径 + `-g3` 宏实验（`info macro` / 作用域）；2.4 的 `ulimit -c` / `core_pattern` / `systemd-coredump` 配置；[4.4 ELF 与 DWARF](../../01.7-platform-toolchain/04-linux-gnu/4.4-ELF与DWARF.md) 的「调试段不占固件 Flash」辨误；`2.0′` 零起点解剖课与 `code/c2_2_backtrace.c` 的 `-O0` 10 帧 / `-O2` 6 帧实测。
+
+---
+
 ## 小节索引
 
 | 小节 | 笔记文件 |

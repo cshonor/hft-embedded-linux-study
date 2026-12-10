@@ -8,6 +8,22 @@
 
 ---
 
+## 📖 对应主书章节
+
+> 主书《高效 C/C++ 调试》（严琦、卢宪廷 · 清华社 2024）。章节号/页码逐字核自[官方目录](https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=10204101)；全局 18 章映射见 [BOOK-MAP](../BOOK-MAP.md)。
+
+| 书章 | 书里给什么 | 本模块怎么接 |
+|------|------------|--------------|
+| **Ch12.1** strace · p247 | `12.1.1` 常用功能、`12.1.2` 常用附加选项（约 2 页） | [5.1 strace 入门](notes/01-strace-basics.md)、[5.2 strace 实战分析](notes/02-strace-practical-analysis.md)（`-c` 统计 / `-f` 子进程 / `-p` attach） |
+| **Ch12.2** 实战故事 7：僵尸进程 · p248 | 遇到难题 → 揭示 bug 的真相 | 5.2 的 `-f` 子进程追踪；配合 [03 TLPI Ch26 监控子进程](../../03-linux-userspace-api/chapter-26-monitoring-child-processes/README.md) |
+| **Ch6.3.5 / 6.3.7** 拦截 / 预先加载代理函数 · p158 | 进程映射表里的拦截与 `LD_PRELOAD` 代理 | [5.3 ltrace 库调用追踪](notes/03-ltrace-library-calls.md)（PLT/GOT 拦截原理） |
+
+> **读法**：书 strace 只有约 2 页，**Ch5 五篇是它的系统化展开**；书没有 ltrace、没有 attach 运行中进程的专节。
+
+> **本模块额外补的**：[5.4 attach 运行中进程](notes/04-attach-running-process.md)（gdb `-p` / `ptrace` 权限 / fork 跟随）；`5.0′` 零起点三段式读法（卡住行识别）；3 份可跑 demo（`write` 三种缓冲模式、`open`/`read` 的 errno 与返回值、`read` 三种返回语义）—— 在容器里跑不了 strace，但**输出的语义可以实测**。
+
+---
+
 ## 小节索引
 
 | 小节 | 笔记文件 |

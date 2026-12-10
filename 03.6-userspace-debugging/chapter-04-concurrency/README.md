@@ -8,6 +8,21 @@
 
 ---
 
+## 📖 对应主书章节
+
+> 主书《高效 C/C++ 调试》（严琦、卢宪廷 · 清华社 2024）。章节号/页码逐字核自[官方目录](https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=10204101)；全局 18 章映射见 [BOOK-MAP](../BOOK-MAP.md)。
+
+| 书章 | 书里给什么 | 本模块怎么接 |
+|------|------------|--------------|
+| **Ch7** 调试多线程程序 · p171 | `7.1` 竞争条件、`7.2` 它是竞争条件吗、`7.3` 调试竞争条件、`7.4` **实战故事 5**、`7.5` 死锁 | [4.1 多线程调试](notes/01-thread-debugging.md)（`thread apply all bt` 看全线程现场）、[4.3 TSan / Helgrind](notes/03-threadsanitizer.md)、[4.0′ 第一次数据竞争](notes/00-first-tsan-race.md) |
+| **Ch8.4** 逆向调试 · p190 | `8.4.1` rr：Record and Replay、`8.4.2` rr 注意事项 | [4.2 rr 可逆调试](notes/02-rr-reversible-debugging.md) —— 书与本模块唯一完全对齐的一节 |
+
+> **读法**：书 **Ch7 + Ch8.4 精读**。书用 gdb 手工调竞态，**本模块补的是自动检测工具 TSan / Helgrind**，这是书没有的一层。
+
+> **本模块额外补的**：`code/c4_1_data_race.c` 同一件事四种写法（裸自增静默丢 **50%** 更新、退出码仍是 0）；`code/c4_2_deadlock.c` 确定性 AB-BA 死锁 + `pthread_mutex_timedlock` 看门狗自证；HFT「偶发错单先怀疑竞态」的分诊口径。
+
+---
+
 ## 小节索引
 
 | 小节 | 笔记文件 |

@@ -8,6 +8,23 @@
 
 ---
 
+## 📖 对应主书章节
+
+> 主书《高效 C/C++ 调试》（严琦、卢宪廷 · 清华社 2024）。章节号/页码逐字核自[官方目录](https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=10204101)；全局 18 章映射见 [BOOK-MAP](../BOOK-MAP.md)。
+
+| 书章 | 书里给什么 | 本模块怎么接 |
+|------|------------|--------------|
+| **Ch2** 堆数据结构 · p29 | `2.1` ptmalloc / TCMalloc / 多个堆、`2.2` 利用堆元数据 | 书讲「堆块长什么样」，本模块讲「怎么用工具抓越界」；堆布局底层补 [01-c-language 自实现 malloc](../../01-c-language/)（顶层 README L0） |
+| **Ch3** 内存损坏 · p43 | `3.1` 溢出与下溢 / 访问释放的内存 / 使用未初始化的值、`3.2` 调试内存损坏与工具箱、**实战故事 2/3** | [3.1 valgrind](notes/01-valgrind-memcheck.md)、[3.2 ASan](notes/02-addresssanitizer.md)、[3.3 UBSan](notes/03-undefinedbehaviorsanitizer.md) |
+| **Ch10** 内存调试工具 · p207 | `10.2` Google Address Sanitizer、`10.3` AccuTrak、`10.5` **实战故事 6** | [3.0′ 第一次读 ASan 报告](notes/00-first-asan-report.md)（报告四段式逐行读）、3.2 |
+| **Ch14** 内存泄漏 · p269 | 为什么 RAII 是基石、分析、调试内存泄漏 | 3.1 valgrind memcheck 泄漏定位、[Ch7 7.4 泄漏实战](../chapter-07-case-study/) |
+
+> **读法**：书 **Ch3 / Ch10 / Ch14 精读**，Ch2 选读；**书没系统讲 valgrind、没有 UBSan 专章**，这三样是本模块的主场。
+
+> **本模块额外补的**：三工具（valgrind / ASan / UBSan）选型速记表；`code/c3_1_mem_bugs.c` 五个内存错误一个程序；**`-O1` 会把 case 3 的 UAF 优化掉、exit 0、零报告**的实测（书里没有优化等级这一层）；`3.0′` 零起点 ASan 报告解剖课。
+
+---
+
 ## 小节索引
 
 | 小节 | 笔记文件 |

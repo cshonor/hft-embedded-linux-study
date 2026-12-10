@@ -6,6 +6,21 @@
 
 ---
 
+## 📖 对应主书章节
+
+> 主书《高效 C/C++ 调试》（严琦、卢宪廷 · 清华社 2024）。章节号/页码逐字核自[官方目录](https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=10204101)；全局 18 章映射见 [BOOK-MAP](../BOOK-MAP.md)。
+
+| 书章 | 书里给什么 | 本模块怎么接 |
+|------|------------|--------------|
+| **Ch12.3** Perf · p249 | Perf 简介（约 1 页） | [6.1 perf 基础采样](notes/01-perf-basics.md)、[6.0′ 第一次看热点](notes/00-first-perf.md) |
+| **Ch12.4** eBPF · p250 | 准备环境 / 编写代码 / 编译程序 / 加载和运行程序 | 本模块只到 perf 入门；eBPF 深入交 [06.7 BPF 可观测](../../06.7-bpf-observability/)，系统级性能交 [06.6.5 性能之巅](../../06.6.5-systems-performance/) |
+
+> **读法**：书 **Ch12.3 / 12.4 选读**（各几页，只作引子）；本模块 Ch6 是「用 perf 快速定位热点」的入门技能，不是系统级性能分析。
+
+> **本模块额外补的**：[6.2 火焰图](notes/02-flamegraph.md) 调用链可视化；`code/c6_2_self_sampler.c` 不装 perf、自己在进程内用 `setitimer(ITIMER_PROF)` + `SIGPROF` + `backtrace()` 走完采样三步，输出 `slow_sqrt` 占 **87.8%** 的热点表与 folded 折叠栈格式；`code/c6_1_cache_miss.c` 只改访存顺序慢 **11.2 倍**的实测。
+
+---
+
 ## 小节索引
 
 | 小节 | 笔记文件 |
