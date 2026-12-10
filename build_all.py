@@ -60,7 +60,7 @@ BOOKS = [
     # ---- Linux 内核 ----
     _b("05-linux-kernel", "Linux Kernel Development", "Robert Love · LKD 3e 中文笔记", "kernel"),
     _b("05.5-modern-kernel", "现代内核特性", "scheduler / RCU / arm64 / PREEMPT_RT", "kernel"),
-    _b("05.6-kernel-debugging", "内核调试", "printk / kprobes / ftrace / kgdb", "kernel"),
+    _b("05.6-kernel-debugging", "内核调试", "Kaiwan N. Billimoria · Packt 2022《Linux Kernel Debugging》· KASAN/KGDB/Ftrace", "kernel"),
     _b("16-linux-kernel-deep", "Linux 内核深度", "Understanding the Linux Kernel · 深入解析", "kernel"),
     # ---- 内存管理 ----
     _b("06-linux-mm", "Linux 虚拟内存管理", "Mel Gorman ULVM + 附录 A–M 源码导读", "memory"),

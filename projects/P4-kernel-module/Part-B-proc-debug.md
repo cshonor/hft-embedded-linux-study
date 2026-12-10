@@ -9,10 +9,10 @@
 
 | 瞄一眼 | 只要留下印象 |
 |--------|-------------|
-| [08.6 ch03 printk](../../05.6-kernel-debugging/chapter-03-printk/notes/) | printk 日志级别、rate limiting |
-| [08.6 ch05 KASAN](../../05.6-kernel-debugging/chapter-05-memory-debug-1/notes/) | 内存越界/释放后使用检测 |
-| [08.6 ch07 Oops](../../05.6-kernel-debugging/chapter-07-oops/notes/) | 内核崩溃日志怎么读 |
-| [08.6 ch09 Ftrace](../../05.6-kernel-debugging/chapter-09-ftrace/) | 函数级追踪 |
+| [05.6 ch03 printk](../../05.6-kernel-debugging/chapter-03-printk/notes/) | printk 日志级别、rate limiting |
+| [05.6 ch05 KASAN](../../05.6-kernel-debugging/chapter-05-memory-debug-1/notes/) | 内存越界/释放后使用检测 |
+| [05.6 ch07 Oops](../../05.6-kernel-debugging/chapter-07-oops/notes/) | 内核崩溃日志怎么读 |
+| [05.6 ch09 Ftrace](../../05.6-kernel-debugging/chapter-09-ftrace/) | 函数级追踪 |
 | [09 Slab 分配器](../../06-linux-mm/chapter-08-slab-allocator/) | kmalloc 底层 = slab/slub |
 
 ---
@@ -255,11 +255,11 @@ static void bug_null_ptr(void) {
 
 | 卡住了… | 翻这里 |
 |---------|--------|
-| printk 调试 | [08.6 ch03 printk](../../05.6-kernel-debugging/chapter-03-printk/notes/) |
-| KASAN 内存检测 | [08.6 ch05](../../05.6-kernel-debugging/chapter-05-memory-debug-1/notes/) |
-| Oops 日志分析 | [08.6 ch07 Oops](../../05.6-kernel-debugging/chapter-07-oops/notes/) |
-| Ftrace 函数追踪 | [08.6 ch09 Ftrace](../../05.6-kernel-debugging/chapter-09-ftrace/) |
-| Kprobes 动态追踪 | [08.6 ch04 Kprobes](../../05.6-kernel-debugging/chapter-04-kprobes/notes/) |
+| printk 调试 | [05.6 ch03 printk](../../05.6-kernel-debugging/chapter-03-printk/notes/) |
+| KASAN 内存检测 | [05.6 ch05](../../05.6-kernel-debugging/chapter-05-memory-debug-1/notes/) |
+| Oops 日志分析 | [05.6 ch07 Oops](../../05.6-kernel-debugging/chapter-07-oops/notes/) |
+| Ftrace 函数追踪 | [05.6 ch09 Ftrace](../../05.6-kernel-debugging/chapter-09-ftrace/) |
+| Kprobes 动态追踪 | [05.6 ch04 Kprobes](../../05.6-kernel-debugging/chapter-04-kprobes/notes/) |
 
 ---
 
@@ -293,4 +293,4 @@ sudo rmmod chardev
 sudo rm /dev/mydev
 ```
 
-← [P4 索引](./README.md) · [08.6 模块](../../05.6-kernel-debugging/) · [09 模块](../../06-linux-mm/)
+← [P4 索引](./README.md) · [05.6 模块](../../05.6-kernel-debugging/) · [09 模块](../../06-linux-mm/)
