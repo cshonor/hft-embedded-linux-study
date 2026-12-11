@@ -33,24 +33,24 @@ book/
 
 | 章 | 官方标题 | 页 | 读/跳 | 章目录 | 本篇数 | 对应 `symptom/` |
 |----|----------|-----|-------|--------|--------|-----------------|
-| 1 | 调试符号和调试器 | 1 | 🔴 精读 | [01-调试符号和调试器/](./01-调试符号和调试器/README.md) | 5 篇 | Ch2 崩溃 `2.1`/`2.2`、Ch1 `1.5` |
-| 2 | 堆数据结构 | 29 | 🟡 选读 | [02-堆数据结构/](./02-堆数据结构/README.md) | 3 篇 | Ch3 `3.1`/`3.2` |
-| 3 | 内存损坏 | 43 | 🔴 精读 | [03-内存损坏/](./03-内存损坏/README.md) | 5 篇 | Ch3 全章、Ch2 `2.6` |
-| 4 | C++ 对象布局 | 69 | ⚪ 跳读 | [04-对象布局/](./04-对象布局/README.md) | 5 篇 | 无（服务 `../../04-cpp/`） |
-| 5 | 优化后的二进制 | 102 | 🔴 精读 | [05-优化后的二进制/](./05-优化后的二进制/README.md) | 6 篇 | Ch2 `2.7`、Ch6 `6.1` |
-| 6 | 进程镜像 | 142 | 🔴 精读 | [06-进程镜像/](./06-进程镜像/README.md) | 4 篇 | Ch2 `2.4`–`2.6`、Ch5 `5.3` |
-| 7 | 调试多线程程序 | 171 | 🔴 精读 | [07-调试多线程程序/](./07-调试多线程程序/README.md) | 6 篇 | Ch4 全章 |
-| 8 | 更多调试方法 | 180 | 🔴 精读 | [08-更多调试方法/](./08-更多调试方法/README.md) | 5 篇 | Ch1 全章、Ch4 `4.2` |
-| 9 | 拓展调试器能力 | 193 | 🟡 选读 | [09-拓展调试器能力/](./09-拓展调试器能力/README.md) | 3 篇 | Ch2 `2.0`（能力边界） |
-| 10 | 内存调试工具 | 207 | 🔴 精读 | [10-内存调试工具/](./10-内存调试工具/README.md) | 6 篇 | Ch3 `3.2`、Ch7 `7.4` |
-| 11 | Core Analyzer | 236 | 🟡 选读 | [11-Core-Analyzer/](./11-Core-Analyzer/README.md) | 3 篇 | Ch2 `2.6`（gdb `x/` 同类思路） |
-| 12 | 更多调试工具 | 247 | 🔴 精读 | [12-更多调试工具/](./12-更多调试工具/README.md) | 7 篇 | Ch5 全章、Ch6 全章 |
-| 13 | 崩溃发送机制 | 265 | ⚪ 跳读 | [13-崩溃发送机制/](./13-崩溃发送机制/README.md) | 4 篇 | Ch2 `2.4`（本地 core） |
-| 14 | 内存泄漏 | 269 | 🔴 精读 | [14-内存泄漏/](./14-内存泄漏/README.md) | 4 篇 | Ch3 `3.1`、Ch7 `7.4` |
-| 15 | 协程 | 276 | ⚪ 跳读 | [15-协程/](./15-协程/README.md) | 4 篇 | 无（服务 `../../04-cpp/`） |
-| 16 | 远程调试 | 284 | 🟡 选读 | [16-远程调试/](./16-远程调试/README.md) | 3 篇 | Ch1 `1.0`、Pi 5 + gdbserver |
-| 17 | 容器世界 | 288 | ⚪ 跳读 | [17-容器世界/](./17-容器世界/README.md) | 6 篇 | 无（转 `../../06.7-bpf-observability/`） |
-| 18 | 尽量不要调试程序 | 295 | 🔴 精读 | [18-尽量不要调试程序/](./18-尽量不要调试程序/README.md) | 5 篇 | Ch1 `1.1`/`1.3`/`1.4`、Ch3 盘前防线 |
+| 1 | 调试符号和调试器 | 1 | 🔴 精读 | [01-debug-symbols/](./01-debug-symbols/README.md) | 5 篇 | Ch2 崩溃 `2.1`/`2.2`、Ch1 `1.5` |
+| 2 | 堆数据结构 | 29 | 🟡 选读 | [02-heap-structures/](./02-heap-structures/README.md) | 3 篇 | Ch3 `3.1`/`3.2` |
+| 3 | 内存损坏 | 43 | 🔴 精读 | [03-memory-corruption/](./03-memory-corruption/README.md) | 5 篇 | Ch3 全章、Ch2 `2.6` |
+| 4 | C++ 对象布局 | 69 | ⚪ 跳读 | [04-object-layout/](./04-object-layout/README.md) | 5 篇 | 无（服务 `../../04-cpp/`） |
+| 5 | 优化后的二进制 | 102 | 🔴 精读 | [05-optimized-binary/](./05-optimized-binary/README.md) | 6 篇 | Ch2 `2.7`、Ch6 `6.1` |
+| 6 | 进程镜像 | 142 | 🔴 精读 | [06-process-image/](./06-process-image/README.md) | 4 篇 | Ch2 `2.4`–`2.6`、Ch5 `5.3` |
+| 7 | 调试多线程程序 | 171 | 🔴 精读 | [07-multithreaded-debugging/](./07-multithreaded-debugging/README.md) | 6 篇 | Ch4 全章 |
+| 8 | 更多调试方法 | 180 | 🔴 精读 | [08-more-debugging-methods/](./08-more-debugging-methods/README.md) | 5 篇 | Ch1 全章、Ch4 `4.2` |
+| 9 | 拓展调试器能力 | 193 | 🟡 选读 | [09-extending-gdb/](./09-extending-gdb/README.md) | 3 篇 | Ch2 `2.0`（能力边界） |
+| 10 | 内存调试工具 | 207 | 🔴 精读 | [10-memory-debug-tools/](./10-memory-debug-tools/README.md) | 6 篇 | Ch3 `3.2`、Ch7 `7.4` |
+| 11 | Core Analyzer | 236 | 🟡 选读 | [11-core-analyzer/](./11-core-analyzer/README.md) | 3 篇 | Ch2 `2.6`（gdb `x/` 同类思路） |
+| 12 | 更多调试工具 | 247 | 🔴 精读 | [12-more-debug-tools/](./12-more-debug-tools/README.md) | 7 篇 | Ch5 全章、Ch6 全章 |
+| 13 | 崩溃发送机制 | 265 | ⚪ 跳读 | [13-crash-reporting/](./13-crash-reporting/README.md) | 4 篇 | Ch2 `2.4`（本地 core） |
+| 14 | 内存泄漏 | 269 | 🔴 精读 | [14-memory-leaks/](./14-memory-leaks/README.md) | 4 篇 | Ch3 `3.1`、Ch7 `7.4` |
+| 15 | 协程 | 276 | ⚪ 跳读 | [15-coroutines/](./15-coroutines/README.md) | 4 篇 | 无（服务 `../../04-cpp/`） |
+| 16 | 远程调试 | 284 | 🟡 选读 | [16-remote-debugging/](./16-remote-debugging/README.md) | 3 篇 | Ch1 `1.0`、Pi 5 + gdbserver |
+| 17 | 容器世界 | 288 | ⚪ 跳读 | [17-containers/](./17-containers/README.md) | 6 篇 | 无（转 `../../06.7-bpf-observability/`） |
+| 18 | 尽量不要调试程序 | 295 | 🔴 精读 | [18-avoid-debugging/](./18-avoid-debugging/README.md) | 5 篇 | Ch1 `1.1`/`1.3`/`1.4`、Ch3 盘前防线 |
 | 附录 A/B/C | 调试混合语言 / Windows x86 / C++ coroutine | 299/301/309 | ⚪ 全跳 | —— | 0 | 附录 B 可对照 `../../01.7-platform-toolchain/03-macos-xcode/3.3-实测lldb.md` |
 
 **统计**：🔴 精读 **10 章**（`1/3/5/6/7/8/10/12/14/18`）· 🟡 选读 **4 章**（`2/9/11/16`）· ⚪ 跳读 **4 章**（`4/13/15/17`）· 附录全跳。合计 18 章。
@@ -94,7 +94,7 @@ book/
 | 层 | 资料 | 定位 |
 |----|------|------|
 | **主书** | 《高效 C/C++ 调试》 | 本层 18 章的依据 |
-| **命令权威** | **《Debugging with GDB》**（GNU 官方手册，[sourceware](https://sourceware.org/gdb/current/onlinedocs/gdb.html/)） | ⚠️ 准确书名是 *Debugging with **GDB***，不是《Debugging with GNU》。含 *C Preprocessor Macros* 章，正对 [1.1 调试符号](./01-调试符号和调试器/1.1-调试符号.md) 的 `-g3` 宏实验 |
+| **命令权威** | **《Debugging with GDB》**（GNU 官方手册，[sourceware](https://sourceware.org/gdb/current/onlinedocs/gdb.html/)） | ⚠️ 准确书名是 *Debugging with **GDB***，不是《Debugging with GNU》。含 *C Preprocessor Macros* 章，正对 [1.1 调试符号](./01-debug-symbols/1.1-调试符号.md) 的 `-g3` 宏实验 |
 | 命令权威 | LLVM ASan / UBSan / TSan / libFuzzer 官方文档 | 书 2024 年出版仍没覆盖的工具，旗标与报告格式以官方为准 |
 | 命令权威 | valgrind / strace / perf / rr 官方手册 | 各自命令权威 |
 | **新手教程** | Matloff & Salzman《The Art of Debugging with GDB, DDD, and Eclipse》（中译《软件调试的艺术》） | 书单里唯一标「新手第一本 gdb 实操」的；2008 年，DDD/Eclipse 已过时，只取 gdb 部分 |

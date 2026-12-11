@@ -28,10 +28,10 @@
 
 | 你现在的状态 | 去哪 | 第一步 |
 |--------------|------|--------|
-| **想系统学调试、手里有这本书** | **[`book/`](./book/)** | [book/README 两遍法](./book/README.md) → [Ch1 调试符号和调试器](./book/01-调试符号和调试器/README.md) |
+| **想系统学调试、手里有这本书** | **[`book/`](./book/)** | [book/README 两遍法](./book/README.md) → [Ch1 调试符号和调试器](./book/01-debug-symbols/README.md) |
 | **没用过 gcc / 没敲过 gdb** | **[`symptom/`](./symptom/)** | [1.0 学前 30 分钟](./symptom/chapter-01-methodology/notes/00-gcc-first-steps.md) → [2.0′ 第一次段错误](./symptom/chapter-02-crash/notes/00a-first-segfault.md) |
 | **程序现在就崩了 / 慢了 / 卡了** | **[`symptom/`](./symptom/)** | 下面这张「症状 → 章节速查」 |
-| **想搞懂「gdb 为什么能看行号」** | **[`book/`](./book/)** | [Ch1](./book/01-调试符号和调试器/README.md) / [Ch6 进程镜像](./book/06-进程镜像/README.md) |
+| **想搞懂「gdb 为什么能看行号」** | **[`book/`](./book/)** | [Ch1](./book/01-debug-symbols/README.md) / [Ch6 进程镜像](./book/06-process-image/README.md) |
 
 > 两条路不冲突：`book/` 讲「为什么、这一章在讲什么」，`symptom/` 讲「现在该怎么办、输出长什么样」。**每读完 book/ 一章，去 symptom/ 对应笔记跑一遍 demo** 是本模块最推荐的节奏。
 
@@ -114,9 +114,9 @@
 ├── BOOK-MAP.md                ← 两层导航：书 18 章 ↔ symptom 7 章 + 实战故事归位 + 缺口清单
 ├── book/                      ← 【按书读】主书 1–18 章，一章一目录 + 逐小节笔记（新手系统主线）
 │   ├── README.md              ← 全书索引 + 拆分规范 + 进度表 + 两遍法 + 配套书目
-│   ├── 01-调试符号和调试器/   ← 一章一目录，内含 README.md + 各 X.Y 小节笔记
+│   ├── 01-debug-symbols/   ← 一章一目录，内含 README.md + 各 X.Y 小节笔记
 │   ├── ...（共 18 个章目录）
-│   └── 18-尽量不要调试程序/
+│   └── 18-avoid-debugging/
 └── symptom/                   ← 【按症状查】7 章问题类型速查 + 可跑 demo
     ├── README.md              ← 症状速查表 / 7 章索引 / 七篇 0.x′ 零起点链
     └── chapter-XX-*/
@@ -154,8 +154,8 @@
 | 多线程竞态导致错单 | 并发 | Ch4 (TSan / gdb 多线程) | `thread apply all bt` 看全线程现场；TSan 开发期抓数据竞争 |
 | 系统调用阻塞 / 多余 syscall | 行为 | Ch5 (strace) | strace 看 `read`/`recv` 阻塞点、有没有本可避免的 syscall |
 | 行情处理 CPU 热点 | 性能 | Ch6 (perf) | perf 采样定位热点函数，火焰图看调用链（深入交 06.6.5） |
-| 嵌入式板端远程调试 | —— | 书 Ch16 / Ch1–2 | 树莓派 5 上 gdbserver + 本地 gdb 远程 attach，见 [book/Ch16](./book/16-远程调试/README.md) |
-| 盘前防线（别等出事再调） | 全部 | [书 Ch18](./book/18-尽量不要调试程序/README.md) | 编译告警清零 + ASan/UBSan/TSan 回放 + 监控告警 |
+| 嵌入式板端远程调试 | —— | 书 Ch16 / Ch1–2 | 树莓派 5 上 gdbserver + 本地 gdb 远程 attach，见 [book/Ch16](./book/16-remote-debugging/README.md) |
+| 盘前防线（别等出事再调） | 全部 | [书 Ch18](./book/18-avoid-debugging/README.md) | 编译告警清零 + ASan/UBSan/TSan 回放 + 监控告警 |
 
 ---
 
