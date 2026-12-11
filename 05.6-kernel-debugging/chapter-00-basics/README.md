@@ -4,7 +4,7 @@
 
 **这一章解决什么症状**：还没写过内核模块，但想知道「内核调试到底在调什么、为什么它比用户态调试吓人、屏幕上刷出来的那一屏 Oops 到底在说什么」。读完这一章，你再进 Ch1-Ch12 时不会满屏生词。
 
-> 本章与 [03.6 用户态调试的 1.0 学前篇](../../03.6-userspace-debugging/chapter-01-methodology/notes/00-gcc-first-steps.md)
+> 本章与 [03.6 用户态调试的 1.0 学前篇](../../03.6-userspace-debugging/symptom/chapter-01-methodology/notes/00-gcc-first-steps.md)
 > 是同一条新手线的两半：那边管「用户态程序崩了怎么查」，这边管「内核崩了（或做坏事）怎么查」。
 
 ---

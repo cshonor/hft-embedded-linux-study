@@ -1,12 +1,15 @@
 # 用户态调试（Userspace Debugging）
 
 > 📖 **主书：《高效 C/C++ 调试》**（严琦、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717 · 定价 99 元 · 正文 18 章 + 附录 A/B/C，目录止于 p309）
-> **双轴学习：** 本模块按「**症状**」组织 7 章（上手主干），主书按「**底层机制 + 工具**」组织 18 章（原理纵深）；两根轴怎么对上，见 👉 **[BOOK-MAP · 主书章节地图](./BOOK-MAP.md)**（18 章双向映射 / 11 个实战故事归位 / 书里没覆盖的工具清单）。
-> **读/跳：** 主书 🔴 精读 10 章 · 🟡 选读 4 章 · ⚪ 跳读 4 章 · 附录全跳，逐章理由见 BOOK-MAP。
+> **本模块分成两个文件夹，两根轴都真写笔记、都保留：**
+> - **[`book/`](./book/)** —— 按主书官方目录 **1–18 章**写的 18 篇逐章笔记，**新手系统性从头学**走这条；
+> - **[`symptom/`](./symptom/)** —— 按**症状 / 问题类型**组织的 7 章、37 篇深度笔记 + 7 套 `code/` 实验，**程序出问题时反查工具**走这条。
+> 两层怎么对上（18 章 ↔ 7 章双向映射 / 11 个实战故事归位 / 书里没覆盖的工具清单）见 👉 **[BOOK-MAP](./BOOK-MAP.md)**。
+> **读/跳：** 主书 🔴 精读 10 章 · 🟡 选读 4 章 · ⚪ 跳读 4 章 · 附录全跳，逐章理由见 [`book/README.md`](./book/README.md) 与 BOOK-MAP。
 
 > **定位：** 用户态**正确性调试** — 用户态代码崩了、错了、内存泄漏了、卡死了，怎么定位根因、怎么修
 > **形态：** **主书 + 官方手册双轨** —《高效 C/C++ 调试》作原理纵深与实战案例主干，gdb / strace / valgrind / sanitizer / perf 官方手册作命令权威，辅以方法论经典
-> **组织：** **问题类型驱动**（先分类问题，再选工具）— 与 [05.6 内核调试](../05.6-kernel-debugging/) 同为「章导读 + notes/ + code/」的文件约定；主书章节作为第二根轴贯穿每章 README
+> **组织：** **两层并行** — `book/` 按书章节、`symptom/` 按问题类型（先分类问题，再选工具）；与 [05.6 内核调试](../05.6-kernel-debugging/) 同为「章导读 + notes/ + code/」的文件约定
 > **目标平台：** x86_64（本地，主战场）+ AArch64（树莓派 5，通过 gdbserver 远程调试）
 
 > **前置：**
@@ -21,40 +24,47 @@
 
 ---
 
-## 🟢 新手从这里开始（不用按章节序硬啃）
+## 🟢 新手先选一条路
 
-没用过 gcc / 没敲过 gdb？按这个顺序走，每一步都是零起点笔记：
+| 你现在的状态 | 去哪 | 第一步 |
+|--------------|------|--------|
+| **想系统学调试、手里有这本书** | **[`book/`](./book/)** | [book/README 两遍法](./book/README.md) → [Ch1 调试符号和调试器](./book/ch01-调试符号和调试器.md) |
+| **没用过 gcc / 没敲过 gdb** | **[`symptom/`](./symptom/)** | [1.0 学前 30 分钟](./symptom/chapter-01-methodology/notes/00-gcc-first-steps.md) → [2.0′ 第一次段错误](./symptom/chapter-02-crash/notes/00a-first-segfault.md) |
+| **程序现在就崩了 / 慢了 / 卡了** | **[`symptom/`](./symptom/)** | 下面这张「症状 → 章节速查」 |
+| **想搞懂「gdb 为什么能看行号」** | **[`book/`](./book/)** | [Ch1](./book/ch01-调试符号和调试器.md) / [Ch6 进程镜像](./book/ch06-进程镜像.md) |
 
-1. **[1.0 学前 30 分钟](./chapter-01-methodology/notes/00-gcc-first-steps.md)** —— gcc 逐词解剖 / 退出码 / gdb 与 strace 的第一条命令（🟢 没用过 gcc 从这开始）
-2. **[2.0′ 新手解剖课](./chapter-02-crash/notes/00a-first-segfault.md)** —— 第一次段错误：从退出码 139 一路追到根因（🟢 逐行注释）
-3. 回到 Ch1 从 [1.1 问题分类学](./chapter-01-methodology/notes/01-problem-taxonomy.md) 进入正式章节
-
-已有基础的老手可以跳过这两节，直接从症状速查表反查章节。
+> 两条路不冲突：`book/` 讲「为什么、这一章在讲什么」，`symptom/` 讲「现在该怎么办、输出长什么样」。**每读完 book/ 一章，去 symptom/ 对应笔记跑一遍 demo** 是本模块最推荐的节奏。
 
 ---
 
-## 为什么「按问题类型」组织
+## 为什么分成两个文件夹
 
-调试工具本质是**滤镜**，每个工具只能观测某一类问题（strace 只看 syscall、valgrind 只看内存、TSan 只看竞态）。所以正确的学习顺序不是「背工具清单」，而是「**先分类问题 → 再选工具**」。
+调试工具本质是**滤镜**，每个工具只能观测某一类问题（strace 只看 syscall、valgrind 只看内存、TSan 只看竞态）。所以出 bug 时正确的动作是「**先分类问题 → 再选工具**」，这正是 `symptom/` 7 章的组织方式：**Ch1 方法论（怎么分诊）→ Ch2–Ch6 五大问题类型（每类配工具）→ Ch7 实战（综合）**。
 
-本模块 7 章：**Ch1 方法论（怎么分诊）→ Ch2–Ch6 五大问题类型（每类配工具）→ Ch7 实战（综合）**。每章开头都先写一句「**这一章解决什么症状**」，让你从症状反查工具。
+但**新手系统学**时，按症状跳着读会缺地基：不知道 DWARF 是什么、core 里存了什么、堆块长什么样，工具输出就永远只能死记。所以另起 `book/`，按主书官方目录 1–18 章顺序写逐章笔记，把「底层机制 → 工具」这条线补齐。
 
-### 主书是第二根轴，不是要重排目录
+### 为什么真的拆成两个文件夹，而不是只做一张映射表
 
-《高效 C/C++ 调试》按**底层机制 + 工具**组织（调试符号 → 堆 → 内存损坏 → 进程镜像 → 多线程 → 更多工具），本模块按**症状**组织。两根轴互补：**出问题时按症状轴选工具，想搞懂「为什么」时按主书轴补原理**。
+上一版只在模块里放了一份 `BOOK-MAP.md` 映射表、7 章物理目录不动。那样**拿着书找不到对应笔记**：书 Ch14「内存泄漏」在映射表里只是 7 章表的一格，没有独立可读的一篇。现在改成：
 
-所以**物理结构保留 7 章不变**（全仓 30+ 处笔记链接指向具体 `chapter-0X-*/notes/*.md`，`code/` 下 7 套可跑实验都按章绑定，推倒重排会大规模断链），改为把主书贯穿进去：每章 README 标注「对应主书章节」，[BOOK-MAP](./BOOK-MAP.md) 给出 18 章 ↔ 7 章双向映射、11 个实战故事归位、书里没覆盖而本模块补了什么。书里 C++ 对象布局 / 协程 / 容器三章对纯 C 嵌入式主线标跳读，也是不照书重排的原因之一。
+| | 上一版（只做映射） | 现在（真实物理拆分） |
+|---|---|---|
+| 按书 1–18 章 | 无独立笔记，只有 `BOOK-MAP.md` 一行映射 | **`book/` 18 篇逐章笔记**，每篇含官方小节表、新手铺垫、要点、与深度笔记链接、代码自测 |
+| 按症状 7 章 | 模块根 7 章 | **整体 `git mv` 进 `symptom/`**，37 篇笔记与 7 套 `code/` 实验原样保留、逻辑零改动 |
+| 导航 | 一张双向映射表 | `BOOK-MAP.md` 升级为**两层导航 + 双向映射 + 实战故事归位 + 缺口清单** |
 
-## 症状 → 章节速查
+> 拆分用 `git mv` 保留重命名历史；全仓 30+ 处指向 `chapter-0X-*/notes/*.md` 的链接已批量改为 `symptom/chapter-0X-*` 并逐条校验，**实验源码零改动**。
+
+### 症状 → 章节速查
 
 | 症状 | 问题类型 | 去哪章 |
 |------|----------|--------|
-| 段错误 / SIGABRT / 崩了 | 崩溃 | [Ch2 崩溃类](./chapter-02-crash/) |
-| 内存持续涨 / 偶发崩 / 值莫名变 | 内存 | [Ch3 内存类](./chapter-03-memory/) |
-| 结果时对时错 / 偶发死锁 | 并发 | [Ch4 并发类](./chapter-04-concurrency/) |
-| 卡住 / 调了不该调的 | 行为 | [Ch5 行为类](./chapter-05-behavior/) |
-| 太慢 / CPU 高 / 延迟毛刺 | 性能 | [Ch6 性能类](./chapter-06-performance/) |
-| 不知道是哪类 | —— | [Ch1 方法论](./chapter-01-methodology/) |
+| 段错误 / SIGABRT / 崩了 | 崩溃 | [Ch2 崩溃类](./symptom/chapter-02-crash/) |
+| 内存持续涨 / 偶发崩 / 值莫名变 | 内存 | [Ch3 内存类](./symptom/chapter-03-memory/) |
+| 结果时对时错 / 偶发死锁 | 并发 | [Ch4 并发类](./symptom/chapter-04-concurrency/) |
+| 卡住 / 调了不该调的 | 行为 | [Ch5 行为类](./symptom/chapter-05-behavior/) |
+| 太慢 / CPU 高 / 延迟毛刺 | 性能 | [Ch6 性能类](./symptom/chapter-06-performance/) |
+| 不知道是哪类 | —— | [Ch1 方法论](./symptom/chapter-01-methodology/) |
 
 ---
 
@@ -100,41 +110,36 @@
 
 ```
 03.6-userspace-debugging/
-├── README.md                  ← 本文件（模块导读）
-├── BOOK-MAP.md                ← 主书《高效 C/C++ 调试》18 章 ↔ 7 章双向映射
-└── chapter-XX-english-slug/
-    ├── README.md              ← 章导读（标题、小节索引、对应主书章节、HFT 关联）
-    ├── notes/                 ← 按主题拆分的笔记
-    └── code/                  ← 可跑的 demo（真实输出与踩坑记录）
+├── README.md                  ← 本文件（模块总导读）
+├── BOOK-MAP.md                ← 两层导航：书 18 章 ↔ symptom 7 章 + 实战故事归位 + 缺口清单
+├── book/                      ← 【按书读】主书 1–18 章逐章笔记（新手系统主线）
+│   ├── README.md              ← 18 章索引（官方标题/页码/读跳/对应 symptom）+ 两遍法 + 配套书目
+│   └── ch01 ... ch18-*.md     ← 18 篇逐章笔记
+└── symptom/                   ← 【按症状查】7 章问题类型速查 + 可跑 demo
+    ├── README.md              ← 症状速查表 / 7 章索引 / 七篇 0.x′ 零起点链
+    └── chapter-XX-*/
+        ├── README.md          ← 章导读（症状、小节索引、对应主书章节、HFT 关联）
+        ├── notes/             ← 按主题拆分的深度笔记
+        └── code/              ← 可跑 demo（真实输出与踩坑记录）
 ```
 
 与 [05.6-kernel-debugging](../05.6-kernel-debugging/) · [03-linux-userspace-api](../03-linux-userspace-api/) 同一套约定。
 
 ---
 
-## 全书章节（7 章 · 问题类型驱动）
+## 全书章节（symptom/ · 7 章 · 问题类型驱动）
 
 | 章 | 标题 | 问题类型 | 对应主书章节 | 读/跳 | 目录 |
 |----|------|----------|--------------|-------|------|
-| 1 | 排错方法论与工具选型 | （元层） | 书 Ch8 / Ch18 / Ch1 | 🔴 精读 | [chapter-01-methodology](./chapter-01-methodology/) |
-| 2 | 崩溃类：段错误与栈破坏 | crash | 书 Ch1 / Ch5 / Ch6 / Ch11 | 🔴 精读 | [chapter-02-crash](./chapter-02-crash/) |
-| 3 | 内存类：越界 / 泄漏 / UAF | memory | 书 Ch2 / Ch3 / Ch10 / Ch14 | 🔴 精读 | [chapter-03-memory](./chapter-03-memory/) |
-| 4 | 并发类：数据竞争与死锁 | concurrency | 书 Ch7 / Ch8.4 | 🔴 精读 | [chapter-04-concurrency](./chapter-04-concurrency/) |
-| 5 | 行为类：系统调用与库调用追踪 | behavior | 书 Ch12.1 / Ch12.2 | 🔴 精读 | [chapter-05-behavior](./chapter-05-behavior/) |
-| 6 | 性能类：热点采样（深交 06.6.5） | performance | 书 Ch12.3 / Ch12.4 | 选读 | [chapter-06-performance](./chapter-06-performance/) |
-| 7 | 实战：下单程序全流程调试 | （综合） | 全书 11 个实战故事 + Ch18 | 🔴 精读 | [chapter-07-case-study](./chapter-07-case-study/) |
+| 1 | 排错方法论与工具选型 | （元层） | 书 Ch8 / Ch18 / Ch1 | 🔴 精读 | [chapter-01-methodology](./symptom/chapter-01-methodology/) |
+| 2 | 崩溃类：段错误与栈破坏 | crash | 书 Ch1 / Ch5 / Ch6 / Ch11 | 🔴 精读 | [chapter-02-crash](./symptom/chapter-02-crash/) |
+| 3 | 内存类：越界 / 泄漏 / UAF | memory | 书 Ch2 / Ch3 / Ch10 / Ch14 | 🔴 精读 | [chapter-03-memory](./symptom/chapter-03-memory/) |
+| 4 | 并发类：数据竞争与死锁 | concurrency | 书 Ch7 / Ch8.4 | 🔴 精读 | [chapter-04-concurrency](./symptom/chapter-04-concurrency/) |
+| 5 | 行为类：系统调用与库调用追踪 | behavior | 书 Ch12.1 / Ch12.2 | 🔴 精读 | [chapter-05-behavior](./symptom/chapter-05-behavior/) |
+| 6 | 性能类：热点采样（深交 06.6.5） | performance | 书 Ch12.3 / Ch12.4 | 选读 | [chapter-06-performance](./symptom/chapter-06-performance/) |
+| 7 | 实战：下单程序全流程调试 | （综合） | 全书 11 个实战故事 + Ch18 | 🔴 精读 | [chapter-07-case-study](./symptom/chapter-07-case-study/) |
 
-> 📖 上表「对应主书章节」是**第二根轴**：出问题时按症状查本模块 7 章，想搞懂「为什么」时按主书章节补原理。完整逐章映射（含页码、读/跳、书里没覆盖的工具）见 [BOOK-MAP](./BOOK-MAP.md)。
-
-> 🟢 **零起点入口**（没用过 gcc / gdb 先按这条链读）：
-> [1.0 学前 30 分钟](./chapter-01-methodology/notes/00-gcc-first-steps.md) →
-> [2.0′ 第一次段错误解剖](./chapter-02-crash/notes/00a-first-segfault.md) →
-> [3.0′ 第一次读 ASan 报告](./chapter-03-memory/notes/00-first-asan-report.md) →
-> [4.0′ 第一次数据竞争](./chapter-04-concurrency/notes/00-first-tsan-race.md) →
-> [5.0′ 第一次 strace 实战](./chapter-05-behavior/notes/00-first-strace-trace.md) →
-> [6.0′ 第一次看热点](./chapter-06-performance/notes/00-first-perf.md) →
-> [7.0′ 第一次全流程实战](./chapter-07-case-study/notes/00-first-full-debug.md)。
-> 七篇全部「真实输出逐行注释 + 5 道自测」，读完再进各章正文。
+> 📖 上表「对应主书章节」现在有**两处落点**：`book/` 里那一章的逐章笔记（讲原理），以及 `symptom/` 这一章的深度笔记（讲实战）。完整 18 章 ↔ 7 章双向映射见 [BOOK-MAP](./BOOK-MAP.md)；18 篇逐章笔记见 [`book/README.md`](./book/README.md)。
 
 ---
 
@@ -147,7 +152,8 @@
 | 多线程竞态导致错单 | 并发 | Ch4 (TSan / gdb 多线程) | `thread apply all bt` 看全线程现场；TSan 开发期抓数据竞争 |
 | 系统调用阻塞 / 多余 syscall | 行为 | Ch5 (strace) | strace 看 `read`/`recv` 阻塞点、有没有本可避免的 syscall |
 | 行情处理 CPU 热点 | 性能 | Ch6 (perf) | perf 采样定位热点函数，火焰图看调用链（深入交 06.6.5） |
-| 嵌入式板端远程调试 | —— | Ch1–2 (gdbserver) | 树莓派 5 上 gdbserver + 本地 gdb 远程 attach |
+| 嵌入式板端远程调试 | —— | 书 Ch16 / Ch1–2 | 树莓派 5 上 gdbserver + 本地 gdb 远程 attach，见 [book/Ch16](./book/ch16-远程调试.md) |
+| 盘前防线（别等出事再调） | 全部 | [书 Ch18](./book/ch18-尽量不要调试程序.md) | 编译告警清零 + ASan/UBSan/TSan 回放 + 监控告警 |
 
 ---
 
@@ -183,13 +189,13 @@
 | Ch6 性能 | 书 **12.3 / 12.4** | 书给 Perf / eBPF 各几页；模块补火焰图、自写采样器实测 87.8% 热点表、访存顺序 11.2× 差距 |
 | Ch7 实战 | 全书 **11 个实战故事 + 18** | 书给 11 个真实案例；模块给「一个下单程序九种跑法」的完整闭环 |
 
-> **诚实边界**：偏 C++（第 4 章对象布局、第 15 章协程、第 17 章容器对纯 C 嵌入式冗余）；**不专门讲 TSan / UBSan / valgrind**；前 6 章 DWARF / 堆元数据 / 汇编门槛偏高，新手别从第 1 章硬啃，从「实战故事」切入。逐章读/跳见 [BOOK-MAP](./BOOK-MAP.md)。
+> **诚实边界**：偏 C++（第 4 章对象布局、第 15 章协程、第 17 章容器对纯 C 嵌入式冗余，`book/` 里标 ⚪ 跳读）；**不专门讲 TSan / UBSan / valgrind**；前 6 章 DWARF / 堆元数据 / 汇编门槛偏高，新手别从第 1 章硬啃 —— 走 [`book/README.md` 两遍法](./book/README.md)，先读各篇「先用人话说一遍」。逐章读/跳见 [BOOK-MAP](./BOOK-MAP.md)。
 
 ### 命令权威（必配，免费）
 
 | 资料 | 定位 |
 |------|------|
-| [《Debugging with GDB》GNU 官方手册](https://sourceware.org/gdb/current/onlinedocs/gdb.html/) | 命令行为的最终标准；含 *C Preprocessor Macros* 章，正对本模块 [2.1 的 `-g3` 宏实验](./chapter-02-crash/notes/01-gdb-intro-build.md) |
+| [《Debugging with GDB》GNU 官方手册](https://sourceware.org/gdb/current/onlinedocs/gdb.html/) | 命令行为的最终标准；含 *C Preprocessor Macros* 章，正对本模块 [2.1 的 `-g3` 宏实验](./symptom/chapter-02-crash/notes/01-gdb-intro-build.md) |
 | LLVM ASan / UBSan / TSan / libFuzzer 官方文档 | 书没覆盖的现代工具；旗标与报告格式以官方为准 |
 | valgrind / strace / perf / rr 官方手册 | 各自命令权威；本模块 Ch3/Ch4/Ch5/Ch6 是它们的「怎么读输出」 |
 | [01.7 速查表 ③](../01.7-platform-toolchain/06-cheatsheet/6.1-速查表.md) | VS ↔ lldb ↔ gdb 命令一行一个对照 |
@@ -208,13 +214,13 @@
 
 > **现实提醒（保留旧版判断）**：没有一本「全能的现代 C/C++ 调试大部头」——ASan / UBSan / TSan / libFuzzer 都是 2010 年后的工具，纸书覆盖有限，资料主要在 LLVM 官方文档。主书已是 2024 年中文圈最现代的一本，**仍要配官方手册**，缺口清单见 [BOOK-MAP 第四节](./BOOK-MAP.md)。
 
-### 学习路径组合（按主书重排）
+### 学习路径组合
 
-1. **零起点**：本模块 7 篇 `0.x′` 新手解剖课（第一次段错误 → ASan 报告 → 数据竞争 → strace → perf → 全流程），**不依赖书**，先能跑起来；
-2. **主书**：按 [BOOK-MAP](./BOOK-MAP.md) 🔴 精读 10 章（`1/3/5/6/7/8/10/12/14/18`）、🟡 选读 4 章、⚪ 跳读 C++ / 协程 / 容器 4 章；**从 11 个「实战故事」切入**，别从 Ch1 的 DWARF 硬啃；
-3. **命令权威**：GDB 官方手册随时查；`-g` 等级与宏实验直接看 [2.1](./chapter-02-crash/notes/01-gdb-intro-build.md)；
-4. **现代工具**：ASan / UBSan / TSan / valgrind 以 LLVM / 官方手册 + 本模块 Ch3 / Ch4 为准（这正是主书的缺口）；
-5. **方法论补位**：Spinellis 66 条碎片时间读，配合本模块 [Ch1 方法论](./chapter-01-methodology/)；
-6. **底层原理**：张银奎《软件调试》第 2 版卷 1 选读，理解 CPU 异常与断点机制（对应 [1.5 全链路](./chapter-01-methodology/notes/05-build-to-debug-pipeline.md) 的 `int3` / `ptrace`）。
+1. **系统主线（新手）**：按 [`book/README.md` 两遍法](./book/README.md) 读 Ch1→Ch18，🔴 精读 10 章（`1/3/5/6/7/8/10/12/14/18`）、🟡 选读 4 章、⚪ 跳读 C++ / 崩溃上报 / 协程 / 容器 4 章；每章配「先用人话说一遍」，别在 DWARF 上卡住。
+2. **动手穿插**：每读完 book/ 一章，去 [`symptom/`](./symptom/) 对应笔记跑一遍 demo；零起点先走七篇 `0.x′` 解剖课。
+3. **出问题反查**：用上面的「症状 → 章节速查」直接进 `symptom/`，不回头翻书。
+4. **命令权威**：GDB 官方手册随时查；`-g` 等级与宏实验直接看 [2.1](./symptom/chapter-02-crash/notes/01-gdb-intro-build.md)。
+5. **现代工具**：ASan / UBSan / TSan / valgrind 以 LLVM / 官方手册 + `symptom/` Ch3 / Ch4 为准（这正是主书的缺口，见 BOOK-MAP 第四节）。
+6. **方法论与底层**：Spinellis 66 条碎片时间读，配合 [Ch1 方法论](./symptom/chapter-01-methodology/)；张银奎《软件调试》第 2 版卷 1 选读，理解 CPU 异常与断点机制（对应 [1.5 全链路](./symptom/chapter-01-methodology/notes/05-build-to-debug-pipeline.md) 的 `int3` / `ptrace`）。
 
 > 完整链路不变：**先保证正确性（03.6 + 05.6）→ 再优化性能（06.6.5）→ 最后持续观测（06.7）**。

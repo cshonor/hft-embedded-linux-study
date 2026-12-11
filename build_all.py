@@ -71,7 +71,7 @@ BOOKS = [
     _b("03.5-unix-network-api/2_AdvancedSkill", "UNP · 卷1 进阶篇", "Unix 网络编程 · 高级 IO 与线程", "sysprog"),
     _b("03.5-unix-network-api/3_DeepMaster", "UNP · 卷1 深化篇", "Unix 网络编程 · 原始套接字与广播", "sysprog"),
     _b("03.5-unix-network-api/4_ArchitectureDesign", "UNP · 卷1 设计篇", "Unix 网络编程 · SCTP 与架构设计", "sysprog"),
-    _b("03.6-userspace-debugging", "用户态调试", "严琦/卢宪廷 · 清华社 2024《高效 C/C++ 调试》· 主书 18 章 + gdb/strace/valgrind/sanitizer/perf 官方手册双轨", "sysprog"),
+    _b("03.6-userspace-debugging", "用户态调试", "严琦/卢宪廷 · 清华社 2024《高效 C/C++ 调试》· book/ 按书 1-18 章逐章笔记 + symptom/ 7 章按症状速查（gdb/strace/valgrind/sanitizer/perf）", "sysprog"),
     # ---- 网络协议 · 内核网络 ----
     _b("11-tcpip-protocols", "TCP/IP 详解", "卷一 协议 · 中文笔记", "network"),
     _b("11.2-tcpip-implementation", "TCP/IP 卷二 · 实现", "Wright & Stevens · 4.4BSD/Net/3 · 31 章笔记", "network"),

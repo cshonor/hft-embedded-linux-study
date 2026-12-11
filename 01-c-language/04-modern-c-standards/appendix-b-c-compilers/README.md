@@ -28,7 +28,7 @@ gcc/clang/msvc 对各标准的支持表、编译选项速查。查表用。
 | `-Wvla` | 警告 VLA 使用 |
 | `-Wconversion` | 警告隐式类型转换 |
 | `-O2` / `-O3` | 优化级别 |
-| `-g3` | 调试信息（`-g2` + 宏定义；等级见 [03.6 §2.1](../../../03.6-userspace-debugging/chapter-02-crash/notes/01-gdb-intro-build.md)） |
+| `-g3` | 调试信息（`-g2` + 宏定义；等级见 [03.6 §2.1](../../../03.6-userspace-debugging/symptom/chapter-02-crash/notes/01-gdb-intro-build.md)） |
 | `-fno-strict-aliasing` | 禁用严格别名优化（内核用） |
 | `-march=native` | 针对当前 CPU 优化（AVX2 等） |
 | `-mcmodel=large` | 大内存模型（HFT hugepage 可能需要） |

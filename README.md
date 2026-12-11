@@ -25,7 +25,7 @@ git clone https://github.com/cshonor/hft-embedded-linux-study.git
 | **02** | [computer-systems](./02-computer-systems/) | 程序=机器：栈/缓存/VM/并发 | 2 |
 | **03** | [linux-userspace-api](./03-linux-userspace-api/) | 用户态系统编程（TLPI） | 3 |
 | **03.5** | [unix-network-api](./03.5-unix-network-api/) | Socket API 精读（UNP） | 3 |
-| **03.6** | [userspace-debugging](./03.6-userspace-debugging/) | 主书《高效 C/C++ 调试》· gdb / strace / valgrind / ASan / TSan / perf | 3 |
+| **03.6** | [userspace-debugging](./03.6-userspace-debugging/) | 两层：`book/` 按主书《高效 C/C++ 调试》1–18 章逐章笔记 ＋ `symptom/` 7 章按症状速查 · gdb / strace / valgrind / ASan / TSan / perf | 3 |
 | **04** | [cpp](./04-cpp/) | Modern C++ / 并发 / 对象模型 / muduo 网络 | 3 穿插 |
 | **05** | [linux-kernel](./05-linux-kernel/) | 内核入门（LKD） | 4 |
 | **05.5** | [modern-kernel](./05.5-modern-kernel/) | 现代内核**非 MM**：调度/RCU/ARM64 | 4 |
