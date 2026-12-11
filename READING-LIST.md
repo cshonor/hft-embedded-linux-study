@@ -293,7 +293,7 @@
 > 笔记目录：[03.6-userspace-debugging/](./03.6-userspace-debugging/) · 模块定位与参考书目：[模块 README](./03.6-userspace-debugging/README.md) · **两层导航 ＋ 18 章 ↔ 7 章双向映射 → [BOOK-MAP.md](./03.6-userspace-debugging/BOOK-MAP.md)**
 
 > **主书：《高效 C/C++ 调试》**（严琦、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717）。中文原创、现代，覆盖 ASan / rr / eBPF / perf / strace / Core Analyzer / GDB Python 扩展；命令权威由 GDB、LLVM Sanitizer、valgrind、strace、perf、rr 官方手册补。
-> **两层结构（物理拆分，两根轴都真写笔记）**：[`book/`](./03.6-userspace-debugging/book/) 按主书官方目录 **1–18 章**写 18 篇逐章笔记，是**新手系统主线**（逐章索引与两遍法见 [book/README.md](./03.6-userspace-debugging/book/README.md)）；[`symptom/`](./03.6-userspace-debugging/symptom/) 是原来按「症状」组织的 7 章（37 篇深度笔记 + 7 套 `code/` 实验，崩溃 / 内存 / 并发 / 行为 / 性能 / 实战），**程序出问题时反查工具**。原来 7 章用 `git mv` 整体搬入子目录、实验逻辑零改动；11 个实战故事归位与「书里没有、模块补了什么」集中在 `BOOK-MAP.md`，此处不重复，避免两处维护。
+> **两层结构（物理拆分，两根轴都真写笔记）**：[`book/`](./03.6-userspace-debugging/book/) 按主书官方目录 **1–18 章**写 18 章 / 84 篇逐小节笔记，是**新手系统主线**（逐章索引与两遍法见 [book/README.md](./03.6-userspace-debugging/book/README.md)）；[`symptom/`](./03.6-userspace-debugging/symptom/) 是原来按「症状」组织的 7 章（37 篇深度笔记 + 7 套 `code/` 实验，崩溃 / 内存 / 并发 / 行为 / 性能 / 实战），**程序出问题时反查工具**。原来 7 章用 `git mv` 整体搬入子目录、实验逻辑零改动；11 个实战故事归位与「书里没有、模块补了什么」集中在 `BOOK-MAP.md`，此处不重复，避免两处维护。
 > **裁剪摘要：** 🔴 精读 10 章（`1/3/5/6/7/8/10/12/14/18`）· 🟡 选读 4 章（`2/9/11/16`）· ⚪ 跳读 4 章（`4/13/15/17` —— C++ 对象布局 / 崩溃上报 / 协程 / 容器，对纯 C 嵌入式与 HFT 主线冗余）· 附录 A/B/C 全跳。
 
 **HFT 产出：** 崩溃（core + gdb）、内存（ASan / valgrind）、并发（TSan / rr）、行为（strace）、性能（perf）五类症状的分诊与工具选型 —— 直接支撑[能力阶梯 L0–L5 的「调试技术」列](./README.md)，这也是「正确性 → 性能 → 持续观测」三层顺序的第一层。
