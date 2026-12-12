@@ -109,13 +109,11 @@ BOOKS = [
     _b("17-rust-foundation/03-DeepRustStdLib", "Rust · 标准库深入", "core / alloc / std 剖析", "rust"),
     _b("17-rust-foundation/04-Rust-Nomicon", "Rust · Nomicon", "不安全的 Rust 圣经", "rust"),
     _b("17-rust-foundation/05-Async-Concurrency-Network", "Rust · 异步与并发", "Async / Atomics / 网络", "rust"),
-    _b("20-compilers-llvm/06_Compilers-and-LLVM-Learning", "编译器与 LLVM · 书笔记", "5 本子书 / 412 篇逐节笔记（原 17/06 迁入）", "compiler"),
     _b("17-rust-foundation/07-Programming-WebAssembly-with-Rust", "Rust · WebAssembly", "Programming WebAssembly with Rust", "rust"),
     # ---- 嵌入式 · 驱动 ----
     _b("08-embedded-boot-build", "嵌入式构建", "点亮一块板：工具链 → 内核 → rootfs", "embed"),
     _b("09-device-drivers-dt", "Linux 设备驱动", "Pi 5 上跑通一个驱动 + 设备树", "embed"),
     # ---- 编译器 · 工具链（语言中立，服务 C / C++ / Rust / ARM 多条主线）----
-    _b("20-compilers-llvm", "Compilers & LLVM", "C++ 造 C 编译器：前端 → IR → 后端", "compiler"),
 ]
 
 # ---------- 通用结构识别 ----------

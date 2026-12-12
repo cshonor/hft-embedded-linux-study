@@ -22,7 +22,7 @@
 
 **与 RFR 呼应**：RFR 强调「抽象要有机器层面的解释」— 读 std 源码时多问：**这层包装在 LLVM 眼里还剩什么？**
 
-→ [RFR Ch02 类型与布局](../../02-RFR/Chapter-02-Types/README.md) · [06 Compilers LLVM IR](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)（按需）
+→ [RFR Ch02 类型与布局](../../02-RFR/Chapter-02-Types/README.md) · [06 Compilers LLVM IR](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)（按需）
 
 ---
 

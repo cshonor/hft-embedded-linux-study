@@ -288,12 +288,14 @@
 
 ---
 
-## 补充：编译器 / LLVM / 虚拟机（`20` 模块）
+## 补充：编译器 / LLVM / 虚拟机（已拆出为独立仓库）
 
-> 编译器相关笔记已集中到 **[`20-compilers-llvm`](./20-compilers-llvm/README.md)**：
-> [`06_Compilers-and-LLVM-Learning/`](./20-compilers-llvm/06_Compilers-and-LLVM-Learning/README.md)
-> 是已写完的书笔记（5 本子书 / 412 篇，2026-12-12 从 `17-rust-foundation` 整体迁入），
-> `01`–`03` 任务节点是 C++ 侧的 LLVM 工程。做虚拟机（`c-vm-lab`）需要编译前端与 IR 知识时从这里取用。
+> 2026-12-12，原 `20-compilers-llvm` 模块已**整体拆出**为与 hft 平级的独立仓库
+> **[`20-compilers-llvm`](../20-compilers-llvm/README.md)**（529 文件 / 418 md / 104 html，含 10 个提交的独立历史）。
+> 主体 [`06_Compilers-and-LLVM-Learning/`](../20-compilers-llvm/06_Compilers-and-LLVM-Learning/README.md)
+> 是 5 本子书 / 412 篇逐节笔记，`01`–`03` 是 C++ 侧 LLVM 工程任务节点。
+> 本仓不再收录该主题；做虚拟机（`c-vm-lab`）需要编译前端与 IR 知识时到该仓库取用。
+> 两侧用跨仓相对链接互链（两仓平级），本仓书单 / 站点已下架对应条目。
 
 ---
 

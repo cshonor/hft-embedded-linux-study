@@ -1,6 +1,6 @@
 # 03 · rlox — Rust Lox 解释器
 
-> 索引：[08 实战项目](../README.md) · 原书：[Crafting Interpreters · jlox](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part02_jlox/README.md)
+> 索引：[08 实战项目](../README.md) · 原书：[Crafting Interpreters · jlox](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part02_jlox/README.md)
 
 ## 是什么
 

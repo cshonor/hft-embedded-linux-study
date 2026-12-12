@@ -33,9 +33,9 @@ Rust 源码 (lib.rs)
 
 | 资源 | 用途 |
 |------|------|
-| [llvm_insight_lab](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md) | 已有 IR 导出流程 |
-| [ir_samples/](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/ir_samples/README.md) | O0/O3、atomic 片段对照 |
-| [CI · VM 地图](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part01_welcome/chapter02_map-of-the-territory/01-7-virtual-machine.md) | 栈式 VM 直觉 |
+| [llvm_insight_lab](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md) | 已有 IR 导出流程 |
+| [ir_samples/](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/ir_samples/README.md) | O0/O3、atomic 片段对照 |
+| [CI · VM 地图](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part01_welcome/chapter02_map-of-the-territory/01-7-virtual-machine.md) | 栈式 VM 直觉 |
 
 ### 工具链（本层安装清单）
 

@@ -54,7 +54,7 @@ LLVM 优化策略、标准库内部约束随版本调整。同一份含 UB 的�
 
 Rust/LLVM 默认：引用有效、别名规则成立、布局合法。UB 后优化器会基于**错误假设**裁剪、重排代码 — 出现与源码意图完全无关的行为。
 
-→ IR 层假设：[04 Learn LLVM 17](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
+→ IR 层假设：[04 Learn LLVM 17](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
 
 ---
 

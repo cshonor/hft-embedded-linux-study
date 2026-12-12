@@ -1,7 +1,7 @@
 # emit_dual · 同一份 Rust → `.ll` + `.wasm`
 
 > Layer 1 的练手工程。**目的不是写功能，而是建立「Rust 源码 → 各阶段产物」的对照习惯**——
-> 与 [06 llvm_insight_lab](../../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
+> 与 [06 llvm_insight_lab](../../../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
 > 是同一套打法，只是目标三元组从 host 换成 `wasm32-unknown-unknown`。
 
 ## 一条命令出四种产物
