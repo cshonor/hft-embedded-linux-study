@@ -35,7 +35,7 @@
 ## HFT 提示
 
 - 热路径结构体考虑 **`#[repr(C)]`**（FFI）或 **`#[repr(align(64))]`**（缓存行对齐，慎用 padding）。
-- 读 IR 对照布局 → [06 Learn LLVM 17 ch05](../../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/part02_src_to_machine/chapter05_ir_advanced_type/README.md)
+- 读 IR 对照布局 → [06 Learn LLVM 17 ch05](../../../../../complier-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/part02_src_to_machine/chapter05_ir_advanced_type/README.md)
 
 ---
 

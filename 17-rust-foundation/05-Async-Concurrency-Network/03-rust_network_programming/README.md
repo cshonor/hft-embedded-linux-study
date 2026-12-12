@@ -33,7 +33,7 @@
 
 - **并发 / 原子 / 内存序**：见 [`../01-atomic/`](../01-atomic/README-学习区.md)（含 `rayon/` 子 crate）
 - **异步 Rust / Tokio 概念**：见 [`../02-async_tokio/`](../02-async_tokio/README.md)
-- **IR 对照（读完 network 后）**：见 [`05/04_Learn-LLVM-17`](../../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
+- **IR 对照（读完 network 后）**：见 [`05/04_Learn-LLVM-17`](../../../../complier-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
 
 ## 本目录约定（可选）
 
