@@ -21,4 +21,4 @@
 
 ## 06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17
 
-排错时可对照 IR / 优化是否改变测试假设 → [06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17](../../06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)
+排错时可对照 IR / 优化是否改变测试假设 → [06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17](../../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md)

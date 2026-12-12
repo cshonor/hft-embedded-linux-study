@@ -288,6 +288,15 @@
 
 ---
 
+## 补充：编译器 / LLVM / 虚拟机（`20` 模块）
+
+> 编译器相关笔记已集中到 **[`20-compilers-llvm`](./20-compilers-llvm/README.md)**：
+> [`06_Compilers-and-LLVM-Learning/`](./20-compilers-llvm/06_Compilers-and-LLVM-Learning/README.md)
+> 是已写完的书笔记（5 本子书 / 412 篇，2026-12-12 从 `17-rust-foundation` 整体迁入），
+> `01`–`03` 任务节点是 C++ 侧的 LLVM 工程。做虚拟机（`c-vm-lab`）需要编译前端与 IR 知识时从这里取用。
+
+---
+
 ## 补充：用户态调试（`03.6` 文件夹）
 
 > 笔记目录：[03.6-userspace-debugging/](./03.6-userspace-debugging/) · 模块定位与参考书目：[模块 README](./03.6-userspace-debugging/README.md) · **两层导航 ＋ 18 章 ↔ 7 章双向映射 → [BOOK-MAP.md](./03.6-userspace-debugging/BOOK-MAP.md)**

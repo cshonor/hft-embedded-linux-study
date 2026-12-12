@@ -29,13 +29,13 @@ Rust 学习笔记仓库：**以看书、整理笔记为主**；The Book 作语�
 
 **节奏**：以笔记为主；仅在 `dyn Trait`、`Fn*`、静/动态分发等易混处写几行代码验证，**不必**做整套练习项目。
 
-### Nomicon 之后：并发 · 异步 · 网络 → Wasm → LLVM
+### Nomicon 之后：并发 · 异步 · 网络 → Wasm → LLVM（⑥b 已迁入 20）
 
 ```text
 ⑤ atomic → async_tokio → rust_network
 ⑦ WebAssembly（Rust → Wasm；可与 ⑤ 后期并行）
 ⑥a C++ 前置：**本仓 `04-cpp` 最小子集 P0**（非姊妹仓 01～06，见 [`20-compilers-llvm`](../20-compilers-llvm/README.md) 前置小节）
-⑥b Compilers / Learn LLVM 17（Rust 导出 IR 对照；与 ⑦ 栈式 VM / WAT 并排）
+⑥b Compilers / Learn LLVM 17（Rust 导出 IR 对照；与 ⑦ 栈式 VM / WAT 并排；**2026-12-12 已整体迁入 `20-compilers-llvm`**）
 ```
 
 | 顺序 | 专题 | 入口 |
@@ -43,7 +43,7 @@ Rust 学习笔记仓库：**以看书、整理笔记为主**；The Book 作语�
 | **5** | 并发 / 异步 / 网络 | [`05-Async-Concurrency-Network/README.md`](05-Async-Concurrency-Network/README.md) |
 | **7** | **WebAssembly** | [`07-Programming-WebAssembly-with-Rust/README.md`](07-Programming-WebAssembly-with-Rust/README.md) · [知识链](07-Programming-WebAssembly-with-Rust/学习路径与知识链.md) |
 | **6a** | **C++ 前置**（本仓） | [`04-cpp`](../04-cpp/README.md) **最小子集 P0** → 见 [`cpp-minimum-for-llvm.md`](../20-compilers-llvm/_refs/cpp-minimum-for-llvm.md) |
-| **6b** | 编译器 / LLVM | [`06_Compilers-and-LLVM-Learning/README.md`](06_Compilers-and-LLVM-Learning/README.md) |
+| **6b**（已迁出 → 20） | 编译器 / LLVM | [`06_Compilers-and-LLVM-Learning/README.md`](../20-compilers-llvm/06_Compilers-and-LLVM-Learning/README.md) |
 
 ---
 
@@ -57,7 +57,7 @@ Rust 学习笔记仓库：**以看书、整理笔记为主**；The Book 作语�
 | [`03-DeepRustStdLib/`](03-DeepRustStdLib/README.md) | **标准库进阶**（ER 之后、Nomicon 之前） |
 | [`04-Rust-Nomicon/`](04-Rust-Nomicon/README.md) | Nomicon 笔记（unsafe 全书 10 章：`01_Safe_Unsafe`～`10_NoStd`） |
 | [`05-Async-Concurrency-Network/`](05-Async-Concurrency-Network/README.md) | **01-atomic** · **02-async_tokio** · **03-rust_network_programming**（按序读） |
-| [`06_Compilers-and-LLVM-Learning/`](06_Compilers-and-LLVM-Learning/README.md) | 编译器四书 · 01～04（含 [Learn LLVM 17](./06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md) + `llvm_insight_lab`） |
+| [`06_Compilers-and-LLVM-Learning/`](../20-compilers-llvm/06_Compilers-and-LLVM-Learning/README.md)（已迁入 20） | 编译器四书 · 01～04（含 [Learn LLVM 17](../20-compilers-llvm/06_Compilers-and-LLVM-Learning/04_Learn-LLVM-17/README.md) + `llvm_insight_lab`） |
 | [`07-Programming-WebAssembly-with-Rust/`](07-Programming-WebAssembly-with-Rust/README.md) | **Kevin Hoffman** — Rust → **Wasm**（`07_WebAssembly`）；[三层练手](07-Programming-WebAssembly-with-Rust/三层学习架构.md) · 衔接 **06** IR · **HFT** |
 | [`08-Practice-Projects/`](08-Practice-Projects/README.md) | **实战三项目**：CDN 边缘缓存 · 中低频交易 bot · **rlox** 解释器 |
 | [`docs/`](docs/) | 学习路线、编辑器配置等 |

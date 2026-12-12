@@ -32,7 +32,7 @@
 | **1.3** | Building a WebAssembly Application | 用跨平台工具链手写/编译首个模块 | [1.3-building-wasm-app.md](./chapter01_wasm_fundamentals/1.3-building-wasm-app.md) |
 | **1.4** | Wrapping Up | 本章小结 | [1.4-wrap-up.md](./chapter01_wasm_fundamentals/1.4-wrap-up.md) |
 
-↔ **Layer 1** · [Crafting Interpreters · VM](../06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part01_welcome/chapter02_map-of-the-territory/01-7-virtual-machine.md)
+↔ **Layer 1** · [Crafting Interpreters · VM](../../20-compilers-llvm/06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part01_welcome/chapter02_map-of-the-territory/01-7-virtual-machine.md)
 
 ### 第 2 章 · 构建 WebAssembly 跳棋 (Building WebAssembly Checkers)
 
