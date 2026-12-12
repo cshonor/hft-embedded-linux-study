@@ -288,17 +288,6 @@
 
 ---
 
-## 补充：编译器 / LLVM / 虚拟机（已拆出为独立仓库）
-
-> 2026-12-12，原 `20-compilers-llvm` 模块已**整体拆出**为与 hft 平级的独立仓库
-> **[`complier-llvm`](../complier-llvm/README.md)**（529 文件 / 418 md / 104 html，含 10 个提交的独立历史）。
-> 主体 [`06_Compilers-and-LLVM-Learning/`](../complier-llvm/06_Compilers-and-LLVM-Learning/README.md)
-> 是 5 本子书 / 412 篇逐节笔记，`01`–`03` 是 C++ 侧 LLVM 工程任务节点。
-> 本仓不再收录该主题；做虚拟机（`c-vm-lab`）需要编译前端与 IR 知识时到该仓库取用。
-> 两侧用跨仓相对链接互链（两仓平级），本仓书单 / 站点已下架对应条目。
-
----
-
 ## 补充：用户态调试（`03.6` 文件夹）
 
 > 笔记目录：[03.6-userspace-debugging/](./03.6-userspace-debugging/) · 模块定位与参考书目：[模块 README](./03.6-userspace-debugging/README.md) · **两层导航 ＋ 18 章 ↔ 7 章双向映射 → [BOOK-MAP.md](./03.6-userspace-debugging/BOOK-MAP.md)**

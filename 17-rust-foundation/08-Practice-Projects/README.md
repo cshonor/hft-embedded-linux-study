@@ -12,7 +12,7 @@
 |:---:|------|--------|----------|----------|
 | **1** | [01-cdn-edge](./01-cdn-edge/README.md) | 轻量 HTTP 边缘缓存节点 | tokio · axum · 内存缓存 | [Ch13 I/O](../03-DeepRustStdLib/chapter13_io/README.md) · [Ch14 async](../03-DeepRustStdLib/chapter14_async/README.md) |
 | **2** | [02-midfreq-trading-bot](./02-midfreq-trading-bot/README.md) | 中低频量化框架（秒～分钟级） | tokio · 策略 trait · 风控 · SQLite（规划） | [Ch11 并发](../03-DeepRustStdLib/chapter11_concurrency/README.md) · [05-async](../05-Async-Concurrency-Network/02-async_tokio/README.md) |
-| **3** | [03-rlox](./03-rlox/README.md) | Crafting Interpreters 风格 Lox 解释器 | scanner → parser → 树遍历（jlox 路线） | [06 CI · jlox](../../../complier-llvm/06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part02_jlox/README.md) |
+| **3** | [03-rlox](./03-rlox/README.md) | Crafting Interpreters 风格 Lox 解释器 | scanner → parser → 树遍历（jlox 路线） | [06 CI · jlox](../06_Compilers-and-LLVM-Learning/01_Crafting-Interpreters/part02_jlox/README.md) |
 
 **建议实现顺序**：`03-rlox` → `01-cdn-edge` → `02-midfreq-trading-bot`
 
