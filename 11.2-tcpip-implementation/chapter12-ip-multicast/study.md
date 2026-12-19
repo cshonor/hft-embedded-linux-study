@@ -1,6 +1,7 @@
 # 第 12 章：IP 多播（IP Multicast）
 
-> 按书节速记：[12.2 以太网多播地址](12.2-ethernet-multicast.md) · [12.3 ether_multi](#ch12-ether-multi) · [12.4 以太网多播接收](#ch12-recv) · [12.5 in_multi](#ch12-in-multi) · [12.6 ip_moptions](#ch12-ipmoptions) · [12.7 多播插口选项](#ch12-sockopt) · [12.8 ip_setmoptions](12.8-ip-setmoptions.md) · [12.9 ip_getmoptions](#ch12-getmoptions) · [12.10 加入组](#ch12-join) · [12.11 离开组](#ch12-leave) · [12.12 多播输入](#ch12-input) · [12.13 多播输出](#ch12-output) · [12.14 性能](#ch12-perf) · [QUICKREF §12](../QUICKREF.md)
+> 按书节速记：[12.1 引言](12.1-introduction.md) · [12.2 以太网多播地址](12.2-ethernet-multicast.md) · [12.3 代码介绍](12.3-code-introduction.md) · [12.4 ether_multi](12.4-ether-multi.md) · [12.5 in_multi](12.5-in-multi.md) · [12.6 ip_moptions](12.6-ip-moptions.md) · [12.7 多播插口选项](12.7-multicast-socket-options.md) · [12.8 ip_setmoptions](12.8-ip-setmoptions.md) · [12.9 多播TTL](12.9-multicast-ttl.md) · [12.10 加入组](12.10-joining.md) · [12.11 退出组](12.11-leaving.md) · [12.12 ip_getmoptions](12.12-ip-getmoptions.md) · [12.13 多播输入](12.13-multicast-input.md) · [12.14 多播输出](12.14-multicast-output.md) · [12.15 性能](12.15-performance.md) · [12.16 小结](12.16-summary.md) · [QUICKREF §12](../QUICKREF.md)
+> 编号说明：本仓 12.2=原书12.3+12.5、12.3=原书12.2、12.4=原书12.4、12.5=原书12.6、12.6=原书12.7、12.7=原书12.8、12.8=原书12.10、12.9=原书12.9、12.10=原书12.11、12.11=原书12.12、12.12=原书12.13、12.13=原书12.14、12.14=原书12.15、12.15=原书12.16、12.16=原书12.17。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_ether.h`、`netinet/in_var.h`、`netinet/ip_var.h`、`netinet/ip_input.c`、`netinet/ip_output.c`
