@@ -4,32 +4,32 @@
 
 ## 小节
 
-- [2.1 基本内置类型](./2.1-基本内置类型.md)
-  - [2.1.1 字符与字符串字面量：C++ 对 C 的完整对照](./2.1.1-字符与字符串字面量-C++对C.md)
-- [2.2 变量](./2.2-variables/2.2-变量.md)
-  - [2.2.1 标识符与未初始化](./2.2-variables/2.2.1-标识符与未初始化.md)
-  - [2.2.2 变量、常量与 static](./2.2-variables/2.2.2-变量常量与static.md)
-  - [2.2.3 变量遮蔽](./2.2-variables/2.2.3-变量遮蔽.md)
-  - [2.2.4 extern 与头文件分工](./2.2-variables/2.2.4-extern与头文件分工.md)
-  - [2.2.5 跨文件调用为什么必须 include 头文件（含 C 对照实测）](./2.2-variables/2.2.5-跨文件调用为什么必须include头文件.md)
-  - [2.2.6 编译单元与链接（TU / ODR / 头文件）](./2.2-variables/2.2.6-编译单元与链接.md)
-- [2.3 复合类型](./2.3-compound-types/2.3-复合类型.md)
-  - [2.3.1 引用](./2.3-compound-types/2.3.1-引用.md)
-  - [2.3.2 指针与 nullptr](./2.3-compound-types/2.3.2-指针与nullptr.md)
-  - [2.3.3 void 指针与显式转换（C++ 视角）](./2.3-compound-types/2.3.3-void指针与显式转换.md)
-- [2.4 const 限定符](./2.4-const-qualifier/2.4-const限定符.md)
-  - [2.4.1 const 基础与 constexpr](./2.4-const-qualifier/2.4.1-const基础与constexpr.md)
-  - [2.4.2 const 口诀与声明语法](./2.4-const-qualifier/2.4.2-const口诀与声明语法.md)
-  - [2.4.3 constexpr 详解](./2.4-const-qualifier/2.4.3-constexpr详解.md)
-  - [2.4.4 const 在类里的传播](./2.4-const-qualifier/2.4.4-const在类里的传播.md)
-- [2.5 处理类型](./2.5-处理类型.md)
-- [2.6 自定义数据结构](./2.6-custom-data-structures/2.6-自定义数据结构.md)
-  - [2.6.1 Sales_data 入门与聚合](./2.6-custom-data-structures/2.6.1-Sales_data入门与聚合.md)
-  - [2.6.2 类内初始值](./2.6-custom-data-structures/2.6.2-类内初始值.md)
-  - [2.6.3 Sales_data 完整版](./2.6-custom-data-structures/2.6.3-Sales_data完整版.md)
-  - [2.6.4 友元与前置声明](./2.6-custom-data-structures/2.6.4-友元与前置声明.md)
-  - [2.6.5 头文件分离与保护](./2.6-custom-data-structures/2.6.5-头文件分离与保护.md)
-- [小结](./2.7-小结.md)
+- [2.1 基本内置类型](2.1~2.2-基本内置类型-字符与字符串字面量-变量.md#21-基本内置类型)
+  - [2.1.1 字符与字符串字面量：C++ 对 C 的完整对照](2.1~2.2-基本内置类型-字符与字符串字面量-变量.md#211-字符与字符串字面量c-对-c-的完整对照)
+- [2.2 变量](2.1~2.2-基本内置类型-字符与字符串字面量-变量.md#22-变量)
+  - [2.2.1 标识符与未初始化](2.2.1~2.2.3-标识符与未初始化-变量常量与static-变量遮蔽.md#221-标识符与未初始化)
+  - [2.2.2 变量、常量与 static](2.2.1~2.2.3-标识符与未初始化-变量常量与static-变量遮蔽.md#222-变量常量与-static)
+  - [2.2.3 变量遮蔽](2.2.1~2.2.3-标识符与未初始化-变量常量与static-变量遮蔽.md#223-变量遮蔽)
+  - [2.2.4 extern 与头文件分工](2.2.4~2.2.6-extern与头文件分工-跨文件调用-编译单元与链接.md#224-extern-与头文件分工)
+  - [2.2.5 跨文件调用为什么必须 include 头文件（含 C 对照实测）](2.2.4~2.2.6-extern与头文件分工-跨文件调用-编译单元与链接.md#225-跨文件调用为什么必须-include-头文件含-c-对照实测)
+  - [2.2.6 编译单元与链接（TU / ODR / 头文件）](2.2.4~2.2.6-extern与头文件分工-跨文件调用-编译单元与链接.md#226-编译单元与链接翻译单元-tu--odr--头文件)
+- [2.3 复合类型](2.3~2.3.2-复合类型-引用-指针与nullptr.md#23-复合类型)
+  - [2.3.1 引用](2.3~2.3.2-复合类型-引用-指针与nullptr.md#231-引用)
+  - [2.3.2 指针与 nullptr](2.3~2.3.2-复合类型-引用-指针与nullptr.md#232-指针与-nullptr)
+  - [2.3.3 void 指针与显式转换（C++ 视角）](2.3.3~2.4.1-void指针与显式转换-const限定符-const基础与constexpr.md#233-void-指针与显式转换c-视角)
+- [2.4 const 限定符](2.3.3~2.4.1-void指针与显式转换-const限定符-const基础与constexpr.md#24-const-限定符)
+  - [2.4.1 const 基础与 constexpr](2.3.3~2.4.1-void指针与显式转换-const限定符-const基础与constexpr.md#241-const-基础与-constexpr)
+  - [2.4.2 const 口诀与声明语法](2.4.2~2.4.4-const口诀与声明语法-constexpr详解-const在类里的传播.md#242-const-口诀与声明语法)
+  - [2.4.3 constexpr 详解](2.4.2~2.4.4-const口诀与声明语法-constexpr详解-const在类里的传播.md#243-constexpr-详解)
+  - [2.4.4 const 在类里的传播](2.4.2~2.4.4-const口诀与声明语法-constexpr详解-const在类里的传播.md#244-const-在类里的传播从对象到成员函数)
+- [2.5 处理类型](2.5~2.6.1-处理类型-自定义数据结构-Sales_data入门与聚合.md#25-处理类型)
+- [2.6 自定义数据结构](2.5~2.6.1-处理类型-自定义数据结构-Sales_data入门与聚合.md#26-自定义数据结构)
+  - [2.6.1 Sales_data 入门与聚合](2.5~2.6.1-处理类型-自定义数据结构-Sales_data入门与聚合.md#261-sales_data-入门与聚合)
+  - [2.6.2 类内初始值](2.6.2~2.7-类内初始值-Sales_data完整版-友元与前置声明-头文件分离与保护-小结.md#262-类内初始值)
+  - [2.6.3 Sales_data 完整版](2.6.2~2.7-类内初始值-Sales_data完整版-友元与前置声明-头文件分离与保护-小结.md#263-sales_data-完整版)
+  - [2.6.4 友元与前置声明](2.6.2~2.7-类内初始值-Sales_data完整版-友元与前置声明-头文件分离与保护-小结.md#264-友元与前置声明)
+  - [2.6.5 头文件分离与保护](2.6.2~2.7-类内初始值-Sales_data完整版-友元与前置声明-头文件分离与保护-小结.md#265-头文件分离与保护)
+- [小结](2.6.2~2.7-类内初始值-Sales_data完整版-友元与前置声明-头文件分离与保护-小结.md#27-小结)
 
 
 ## 章节摘要
@@ -72,7 +72,7 @@ refVal += 10;
 2. 引用绑定后不可改变（不能重新绑定到另一个对象），指针可以重新指向
 3. 引用不能为空（不指向"无对象"），指针可以是 `nullptr`
 
-**复习：** → [2.3.1 引用](./2.3-compound-types/2.3.1-引用.md)
+**复习：** → [2.3.1 引用](2.3~2.3.2-复合类型-引用-指针与nullptr.md#231-引用)
 </details>
 
 ### Q2: const 与链接性
@@ -97,7 +97,7 @@ const int buf_size = 1024;  // 会冲突吗？
 
 **和 C 的区别：** C 中 `const` 默认是外部链接（和普通变量一样），要加 `static` 才是内部链接。
 
-**复习：** → [2.4.1 const 基础与 constexpr](./2.4-const-qualifier/2.4.1-const基础与constexpr.md)
+**复习：** → [2.4.1 const 基础与 constexpr](2.3.3~2.4.1-void指针与显式转换-const限定符-const基础与constexpr.md#241-const-基础与-constexpr)
 </details>
 
 ### Q3: constexpr 编译期常量
@@ -119,7 +119,7 @@ constexpr int limit = mf + 1;
 
 **`sz` 行：** 只有当 `get_size()` 是 `constexpr` 函数（编译期可求值）时才合法。普通函数的返回值不是编译期常量。
 
-**复习：** → [2.4.3 constexpr 详解](./2.4-const-qualifier/2.4.3-constexpr详解.md)
+**复习：** → [2.4.3 constexpr 详解](2.4.2~2.4.4-const口诀与声明语法-constexpr详解-const在类里的传播.md#243-constexpr-详解)
 </details>
 
 ### Q4: 指针与 const
@@ -145,7 +145,7 @@ const double *cptr = &pi;   // B
 
 **口诀：** `const` 在 `*` 左边修饰指向的值，在 `*` 右边修饰指针本身。
 
-**复习：** → [2.4.2 const 口诀与声明语法](./2.4-const-qualifier/2.4.2-const口诀与声明语法.md)
+**复习：** → [2.4.2 const 口诀与声明语法](2.4.2~2.4.4-const口诀与声明语法-constexpr详解-const在类里的传播.md#242-const-口诀与声明语法)
 </details>
 
 ### Q5: auto 类型推导
@@ -169,5 +169,5 @@ auto &c = ci;     // c 的类型是？
 
 **关键规则：** `auto` 按值推导时忽略引用和顶层 const；按引用推导时保留底层 const。
 
-**复习：** → [2.5 处理类型](./2.5-处理类型.md)
+**复习：** → [2.5 处理类型](2.5~2.6.1-处理类型-自定义数据结构-Sales_data入门与聚合.md#25-处理类型)
 </details>

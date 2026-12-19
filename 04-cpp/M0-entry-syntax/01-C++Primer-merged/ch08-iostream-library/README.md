@@ -4,10 +4,10 @@ C++ 通过标准库中的一族类处理输入和输出。本章介绍如何读�
 
 ## 小节
 
-- [IO 类体系](./8.1-IO类体系.md)
-- [管理条件状态](./8.2-管理条件状态.md)
-- [文件输入输出](./8.3-文件输入输出.md)
-- [string 流](./8.4-string流.md)
+- [IO 类体系](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#81-io-类体系)
+- [管理条件状态](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#82-管理条件状态)
+- [文件输入输出](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#83-文件输入输出)
+- [string 流](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#84-string-流)
 
 
 ## 章节摘要
@@ -15,7 +15,7 @@ C++ 通过标准库中的一族类处理输入和输出。本章介绍如何读�
 C++ IO 库体系：IO 类继承层次（`istream`/`ostream`/`iostream`/`ifstream`/`ofstream`/`istringstream`/`ostringstream`）、条件状态管理（`good`/`fail`/`bad`/`eof`）、文件流（打开/关闭/模式）、字符串流。
 
 > ⭐ 想深挖 `>>` / `<<` **本身**（位运算 vs 提取插入的两层身份、重载决议怎么选、`cin >> x` 是成员还是自由函数、
-> sentry→num_get→streambuf 的分层开销与 HFT 取舍） → [14.4 输入输出运算符](../ch14-operator-overloading/14.4-输入输出运算符.md)
+> sentry→num_get→streambuf 的分层开销与 HFT 取舍） → [14.4 输入输出运算符](../ch14-operator-overloading/14.1~14.4-运算符重载-运算符的候选集-函数调用运算符与函数对象-类型转换运算符-输入输出运算符.md#144-输入输出运算符)
 
 ### 和 C 的区别
 
@@ -54,7 +54,7 @@ std::cout << std::cin.good();
 
 **恢复：** `std::cin.clear();` 清除错误状态，然后 `std::cin.ignore(...)` 丢弃坏输入。
 
-**复习：** → [管理条件状态](./8.2-管理条件状态.md)
+**复习：** → [管理条件状态](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#82-管理条件状态)
 </details>
 
 ### Q2: fstream RAII
@@ -82,7 +82,7 @@ void process_file(const std::string &path) {
 
 **C 的写法：** 需要 `FILE *fp = fopen(...); ... fclose(fp);`，忘记 `fclose` 或异常路径不 `fclose` 会泄漏 fd。
 
-**复习：** → [文件输入输出](./8.3-文件输入输出.md)
+**复习：** → [文件输入输出](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#83-文件输入输出)
 </details>
 
 ### Q3: stringstream
@@ -111,5 +111,5 @@ iss >> year >> dash1 >> month >> dash2 >> day;
 
 **和 C 的区别：** C 用 `sprintf`/`sscanf`，需要手动管理缓冲区大小和格式字符串。`stringstream` 类型安全且自动管理内存。
 
-**复习：** → [string 流](./8.4-string流.md)
+**复习：** → [string 流](8.1~8.4-IO类体系-管理条件状态-文件输入输出-string流.md#84-string-流)
 </details>
