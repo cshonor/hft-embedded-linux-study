@@ -1,6 +1,6 @@
 ﻿# 第 2 章：mbuf —— 存储器缓存（Memory Buffers）
 
-> 按书节速记：[2.4 mbuf 结构](2.4-mbuf-structure.md) · [2.6 m_devget 与 m_pullup](2.6-mdevget-mpullup.md) · [2.9 m_copy 与簇引用计数](2.9-mcopy-refcount.md) · [QUICKREF §2](../QUICKREF.md)
+> 按书节速记：[2.1](2.1-introduction.md) · [2.2](2.2-code-introduction.md) · [2.3](2.3-mbuf-definitions.md) · [2.4](2.4-mbuf-structure.md) · [2.5](2.5-simple-macros-functions.md) · [2.6](2.6-mdevget-mpullup.md) · [2.7](2.7-macros-functions-summary.md) · [2.8](2.8-structures-summary.md) · [2.9](2.9-mcopy-refcount.md) · [2.10](2.10-alternatives.md) · [2.11](2.11-summary.md) · [QUICKREF §2](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/mbuf.h`、`kern/uipc_mbuf.c`
