@@ -1,6 +1,7 @@
 # 第 5 章：接口 —— SLIP 与环回
 
-> 按书节速记：[5.3 slopen 与 slinit](study.md#ch05-slip) · [5.4–5.6 slinput/sloutput/slstart](5.4-slinput-sloutput.md) · [5.7 环回接口 loif](5.7-loopback.md) · [QUICKREF §5](../QUICKREF.md)
+> 按书节速记：[5.1 引言](5.1-introduction.md) · [5.2 代码介绍](5.2-code-introduction.md) · [5.3 帧化](5.3-slip-framing.md) · [5.4 slinput/sloutput](5.4-slinput-sloutput.md) · [5.5 丢包与 fastq](5.5-slip-loss-fastq.md) · [5.6 slclose/sltioctl](5.6-slclose-sltioctl.md) · [5.7 环回 loif](5.7-loopback.md) · [5.8 小结](5.8-summary.md) · [QUICKREF §5](../QUICKREF.md)
+> 编号说明：本仓 5.3=原书 5.3 帧化部分、5.4=原书 5.3 收发函数、5.5=原书 5.3.6/5.3.7、5.6=原书 5.3.8/5.3.9、5.7=原书 5.4、5.8=原书 5.5。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_sl.c`、`net/if_loop.c`
