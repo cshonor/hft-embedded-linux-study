@@ -1,6 +1,6 @@
 ﻿# 第 11 章：ICMP —— Internet 控制报文协议
 
-> 按书节速记：[11.5 icmp_input](11.5-icmp-input.md) · [11.7 请求处理](11.7-request-handling.md) · [11.11 icmp_error](11.11-icmp-error.md) · 11.3 icmp结构 · 11.4 protosw · 11.8 重定向 · 11.12 icmp_reflect · 11.13 icmp_send · 11.14 icmp_sysctl（章内精读） · [QUICKREF §11](../QUICKREF.md)
+> 按书节速记：[11.1 引言](11.1-introduction.md) · [11.2 代码介绍](11.2-code-introduction.md) · [11.3 icmp结构](11.3-icmp-structure.md) · [11.4 protosw](11.4-icmp-protosw.md) · [11.5 icmp_input](11.5-icmp-input.md) · [11.6 差错处理](11.6-error-processing.md) · [11.7 请求处理](11.7-request-handling.md) · [11.8 重定向](11.8-redirect-processing.md) · [11.9 应答处理](11.9-reply-processing.md) · [11.10 输出处理](11.10-output-processing.md) · [11.11 icmp_error](11.11-icmp-error.md) · [11.12 icmp_reflect](11.12-icmp-reflect.md) · [11.13 icmp_send](11.13-icmp-send.md) · [11.14 icmp_sysctl](11.14-icmp-sysctl.md) · [11.15 小结](11.15-summary.md) · [QUICKREF §11](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_icmp.c`、`netinet/ip.h`、`netinet/in.h`
