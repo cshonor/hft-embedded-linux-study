@@ -1,6 +1,6 @@
 ﻿# 第 8 章：IP —— 网际协议（Internet Protocol）
 
-> 按书节速记：[8.4 ipintr](8.4-ipintr.md) · [8.6 ip_output](8.6-ip-output.md) · [8.7 in_cksum](8.7-in-cksum.md) · 8.3 IP分组 · 8.5 ip_forward · 8.8 setsockopt/getsockopt · 8.9 ip_sysctl（章内精读） · [QUICKREF §8](../QUICKREF.md)
+> 按书节速记：[8.1 引言](8.1-introduction.md) · [8.2 代码介绍](8.2-code-introduction.md) · [8.3 IP分组](8.3-ip-packets.md) · [8.4 ipintr](8.4-ipintr.md) · [8.5 ip_forward](8.5-ip-forward.md) · [8.6 ip_output](8.6-ip-output.md) · [8.7 in_cksum](8.7-in-cksum.md) · [8.8 setsockopt/getsockopt](8.8-setsockopt-getsockopt.md) · [8.9 ip_sysctl](8.9-ip-sysctl.md) · [8.10 小结](8.10-summary.md) · [QUICKREF §8](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip.h`、`netinet/ip_input.c`、`netinet/ip_output.c`、`netinet/in_cksum.c`
