@@ -1,6 +1,6 @@
 # 第 15 章：插口层 —— 系统调用进入内核的第一站
 
-> 按书节速记：[15.6 socket 系统调用](15.6-socket-system-call.md) · [15.13 connect 系统调用](15.13-connect-system-call.md) · 章内速记：15.3 socket 结构 / 15.9 listen / 15.11 accept / 15.15 close · [QUICKREF §15](../QUICKREF.md)
+> 按书节速记：[15.1 引言](15.1-introduction.md) · [15.2 代码介绍](15.2-code-introduction.md) · [15.3 socket结构](15.3-socket-structure.md) · [15.4 系统调用](15.4-system-calls.md) · [15.5 进程/描述符/插口](15.5-processes-descriptors-sockets.md) · [15.6 socket调用](15.6-socket-system-call.md) · [15.7 getsock/sockargs](15.7-getsock-sockargs.md) · [15.8 bind](15.8-bind.md) · [15.9 listen](15.9-listen.md) · [15.10 tsleep/wakeup](15.10-tsleep-wakeup.md) · [15.11 accept](15.11-accept.md) · [15.12 sonewconn/soisconnected](15.12-sonewconn-soisconnected.md) · [15.13 connect](15.13-connect-system-call.md) · [15.14 shutdown](15.14-shutdown.md) · [15.15 close](15.15-close.md) · [15.16 小结](15.16-summary.md) · [QUICKREF §15](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socketvar.h`、`kern/uipc_socket.c`、`kern/uipc_socket2.c`、`kern/uipc_syscalls.c`、`sys/protosw.h`
