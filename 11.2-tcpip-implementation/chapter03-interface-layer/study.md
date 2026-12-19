@@ -1,6 +1,7 @@
 # 第 3 章：接口层
 
-> 按书节速记：[3.2 ifnet 结构](3.2-ifnet-ifaddr.md) · [3.3 ifaddr / 3.4 sockaddr](3.2-ifnet-ifaddr.md) · [3.5 if_attach / 3.6 ifinit](3.5-ifattach-ifinit.md) · [QUICKREF §3](../QUICKREF.md)
+> 按书节速记：[3.1 引言](3.1-introduction.md) · [3.2 ifnet/ifaddr](3.2-ifnet-ifaddr.md) · [3.3 sockaddr](3.3-sockaddr.md) · [3.4 特化](3.4-specialization.md) · [3.5 if_attach/ifinit](3.5-ifattach-ifinit.md) · [3.6 代码介绍](3.6-code-introduction.md) · [3.7 初始化概览](3.7-network-init-overview.md) · [3.8 以太网初始化](3.8-ethernet-init.md) · [3.9 SLIP 初始化](3.9-slip-init.md) · [3.10 环回初始化](3.10-loopback-init.md) · [3.11 小结](3.11-summary.md) · [QUICKREF §3](../QUICKREF.md)
+> 编号说明：本仓 3.2=原书 3.3+3.4、3.3=原书 3.5、3.4=原书 3.6、3.5=原书 3.11+3.12、3.6=原书 3.2、3.7~3.11=原书 3.7~3.10/3.13。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/if.h`、`net/if.c`、`net/if_ethersubr.c`、`net/if_sl.c`、`net/if_loop.c`
