@@ -1,6 +1,8 @@
 # 第 4 章：接口 —— 以太网
 
-> 按书节速记：[4.3 ether_input](4.3-ether-input.md) · [4.4 ether_output](4.4-ether-output.md) · [4.5–4.7 leintr/leread/lestart](study.md#ch04-driver) · [4.8–4.10 ifioctl/ifconf/if_up](study.md#ch04-ioctl) · [QUICKREF §4](../QUICKREF.md)
+> 逐节笔记（已补全）：[4.1 引言](4.1-introduction.md) · [4.2 代码介绍](4.2-code-introduction.md) · [4.3 ether_input](4.3-ether-input.md) · [4.4 ether_output](4.4-ether-output.md) · [4.5 leintr](4.5-leintr.md) · [4.6 leread](4.6-leread.md) · [4.7 lestart](4.7-lestart.md) · [4.8 ifioctl](4.8-ifioctl.md) · [4.9 ifconf](4.9-ifconf.md) · [4.10 if_up/if_down](4.10-if-up-if-down.md) · [4.11 小结](4.11-summary.md) · [QUICKREF §4](../QUICKREF.md)
+>
+> 编号说明：原书本章官方只有 4.1~4.5 五节（4.1 引言 / 4.2 代码介绍 / 4.3 以太网接口 / 4.4 ioctl / 4.5 小结）；本仓把 4.3 内的函数拆为 4.3~4.7、4.4 拆为 4.8~4.10、小结为 4.11，是本仓的细化约定。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_ethersubr.c`、`net/if.c`、Lance 驱动（`le`）
@@ -50,7 +52,7 @@
 | 步 | 动作 | 细节 |
 |----|------|------|
 | ① | 首部检查 | 帧太短或首部跨 mbuf 时，用 `m_pullup` 拉连续 |
-| ② | 抓包点 | 若有 BPF 监听者，在此 tap 原始帧（**最早的软件可见点**） |
+| ② | 抓包点 | tap 实际在更早的 `leread`（4.6）里——帧到 `ether_input` 时已被 BPF 看过 |
 | ③ | 读类型 | 取 `ether_type`（如 `ETHERTYPE_IP`、`ETHERTYPE_ARP`） |
 | ④ | 分用入队 | IP → `ipintrq` + `schednetisr(NETISR_IP)`；ARP → `arpintrq` |
 
@@ -154,7 +156,7 @@
 | 发送路径 | `ether_output` → `if_snd` 队列 → `lestart` → DMA |
 | 驱动三件套 | `leintr`（中断）→ `leread`（收帧/m_devget）→ `lestart`（发帧） |
 | 目的 MAC | ARP 解析单播、固定广播、映射多播 |
-| 抓包点 | `bpf_tap` 在 `ether_input` 最早看到原始帧 |
+| 抓包点 | `bpf_tap` 在 `leread`（收）/ `lestart`（发）里——比 `ether_input`/`ether_output` 更早 |
 | 控制面 | `ifioctl`/`ifconf`/`if_up`/`if_down`；地址配置转 `in_control` |
 
 ### 易混淆陷阱
@@ -168,7 +170,7 @@
 
 ## 延伸阅读
 
-- 节级：[4.3 ether_input](4.3-ether-input.md) · [4.4 ether_output](4.4-ether-output.md)
+- 逐节（已补全）：[4.1](4.1-introduction.md) [4.2](4.2-code-introduction.md) [4.3 ether_input](4.3-ether-input.md) [4.4 ether_output](4.4-ether-output.md) [4.5 leintr](4.5-leintr.md) [4.6 leread](4.6-leread.md) [4.7 lestart](4.7-lestart.md) [4.8 ifioctl](4.8-ifioctl.md) [4.9 ifconf](4.9-ifconf.md) [4.10 if_up/if_down](4.10-if-up-if-down.md) [4.11 小结](4.11-summary.md)
 - 上一章：[ch03 接口层](../chapter03-interface-layer/study.md)
 - 下一章：[ch05 SLIP 与环回](../chapter05-slip-loopback/study.md) —— 对比另一种 L2
 - 关键前置：[ch02 mbuf](../chapter02-mbuf/study.md) —— `m_devget`/`m_pullup`
