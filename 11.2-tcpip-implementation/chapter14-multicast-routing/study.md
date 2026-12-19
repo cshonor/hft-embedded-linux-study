@@ -1,6 +1,7 @@
 # 第 14 章：IP 多播选路（IP Multicast Routing）
 
-> 按书节速记：[14.2 多播输出处理](#ch14-output) · [14.3 mrouted 守护程序](#ch14-mrouted) · [14.4 虚拟接口](14.4-virtual-interfaces.md) · [14.5 IGMP 续](#ch14-igmp-cont) · [14.6 多播选路](14.6-multicast-routing.md) · [QUICKREF §14](../QUICKREF.md)
+> 按书节速记：[14.1 引言](14.1-introduction.md) · [14.2 代码介绍](14.2-code-introduction.md) · [14.3 输出重温](14.3-multicast-output-revisited.md) · [14.4 虚拟接口](14.4-virtual-interfaces.md) · [14.5 mrouted](14.5-mrouted-daemon.md) · [14.6 多播选路](14.6-multicast-routing.md) · [14.7 IGMP重温+vif阈值](14.7-igmp-revisited.md) · [14.8 ip_mforward](14.8-ip-mforward.md) · [14.9 ip_mrouter_done](14.9-ip-mrouter-done.md) · [14.10 小结](14.10-summary.md) · [QUICKREF §14](../QUICKREF.md)
+> 编号说明：本仓 14.2=原书14.2、14.3=原书14.3、14.4=原书14.5、14.5=原书14.4、14.6=原书14.7、14.7=原书14.6、14.8=原书14.8、14.9=原书14.9、14.10=原书14.10。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_mroute.c`、`netinet/ip_mroute.h`、`netinet/igmp.c`（用户态 `mrouted` 另计）
