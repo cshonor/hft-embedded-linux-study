@@ -1,6 +1,7 @@
 # 第 6 章：IP 编址
 
-> 按书节速记：[6.2 sockaddr_in / 6.3 in_ifaddr](6.2-sockaddr-in-in-ifaddr.md) · [6.4 in_control 与地址 ioctl](6.4-in-control.md) · [6.5 in_ifinit](study.md#ch06-ifinit) · [QUICKREF §6](../QUICKREF.md)
+> 按书节速记：[6.1 引言](6.1-introduction.md) · [6.2 sockaddr_in/in_ifaddr](6.2-sockaddr-in-in-ifaddr.md) · [6.3 地址指派](6.3-address-assignment.md) · [6.4 in_control](6.4-in-control.md) · [6.5 接口 ioctl](6.5-interface-ioctl.md) · [6.6 工具函数](6.6-utility-functions.md) · [6.7 小结](6.7-summary.md) · [QUICKREF §6](../QUICKREF.md)
+> 编号说明：本仓 6.2=原书 6.4+6.5、6.3=原书 6.6、6.4=原书 6.6.2、6.5=原书 6.7、6.6=原书 6.8+6.9、6.7=原书 6.10。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/in.h`、`netinet/in_var.h`、`netinet/in.c`
