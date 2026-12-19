@@ -1,6 +1,7 @@
 # 第 7 章：域和协议
 
-> 按书节速记：[7.2 domain / 7.3 protosw](7.2-domain-protosw.md) · [7.4 IP 的 domain/protosw](study.md#ch07-inet) · [7.5 pffindproto / pffindtype](7.5-pffindproto-pffindtype.md) · [7.6–7.8 pfctlinput / ip_init / sysctl](study.md#ch07-init) · [QUICKREF §7](../QUICKREF.md)
+> 按书节速记：[7.1 引言](7.1-introduction.md) · [7.2 domain/protosw](7.2-domain-protosw.md) · [7.3 代码介绍](7.3-code-introduction.md) · [7.4 IP 域与 inetsw](7.4-ip-domain-inetsw.md) · [7.5 pffindproto/pffindtype](7.5-pffindproto-pffindtype.md) · [7.6 pfctlinput](7.6-pfctlinput.md) · [7.7 IP 初始化](7.7-ip-initialization.md) · [7.8 sysctl](7.8-sysctl.md) · [7.9 小结](7.9-summary.md) · [QUICKREF §7](../QUICKREF.md)
+> 编号说明：本仓 7.2=原书 7.3+7.4、7.3=原书 7.2、7.4=原书 7.5、7.5=原书 7.6、7.6=原书 7.7、7.7=原书 7.8、7.8=原书 7.9、7.9=原书 7.10。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/domain.h`、`sys/protosw.h`、`kern/uipc_domain.c`、`netinet/in_proto.c`
