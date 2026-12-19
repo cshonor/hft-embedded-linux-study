@@ -1,6 +1,6 @@
 ﻿# 第 9 章：IP 选项处理（IP Options）
 
-> 按书节速记：[9.4 ip_dooptions](9.4-ip-dooptions.md) · [9.6 源站和记录路由](9.6-source-record-route.md) · [9.8 ip_insertoptions](9.8-ip-insertoptions.md) · 9.3 选项格式 · 9.7 时间戳 · 9.9 ip_pcbopts（章内精读） · [QUICKREF §9](../QUICKREF.md)
+> 按书节速记：[9.1 引言](9.1-introduction.md) · [9.2 代码介绍](9.2-code-introduction.md) · [9.3 选项格式](9.3-option-format.md) · [9.4 ip_dooptions](9.4-ip-dooptions.md) · [9.5 记录路由](9.5-record-route-option.md) · [9.6 源站和记录路由](9.6-source-record-route.md) · [9.7 时间戳](9.7-timestamp-option.md) · [9.8 ip_insertoptions](9.8-ip-insertoptions.md) · [9.9 ip_pcbopts](9.9-ip-pcbopts.md) · [9.10 限制](9.10-limitations.md) · [9.11 小结](9.11-summary.md) · [QUICKREF §9](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_var.h`、`netinet/ip_input.c`、`netinet/ip_output.c`
