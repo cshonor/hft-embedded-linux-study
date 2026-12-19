@@ -1,6 +1,6 @@
 ﻿# 第 5 章：Internet 协议（IP）
 
-> 按书节速记：[5.1](5.1-introduction.md) · [5.2](5.2-ipv4-header.md) · [5.3](5.3-ipv6-extension-headers.md) · [5.4](5.4-ip-routing-basic.md) · [5.5](5.5-mobile-ip-basic.md) · [5.6](5.6-host-ip-processing.md) · [5.7](5.7-ip-attacks.md) · [5.8](5.8-summary.md) · [QUICKREF §5](../QUICKREF.md)
+> 按书节速记：[5.1](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#51-引言) · [5.2](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#52-ipv4-头部和-ipv6-头部) · [5.3](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#53-ipv6-扩展头部) · [5.4](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#54-ip-转发与路由协议arp--igp--bgp) · [5.5](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#55-移动-ipmobile-ip) · [5.6](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#56-ip-数据报的主机处理) · [5.7](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#57-与-ip-相关的攻击) · [5.8](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#58-总结) · [QUICKREF §5](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 地址结构：[ch02](../chapter02-ip-address-architecture/study.md) · L2 交付：[ch04 ARP](../chapter04-arp-protocol/study.md) · 自顶向下：§4.3 IPv4/IPv6
@@ -13,7 +13,7 @@
 
 ## 5.1 引言
 
-→ 精读：[5.1-introduction.md](5.1-introduction.md)
+→ 精读：[5.1-introduction.md](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#51-引言)
 
 ### IP 的核心地位
 
@@ -48,7 +48,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 ## 5.2 IPv4 与 IPv6 头部
 
-→ 精读：[5.2-ipv4-header.md](5.2-ipv4-header.md)
+→ 精读：[5.2-ipv4-header.md](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#52-ipv4-头部和-ipv6-头部)
 
 ### 整体差异
 
@@ -70,7 +70,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 - **砍掉**：首部校验和、路由器分片、主头分片字段
 - **新增**：**Flow Label**（QoS/快速转发）
-- **迁移**：选项 → [5.3 扩展头链](5.3-ipv6-extension-headers.md#ch05-3-chain)
+- **迁移**：选项 → [5.3 扩展头链](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-3-chain)
 
 ### 字段对照表
 
@@ -82,7 +82,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 | 流标签 | 无 | **20 bit Flow Label** | 标识实时流（可选快速路径） |
 | 长度 | **Total Length**（含头） | **Payload Length**（不含头） | v6 简化计算 |
 | 寿命 | **TTL** | **Hop Limit** | 防环路 |
-| 上层协议 | **Protocol**（6=TCP） | **Next Header** | 分用 → [5.2 §Protocol](5.2-ipv4-header.md#ch05-2-protocol) |
+| 上层协议 | **Protocol**（6=TCP） | **Next Header** | 分用 → [5.2 §Protocol](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-2-protocol) |
 | 首部校验和 | **16 bit，每跳更新** | **移除** | 硬件转发友好 |
 | 地址 | 32 bit | 128 bit | 缓解枯竭 |
 
@@ -93,7 +93,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 | 谁做 | **路由器**（v4）/ 源（v6） | **端主机** |
 | 依据 | **MTU** | **MSS** |
 
-→ [5.2 §易混](5.2-ipv4-header.md#ch05-2-fragment-vs-segment) · [ch10](../chapter10-udp-ip-fragment/study.md)
+→ [5.2 §易混](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-2-fragment-vs-segment) · [ch10](../chapter10-udp-ip-fragment/study.md)
 
 ### 背诵
 
@@ -134,7 +134,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 ## 5.3 IPv6 扩展头部
 
-→ 精读：[5.3-ipv6-extension-headers.md](5.3-ipv6-extension-headers.md) · [设计思想](5.3-ipv6-extension-headers.md#ch05-3-design) · [Next Header 链](5.3-ipv6-extension-headers.md#ch05-3-chain)
+→ 精读：[5.3-ipv6-extension-headers.md](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#53-ipv6-扩展头部) · [设计思想](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-3-design) · [Next Header 链](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-3-chain)
 
 弃用 IPv4 **Options** → **扩展头菊花链**：中间节点多数只读**固定 40 B 主头**；附加功能**按需**挂载。
 
@@ -150,7 +150,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 **易混**：IPv4 头可变+路由器可分片；IPv6 主头固定+功能下沉扩展头+**仅源分片**。
 
-→ 速记：[5.3 §考点](5.3-ipv6-extension-headers.md#ch05-3-cheat) · 对比 [5.2](5.2-ipv4-header.md#ch05-2-overview)
+→ 速记：[5.3 §考点](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-3-cheat) · 对比 [5.2](5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-2-overview)
 
 ---
 
@@ -158,7 +158,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 ## 5.4 IP 转发
 
-→ 精读：[5.4](5.4-ip-routing-basic.md) · [AS 边界 IGP/BGP](5.4-ip-routing-basic.md#ch05-4-as-boundary) · [AS100→AS200](5.4-ip-routing-basic.md#ch05-4-full-chain) · [背诵](5.4-ip-routing-basic.md#ch05-4-cheat)
+→ 精读：[5.4](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#54-ip-转发与路由协议arp--igp--bgp) · [AS 边界 IGP/BGP](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-4-as-boundary) · [AS100→AS200](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-4-full-chain) · [背诵](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-4-cheat)
 
 **AS 内 IGP、AS 门口 BGP**；终端侧 **ARP** 只到网关/每跳直连段。
 
@@ -207,7 +207,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 ## 5.5 移动 IP（Mobile IP）
 
-→ 精读：[5.5-mobile-ip-basic.md](5.5-mobile-ip-basic.md) · [**住宅IP≠HoA**](5.5-mobile-ip-basic.md#ch05-5-residential) · [在家/外地](5.5-mobile-ip-basic.md#ch05-5-home-away) · [HoA 绑定](5.5-mobile-ip-basic.md#ch05-5-hoa-bind) · [蜂窝实例](5.5-mobile-ip-basic.md#ch05-5-cellular)
+→ 精读：[5.5-mobile-ip-basic.md](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#55-移动-ipmobile-ip) · [**住宅IP≠HoA**](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-residential) · [在家/外地](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-home-away) · [HoA 绑定](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-hoa-bind) · [蜂窝实例](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-cellular)
 
 ### 住宅 IP ≠ 家乡地址 HoA（必先分清）
 
@@ -234,7 +234,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 **现代**：LTE / **PMIPv6**；本节为**基础概念模型**。
 
-→ 速记：[5.5 §考点](5.5-mobile-ip-basic.md#ch05-5-cheat) · 易混：Wi-Fi **L2** 漫游 vs Mobile IP **L3**
+→ 速记：[5.5 §考点](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-cheat) · 易混：Wi-Fi **L2** 漫游 vs Mobile IP **L3**
 
 ---
 
@@ -242,7 +242,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 ## 5.6 主机对 IP 数据报的处理
 
-→ 精读：[5.6-host-ip-processing.md](5.6-host-ip-processing.md) · [强/弱主机](5.6-host-ip-processing.md#ch05-6-strong-weak) · [RFC 6724](5.6-host-ip-processing.md#ch05-6-rfc6724)
+→ 精读：[5.6-host-ip-processing.md](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#56-ip-数据报的主机处理) · [强/弱主机](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-6-strong-weak) · [RFC 6724](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-6-rfc6724)
 
 多网卡（**Multihoming**）/ VPN / 环回：收发是否**绑定接口**（RFC 1122）。
 
@@ -253,7 +253,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 **IPv6 源地址选择（RFC 6724）**：同址 → 范围 → 非废弃 → … → **最长前缀**（共 8 条）；开发**必 bind** 源 IP/接口。
 
-→ 速记：[5.6 §考点](5.6-host-ip-processing.md#ch05-6-cheat) · 一页纸：[#ch05-6-onpager](#ch05-6-onpager)
+→ 速记：[5.6 §考点](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-6-cheat) · 一页纸：[#ch05-6-onpager](#ch05-6-onpager)
 
 ---
 
@@ -275,7 +275,7 @@ IPv4/IPv6 首部 · 扩展头链 · **LPM 转发** · Mobile IP · 主机处理�
 
 ## 5.7 与 IP 相关的攻击
 
-→ 精读：[5.7-ip-attacks.md](5.7-ip-attacks.md) · [IP 欺骗](5.7-ip-attacks.md#ch05-7-spoof) · [分片攻击](5.7-ip-attacks.md#ch05-7-fragment)
+→ 精读：[5.7-ip-attacks.md](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#57-与-ip-相关的攻击) · [IP 欺骗](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-7-spoof) · [分片攻击](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-7-fragment)
 
 IP 设计于互信环境 → **源地址无内置认证**。
 
@@ -286,9 +286,9 @@ IP 设计于互信环境 → **源地址无内置认证**。
 
 **原则**：IP 无身份/加密 → **TLS / IPsec** + 运维策略；**勿依赖源 IP**。
 
-**联动**：常与 [ch04 ARP 欺骗](../chapter04-arp-protocol/4.11-arp-spoof-defense.md) 组合（L2+L3）。
+**联动**：常与 [ch04 ARP 欺骗](../chapter04-arp-protocol/4.10~4.12-使用ARP设置嵌入式设备IPv4地址-与ARP相关的攻击-总结.md#411-与-arp-相关的攻击) 组合（L2+L3）。
 
-→ 速记：[5.7 §考点](5.7-ip-attacks.md#ch05-7-cheat) · [ch02 §2.8](../chapter02-ip-address-architecture/2.8-address-security-threat.md)
+→ 速记：[5.7 §考点](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-7-cheat) · [ch02 §2.8](../chapter02-ip-address-architecture/2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#28-与-ip-地址相关的攻击)
 
 ---
 
@@ -306,10 +306,10 @@ IP 设计于互信环境 → **源地址无内置认证**。
 | v4 vs v6 头 | 变长+校验和 vs 40B 固定+无首部校验和 |
 | v6 分片 | **路由器不分片** → Packet Too Big |
 | 转发 | **LPM** + 直接/间接交付 |
-| Mobile IP | **MN+HA+CoA**；隧道+indirection；**住宅IP≠HoA** → [5.5 §零](5.5-mobile-ip-basic.md#ch05-5-residential) · [§考点](5.5-mobile-ip-basic.md#ch05-5-cheat) |
-| 主机模型 | **强**=接口绑定（Linux/IPv6 默认）；**弱**=本机全局 → [5.6](5.6-host-ip-processing.md#ch05-6-strong-weak) |
-| IPv6 源选 | RFC **6724** 八条；开发 **bind** → [5.6](5.6-host-ip-processing.md#ch05-6-rfc6724) |
-| 安全 | 源 IP 不可信；**BCP38/uRPF**；分片 **Teardrop** → [5.7](5.7-ip-attacks.md#ch05-7-cheat) |
+| Mobile IP | **MN+HA+CoA**；隧道+indirection；**住宅IP≠HoA** → [5.5 §零](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-residential) · [§考点](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-5-cheat) |
+| 主机模型 | **强**=接口绑定（Linux/IPv6 默认）；**弱**=本机全局 → [5.6](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-6-strong-weak) |
+| IPv6 源选 | RFC **6724** 八条；开发 **bind** → [5.6](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-6-rfc6724) |
+| 安全 | 源 IP 不可信；**BCP38/uRPF**；分片 **Teardrop** → [5.7](5.4~5.8-IP转发与路由协议-移动IP-IP数据报的主机处理-与IP相关的攻击-总结.md#ch05-7-cheat) |
 
 ### 建议后续章节
 

@@ -1,6 +1,6 @@
 # 第 23 章：UDP —— 用户数据报协议
 
-> 按书节速记：[23.6 udp_output 函数](23.6-udp-output.md) · [23.7 udp_input 函数](23.7-udp-input.md) · 章内速记：23.1 概述 / 23.2 代码介绍 / 23.3 UDP protosw / 23.4 UDP 首部 / 23.5 udp_init / 23.8 udp_saveopt / 23.9 udp_ctlinput / 23.10 udp_usrreq / 23.11 udp_sysctl / 23.12 实现求精 / 23.13 小结 · [QUICKREF §23](../QUICKREF.md)
+> 按书节速记：[23.6 udp_output 函数](23.6~23.7-udp_output函数-udp_input函数.md#236-udp_output-函数) · [23.7 udp_input 函数](23.6~23.7-udp_output函数-udp_input函数.md#237-udp_input-函数) · 章内速记：23.1 概述 / 23.2 代码介绍 / 23.3 UDP protosw / 23.4 UDP 首部 / 23.5 udp_init / 23.8 udp_saveopt / 23.9 udp_ctlinput / 23.10 udp_usrreq / 23.11 udp_sysctl / 23.12 实现求精 / 23.13 小结 · [QUICKREF §23](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/udp_var.h`、`netinet/udp_usrreq.c`、`netinet/in_pcb.c`
@@ -147,9 +147,9 @@ Net/3 的 PCB 是线性链表（ch22），包多时每包扫全表很贵。`udp_
 
 ## 延伸阅读
 
-- 节级：[23.6 udp_output](23.6-udp-output.md) · [23.7 udp_input](23.7-udp-input.md)
+- 节级：[23.6 udp_output](23.6~23.7-udp_output函数-udp_input函数.md#236-udp_output-函数) · [23.7 udp_input](23.6~23.7-udp_output函数-udp_input函数.md#237-udp_input-函数)
 - 上一章：[ch22 协议控制块](../chapter22-protocol-control-block/study.md)（`in_pcblookup` / `inp_ppcb`）
 - 下一章：[ch24 TCP](../chapter24-tcp/study.md)（对照"厚"传输层）
-- 校验和通用实现：[ch8 IP 的 in_cksum](../chapter08-ip-protocol/8.7-in-cksum.md)
+- 校验和通用实现：[ch8 IP 的 in_cksum](../chapter08-ip-protocol/8.4~8.7-输入处理-输出处理-Internet检验和.md#87-internet-检验和in_cksum-函数)
 - 组播交付路径：[ch12 IP 多播](../chapter12-ip-multicast/study.md)
 - 一页速览：[QUICKREF 第 23 章](../QUICKREF.md)

@@ -1,6 +1,6 @@
 # 第 15 章：插口层 —— 系统调用进入内核的第一站
 
-> 按书节速记：[15.6 socket 系统调用](15.6-socket-system-call.md) · [15.13 connect 系统调用](15.13-connect-system-call.md) · 章内速记：15.3 socket 结构 / 15.9 listen / 15.11 accept / 15.15 close · [QUICKREF §15](../QUICKREF.md)
+> 按书节速记：[15.6 socket 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#156-socket-系统调用) · [15.13 connect 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#1513-connect-系统调用) · 章内速记：15.3 socket 结构 / 15.9 listen / 15.11 accept / 15.15 close · [QUICKREF §15](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socketvar.h`、`kern/uipc_socket.c`、`kern/uipc_socket2.c`、`kern/uipc_syscalls.c`、`sys/protosw.h`
@@ -156,7 +156,7 @@ struct inpcb ─── inp_ppcb ──► struct tcpcb   （TCP 才有）
 
 ## 延伸阅读
 
-- 节级：[15.6 socket 系统调用](15.6-socket-system-call.md) · [15.13 connect 系统调用](15.13-connect-system-call.md)
+- 节级：[15.6 socket 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#156-socket-系统调用) · [15.13 connect 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#1513-connect-系统调用)
 - 下一章：[ch16 插口 I/O](../chapter16-socket-io/study.md) —— 本章建的 socket，下一章开始搬数据
 - 选项下沉：[ch17 插口选项](../chapter17-socket-options/study.md)
 - 协议层对象：[ch22 协议控制块](../chapter22-protocol-control-block/study.md)

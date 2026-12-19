@@ -1,6 +1,6 @@
 # 第 6 章：IP 编址
 
-> 按书节速记：[6.2 sockaddr_in / 6.3 in_ifaddr](6.2-sockaddr-in-in-ifaddr.md) · [6.4 in_control 与地址 ioctl](6.4-in-control.md) · [6.5 in_ifinit](study.md#ch06-ifinit) · [QUICKREF §6](../QUICKREF.md)
+> 按书节速记：[6.2 sockaddr_in / 6.3 in_ifaddr](6.2~6.4-sockaddr_in-in_control函数.md#62-sockaddr_in-与-in_ifaddr-结构) · [6.4 in_control 与地址 ioctl](6.2~6.4-sockaddr_in-in_control函数.md#64-in_control-函数与地址-ioctl) · [6.5 in_ifinit](study.md#ch06-ifinit) · [QUICKREF §6](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/in.h`、`netinet/in_var.h`、`netinet/in.c`
@@ -142,9 +142,9 @@ socket 层 → ifioctl →（AF_INET）→ in_control → in_ifinit
 
 ## 延伸阅读
 
-- 节级：[6.2 sockaddr_in 与 in_ifaddr](6.2-sockaddr-in-in-ifaddr.md) · [6.4 in_control 与地址 ioctl](6.4-in-control.md)
+- 节级：[6.2 sockaddr_in 与 in_ifaddr](6.2~6.4-sockaddr_in-in_control函数.md#62-sockaddr_in-与-in_ifaddr-结构) · [6.4 in_control 与地址 ioctl](6.2~6.4-sockaddr_in-in_control函数.md#64-in_control-函数与地址-ioctl)
 - 上一章：[ch05 SLIP 与环回](../chapter05-slip-loopback/study.md)
-- 前置：[ch03 ifaddr / sockaddr](../chapter03-interface-layer/3.2-ifnet-ifaddr.md) —— 通用地址抽象
+- 前置：[ch03 ifaddr / sockaddr](../chapter03-interface-layer/3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) —— 通用地址抽象
 - 下一章：[ch07 域和协议](../chapter07-domains-protocols/study.md) —— `in_control` 如何被 `protosw` 找到
 - 后续：[ch18 Radix 路由](../chapter18-radix-tree-routing/study.md) —— `rtrequest` 改动的树
 - Linux 对照：[12-kernel-networking](../../12-kernel-networking/) —— `in_device` / `inet_rtm_newaddr`

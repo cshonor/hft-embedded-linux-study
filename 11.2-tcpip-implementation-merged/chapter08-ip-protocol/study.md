@@ -1,6 +1,6 @@
 ﻿# 第 8 章：IP —— 网际协议（Internet Protocol）
 
-> 按书节速记：[8.4 ipintr](8.4-ipintr.md) · [8.6 ip_output](8.6-ip-output.md) · [8.7 in_cksum](8.7-in-cksum.md) · 8.3 IP分组 · 8.5 ip_forward · 8.8 setsockopt/getsockopt · 8.9 ip_sysctl（章内精读） · [QUICKREF §8](../QUICKREF.md)
+> 按书节速记：[8.4 ipintr](8.4~8.7-输入处理-输出处理-Internet检验和.md#84-输入处理ipintr-函数) · [8.6 ip_output](8.4~8.7-输入处理-输出处理-Internet检验和.md#86-输出处理ip_output-函数) · [8.7 in_cksum](8.4~8.7-输入处理-输出处理-Internet检验和.md#87-internet-检验和in_cksum-函数) · 8.3 IP分组 · 8.5 ip_forward · 8.8 setsockopt/getsockopt · 8.9 ip_sysctl（章内精读） · [QUICKREF §8](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip.h`、`netinet/ip_input.c`、`netinet/ip_output.c`、`netinet/in_cksum.c`
@@ -178,7 +178,7 @@ Net/3 对"不同层次的数据单位"有严格术语，读源码注释时会反
 
 ## 延伸阅读
 
-- 节级：[8.4 ipintr](8.4-ipintr.md) · [8.6 ip_output](8.6-ip-output.md) · [8.7 in_cksum](8.7-in-cksum.md)
+- 节级：[8.4 ipintr](8.4~8.7-输入处理-输出处理-Internet检验和.md#84-输入处理ipintr-函数) · [8.6 ip_output](8.4~8.7-输入处理-输出处理-Internet检验和.md#86-输出处理ip_output-函数) · [8.7 in_cksum](8.4~8.7-输入处理-输出处理-Internet检验和.md#87-internet-检验和in_cksum-函数)
 - 上一章：[ch07 域和协议](../chapter07-domains-protocols/)
 - 下一章：[ch09 IP 选项](../chapter09-ip-options/study.md) · [ch10 分片重装](../chapter10-ip-fragment-reassembly/study.md)
 - Linux 对照：`ip_rcv` / `ip_output`（[12-kernel-networking](../../12-kernel-networking/)）

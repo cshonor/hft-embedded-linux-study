@@ -1,6 +1,6 @@
 ﻿# 第 9 章：广播与本地组播
 
-> 按书节速记：[9.1](9.1-broadcast-multicast-concept.md) · [9.2](9.2-ipv4-broadcast-address.md) · [9.3](9.3-multicast-mac-mapping.md) · [9.4](9.4-igmp-mld-snooping.md) · [9.5](9.5-igmp-mld-attacks.md) · [9.6](9.6-summary.md) · [9.7 实战](9.7-lan-switch-router-multicast.md) · [QUICKREF §9](../QUICKREF.md)
+> 按书节速记：[9.1](9.1~9.3-引言-广播-组播.md#91-引言单播--广播--组播) · [9.2](9.1~9.3-引言-广播-组播.md#92-广播broadcast) · [9.3](9.1~9.3-引言-广播-组播.md#93-组播mac-与-ipv4-单播组播广播) · [9.4](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#94-igmp-和-mld加入组播组与-snooping) · [9.5](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#95-与-igmp-和-mld-相关的攻击) · [9.6](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#96-总结) · [9.7 实战](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#97-实战交换机路由器与组播转发) · [QUICKREF §9](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷 1 第 2 版（Stevens & Fall, 2016）· 精细化学习笔记
 > **交叉引用**：[ch02 地址与子网语义](../chapter02-ip-address-architecture/study.md#ch02-3) · [ch08 ICMP/MLD](../chapter08-icmpv4-icmpv6/study.md) · [ch10 UDP 与一对多套接字](../chapter10-udp-ip-fragment/study.md) · 自顶向下 §3.3 UDP
@@ -21,7 +21,7 @@
 
 ## 9.1 引言：广播 vs 组播
 
-→ 精读：[9.1-broadcast-multicast-concept.md](9.1-broadcast-multicast-concept.md) · [定义](9.1-broadcast-multicast-concept.md#ch09-1-def) · [LAN 区别](9.1-broadcast-multicast-concept.md#ch09-1-lan-diff) · [误区](9.1-broadcast-multicast-concept.md#ch09-1-myth) · [考点](9.1-broadcast-multicast-concept.md#ch09-1-cheat)
+→ 精读：[9.1-broadcast-multicast-concept.md](9.1~9.3-引言-广播-组播.md#91-引言单播--广播--组播) · [定义](9.1~9.3-引言-广播-组播.md#ch09-1-def) · [LAN 区别](9.1~9.3-引言-广播-组播.md#ch09-1-lan-diff) · [误区](9.1~9.3-引言-广播-组播.md#ch09-1-myth) · [考点](9.1~9.3-引言-广播-组播.md#ch09-1-cheat)
 
 **核心**：LAN 里**观感可似**，**本质不同** — 广播=一对**全部**强制收；组播=一对**订户**加组才收。
 
@@ -46,7 +46,7 @@
 | 类型 | IPv4 形式 | 路由器是否转发 | 典型用途 / 风险 |
 |------|-----------|----------------|-----------------|
 | **受限广播**（limited） | **`255.255.255.255`** | **不转发**（仅限本链路/本主机栈认定的「本地」范围） | 引导阶段「我还不知道自己在哪网段」；需防止被滥用做本地放大 |
-| **定向广播**（directed / subnet） | **某子网的「主机位全 1」地址** | **历史上可跨网段转发**；现今设备**默认禁止**转发到该子网 | 曾用于「远程唤醒整个子网」；**Smurf** 放大的温床 → [9.2](9.2-ipv4-broadcast-address.md) · [§9.5](#ch09-5) · [ch08 §8.7](../chapter08-icmpv4-icmpv6/study.md#ch08-7) |
+| **定向广播**（directed / subnet） | **某子网的「主机位全 1」地址** | **历史上可跨网段转发**；现今设备**默认禁止**转发到该子网 | 曾用于「远程唤醒整个子网」；**Smurf** 放大的温床 → [9.2](9.1~9.3-引言-广播-组播.md#92-广播broadcast) · [§9.5](#ch09-5) · [ch08 §8.7](../chapter08-icmpv4-icmpv6/study.md#ch08-7) |
 
 ### 9.1.3 定向广播地址计算公式
 
@@ -89,7 +89,7 @@
 
 ## 9.2 广播（Broadcast）
 
-→ 精读：[9.2-ipv4-broadcast-address.md](9.2-ipv4-broadcast-address.md) · [受限](9.2-ipv4-broadcast-address.md#ch09-2-limited) · [定向](9.2-ipv4-broadcast-address.md#ch09-2-directed) · [IPv6](9.2-ipv4-broadcast-address.md#ch09-2-v6) · [考点](9.2-ipv4-broadcast-address.md#ch09-2-cheat)
+→ 精读：[9.2-ipv4-broadcast-address.md](9.1~9.3-引言-广播-组播.md#92-广播broadcast) · [受限](9.1~9.3-引言-广播-组播.md#ch09-2-limited) · [定向](9.1~9.3-引言-广播-组播.md#ch09-2-directed) · [IPv6](9.1~9.3-引言-广播-组播.md#ch09-2-v6) · [考点](9.1~9.3-引言-广播-组播.md#ch09-2-cheat)
 
 | 类型 | 地址 | 转发 |
 |------|------|------|
@@ -121,7 +121,7 @@
 
 ## 9.3 组播基本概念与二层映射（IPv4 为重点）
 
-→ **MAC / IPv4 单播·组播·广播对照 + PAUSE 与 IP 组播区别**：[9.3 精读](9.3-multicast-mac-mapping.md) · [**组播地址段/传播**](9.3-multicast-mac-mapping.md#ch09-3-scope)
+→ **MAC / IPv4 单播·组播·广播对照 + PAUSE 与 IP 组播区别**：[9.3 精读](9.1~9.3-引言-广播-组播.md#93-组播mac-与-ipv4-单播组播广播) · [**组播地址段/传播**](9.1~9.3-引言-广播-组播.md#ch09-3-scope)
 
 ### 9.3.1 IPv4 组播地址范围与传播
 
@@ -134,7 +134,7 @@
 | **`224.0.2.0`~`238.x`** | 需 **PIM**；家用默认不转发 |
 | **`239.0.0.0/8`** | **私有组播**，不进公网 |
 
-→ 详：[9.3 §传播范围](9.3-multicast-mac-mapping.md#ch09-3-scope) · [考点](9.3-multicast-mac-mapping.md#ch09-3-cheat)
+→ 详：[9.3 §传播范围](9.1~9.3-引言-广播-组播.md#ch09-3-scope) · [考点](9.1~9.3-引言-广播-组播.md#ch09-3-cheat)
 
 ### 9.3.2 IPv4 → 以太网 MAC：IANA `01:00:5E` 与「丢 9 位」
 
@@ -178,7 +178,7 @@ IPv4  multicast: 1110xxxx  xxxxxxxxx  xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ## 9.4 IGMP / MLD：加入组播组
 
-→ 精读：[9.4-igmp-mld-snooping.md](9.4-igmp-mld-snooping.md) · [原理](9.4-igmp-mld-snooping.md#ch09-4-join-principle) · [Win/Linux](9.4-igmp-mld-snooping.md#ch09-4-join-linux) · [程序](9.4-igmp-mld-snooping.md#ch09-4-join-code) · [考点](9.4-igmp-mld-snooping.md#ch09-4-cheat)
+→ 精读：[9.4-igmp-mld-snooping.md](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#94-igmp-和-mld加入组播组与-snooping) · [原理](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-4-join-principle) · [Win/Linux](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-4-join-linux) · [程序](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-4-join-code) · [考点](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-4-cheat)
 
 **一句**：**加组 = 告诉系统/网卡要收该组流量** → 内核发 **IGMP Join** → 路由器记录。
 
@@ -283,7 +283,7 @@ IPv4  multicast: 1110xxxx  xxxxxxxxx  xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ## 9.7 实战：交换机、路由器与组播转发
 
-→ 精读：[9.7-lan-switch-router-multicast.md](9.7-lan-switch-router-multicast.md) · [交换机/网关](9.7-lan-switch-router-multicast.md#ch09-7-switch-router) · [Snooping](9.7-lan-switch-router-multicast.md#ch09-7-igmp-snooping) · [IP→MAC 流程](9.7-lan-switch-router-multicast.md#ch09-7-ip-mac)
+→ 精读：[9.7-lan-switch-router-multicast.md](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#97-实战交换机路由器与组播转发) · [交换机/网关](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-7-switch-router) · [Snooping](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-7-igmp-snooping) · [IP→MAC 流程](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-7-ip-mac)
 
 | 设备 | 层次 | 组播相关 |
 |------|------|----------|
@@ -316,12 +316,12 @@ IPv4  multicast: 1110xxxx  xxxxxxxxx  xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | 受限广播 IP | **`255.255.255.255`**，路由器**不转发** |
 | **定向广播**怎么算 | `定向广播 IP = IPv4 \| (~subnet_mask)`（等价：网络号 + 主机位全 1） |
 | IPv6 「广播 Ping」为何不存在 | IPv6 **无广播** → 用 **`ff02::1`**（全体节点链路组播 ICMPv6 Echo）一类替代 |
-| 广播类型 | **受限 255.255.255.255** vs **定向 x.x.x.255** → [9.2](9.2-ipv4-broadcast-address.md#ch09-2-cheat) |
-| 广播 vs 组播 v6 | v6 **取消广播**；**FF02::1** 替代子网广播 → [9.2 §IPv6](9.2-ipv4-broadcast-address.md#ch09-2-v6) |
-| 组播地址传播 | **224.0.0/24 不跨路由**；**239.x 私有**；跨网需 **PIM** → [9.3 §传播](9.3-multicast-mac-mapping.md#ch09-3-scope) |
-| 广播 vs 组播 LAN | 全员强制 vs 加组才收；无 Snooping **表现像**但逻辑不同 → [9.1](9.1-broadcast-multicast-concept.md#ch09-1-compare) |
-| 加入组播组 | **IGMP Join** / **`IP_ADD_MEMBERSHIP`** → [9.4](9.4-igmp-mld-snooping.md#ch09-4-join-principle) |
-| 交换机 vs 路由器 | 同网段**交换机MAC**；跨网段**网关IP**；**IGMP**三层 · **Snooping**二层 → [9.7](9.7-lan-switch-router-multicast.md#ch09-7-cheat) |
+| 广播类型 | **受限 255.255.255.255** vs **定向 x.x.x.255** → [9.2](9.1~9.3-引言-广播-组播.md#ch09-2-cheat) |
+| 广播 vs 组播 v6 | v6 **取消广播**；**FF02::1** 替代子网广播 → [9.2 §IPv6](9.1~9.3-引言-广播-组播.md#ch09-2-v6) |
+| 组播地址传播 | **224.0.0/24 不跨路由**；**239.x 私有**；跨网需 **PIM** → [9.3 §传播](9.1~9.3-引言-广播-组播.md#ch09-3-scope) |
+| 广播 vs 组播 LAN | 全员强制 vs 加组才收；无 Snooping **表现像**但逻辑不同 → [9.1](9.1~9.3-引言-广播-组播.md#ch09-1-compare) |
+| 加入组播组 | **IGMP Join** / **`IP_ADD_MEMBERSHIP`** → [9.4](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-4-join-principle) |
+| 交换机 vs 路由器 | 同网段**交换机MAC**；跨网段**网关IP**；**IGMP**三层 · **Snooping**二层 → [9.7](9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#ch09-7-cheat) |
 | 32:1 | **32** 个不同 **IPv4 组播 IP**→ 可能共享**同一以太网 MAC** → **三层再过滤** |
 | 三层过滤的顺序 | **硬件/MC 哈希 →（驱动）二层目的筛选 → IP 订阅匹配** |
 | **报告抑制 vs IGMPv3** | **v1/v2** 可降低重复报告 **；v3/SSM 源状态个人化一般不靠「同人代报」** |

@@ -1,6 +1,6 @@
 # 第 5 章：接口 —— SLIP 与环回
 
-> 按书节速记：[5.3 slopen 与 slinit](study.md#ch05-slip) · [5.4–5.6 slinput/sloutput/slstart](5.4-slinput-sloutput.md) · [5.7 环回接口 loif](5.7-loopback.md) · [QUICKREF §5](../QUICKREF.md)
+> 按书节速记：[5.3 slopen 与 slinit](study.md#ch05-slip) · [5.4–5.6 slinput/sloutput/slstart](5.4~5.7-SLIP收发路径-环回接口loif.md#54-slip-收发路径slinput--sloutput--slstart) · [5.7 环回接口 loif](5.4~5.7-SLIP收发路径-环回接口loif.md#57-环回接口-loif) · [QUICKREF §5](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_sl.c`、`net/if_loop.c`
@@ -156,7 +156,7 @@ SLIP（Serial Line IP，RFC 1055）把 IP 包封装在串行线上：用特殊�
 
 ## 延伸阅读
 
-- 节级：[5.4 SLIP 收发路径](5.4-slinput-sloutput.md) · [5.7 环回接口 loif](5.7-loopback.md)
+- 节级：[5.4 SLIP 收发路径](5.4~5.7-SLIP收发路径-环回接口loif.md#54-slip-收发路径slinput--sloutput--slstart) · [5.7 环回接口 loif](5.4~5.7-SLIP收发路径-环回接口loif.md#57-环回接口-loif)
 - 上一章：[ch04 以太网接口](../chapter04-ethernet-interface/study.md) —— 对比有 MAC/ARP 的完整路径
 - 前置：[ch03 接口层](../chapter03-interface-layer/study.md) —— `if_attach`/`ifnet`
 - 下一章：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— 地址怎么配到接口上

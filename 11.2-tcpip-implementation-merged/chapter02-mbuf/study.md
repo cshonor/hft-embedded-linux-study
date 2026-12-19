@@ -1,6 +1,6 @@
 ﻿# 第 2 章：mbuf —— 存储器缓存（Memory Buffers）
 
-> 按书节速记：[2.4 mbuf 结构](2.4-mbuf-structure.md) · [2.6 m_devget 与 m_pullup](2.6-mdevget-mpullup.md) · [2.9 m_copy 与簇引用计数](2.9-mcopy-refcount.md) · [QUICKREF §2](../QUICKREF.md)
+> 按书节速记：[2.4 mbuf 结构](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#24-mbuf-结构) · [2.6 m_devget 与 m_pullup](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#26-m_devget-与-m_pullup) · [2.9 m_copy 与簇引用计数](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#29-m_copy-与簇引用计数) · [QUICKREF §2](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/mbuf.h`、`kern/uipc_mbuf.c`
@@ -150,7 +150,7 @@
 
 ## 延伸阅读
 
-- 节级：[2.4 mbuf 结构](2.4-mbuf-structure.md) · [2.6 m_devget/m_pullup](2.6-mdevget-mpullup.md) · [2.9 m_copy/引用计数](2.9-mcopy-refcount.md)
+- 节级：[2.4 mbuf 结构](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#24-mbuf-结构) · [2.6 m_devget/m_pullup](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#26-m_devget-与-m_pullup) · [2.9 m_copy/引用计数](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#29-m_copy-与簇引用计数)
 - 下一章：[ch03 接口层](../chapter03-interface-layer/study.md)
 - Linux 对照：`sk_buff` / `skb_shared_info`（[12-kernel-networking](../../12-kernel-networking/)）
 - 一页速览：[QUICKREF 第 2 章](../QUICKREF.md)

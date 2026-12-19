@@ -1,6 +1,6 @@
 # 第 19 章：选路请求和选路消息（Routing Requests and Routing Messages）
 
-> 按书节速记：[19.4 rtrequest](19.4-rtrequest.md) · [19.8 选路消息结构](19.8-routing-message-structures.md) · [19.2 rtalloc/rtalloc1](study.md#ch19-rtalloc) · [19.9–19.11 通知机制](study.md#ch19-notify) · [QUICKREF §19](../QUICKREF.md)
+> 按书节速记：[19.4 rtrequest](19.4~19.8-rtrequest-选路消息结构.md#194-rtrequest路由表的统一增删改入口) · [19.8 选路消息结构](19.4~19.8-rtrequest-选路消息结构.md#198-选路消息结构routing-message-structures) · [19.2 rtalloc/rtalloc1](study.md#ch19-rtalloc) · [19.9–19.11 通知机制](study.md#ch19-notify) · [QUICKREF §19](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/route.h`、`net/route.c`
@@ -148,7 +148,7 @@ int rtrequest(int req, struct sockaddr *dst, struct sockaddr *gateway,
 | `rt_ifmsg` | 接口 up/down、MTU 变化 | `RTM_IFINFO` |
 | `rt_newaddrmsg` | 接口地址增删 | `RTM_NEWADDR` / `RTM_DELADDR` |
 
-这些消息最终经 `raw_input` 投递给所有 `PF_ROUTE` 插口（[ch20 的 20.8](../chapter20-routing-socket/20.8-raw-input.md)）。因此 `routed` 能"被动感知"接口变化，无需轮询。
+这些消息最终经 `raw_input` 投递给所有 `PF_ROUTE` 插口（[ch20 的 20.8](../chapter20-routing-socket/20.5~20.8-route_output-raw_input.md#208-raw_input内核事件广播给用户态)）。因此 `routed` 能"被动感知"接口变化，无需轮询。
 
 ### HFT 关联
 
@@ -186,7 +186,7 @@ int rtrequest(int req, struct sockaddr *dst, struct sockaddr *gateway,
 
 ## 延伸阅读
 
-- 节级：[19.4 rtrequest](19.4-rtrequest.md) · [19.8 选路消息结构](19.8-routing-message-structures.md)
+- 节级：[19.4 rtrequest](19.4~19.8-rtrequest-选路消息结构.md#194-rtrequest路由表的统一增删改入口) · [19.8 选路消息结构](19.4~19.8-rtrequest-选路消息结构.md#198-选路消息结构routing-message-structures)
 - 上一章：[ch18 Radix 树路由表](../chapter18-radix-tree-routing/study.md) —— `rt_nodes[2]` 就挂在那棵树上
 - 前置：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— `in_ifinit` 调 `rtinit` 加直连路由
 - 下一章：[ch20 选路插口](../chapter20-routing-socket/study.md) —— 消息如何进/出内核

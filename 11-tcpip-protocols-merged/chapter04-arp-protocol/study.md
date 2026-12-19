@@ -1,6 +1,6 @@
 ﻿# 第 4 章：地址解析协议（ARP）
 
-> 按书节速记：[4.1](4.1-introduction.md) · [4.2](4.2-arp-basic-operation.md) · [4.3](4.3-arp-cache.md) · [4.4](4.4-arp-packet-format.md) · [4.5](4.5-arp-tcpdump-example.md) · [4.6](4.6-arp-cache-timeout.md) · [4.7](4.7-proxy-arp.md) · [4.8](4.8-gratuitous-arp.md) · [4.9](4.9-arp-cli-commands.md) · [4.10](4.10-embedded-arp-setup.md) · [4.11](4.11-arp-spoof-defense.md) · [4.12](4.12-summary.md) · [QUICKREF §4](../QUICKREF.md)
+> 按书节速记：[4.1](4.1~4.3-引言-一个例子-ARP缓存.md#41-引言) · [4.2](4.1~4.3-引言-一个例子-ARP缓存.md#42-一个例子直接交付与间接交付) · [4.3](4.1~4.3-引言-一个例子-ARP缓存.md#43-arp-缓存) · [4.4](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#44-arp-帧格式) · [4.5](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#45-arp-例子抓包与超时) · [4.6](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#46-arp-缓存超时) · [4.7](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#47-代理-arpproxy-arp) · [4.8](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#48-免费-arp-和地址冲突检测-acd) · [4.9](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#49-arp-命令) · [4.10](4.10~4.12-使用ARP设置嵌入式设备IPv4地址-与ARP相关的攻击-总结.md#410-使用-arp-设置嵌入式设备-ipv4-地址) · [4.11](4.10~4.12-使用ARP设置嵌入式设备IPv4地址-与ARP相关的攻击-总结.md#411-与-arp-相关的攻击) · [4.12](4.10~4.12-使用ARP设置嵌入式设备IPv4地址-与ARP相关的攻击-总结.md#412-总结) · [QUICKREF §4](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 链路层基础：[ch03 链路层](../chapter03-link-layer/study.md) · 自顶向下：§6.4.1 ARP
@@ -15,11 +15,11 @@
 
 ## 4.1 引言与地址解析的必要性
 
-→ 精读：[4.1 大白话](4.1-introduction.md) · [为何需要 ARP](4.1-introduction.md#ch04-1-why) · [触发条件](4.1-introduction.md#ch04-1-trigger) · [三行背诵](4.1-introduction.md#ch04-1-cheat)
+→ 精读：[4.1 大白话](4.1~4.3-引言-一个例子-ARP缓存.md#41-引言) · [为何需要 ARP](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-1-why) · [触发条件](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-1-trigger) · [三行背诵](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-1-cheat)
 
 - **功能**：**IPv4 → 以太网 MAC**（**RFC 826**）；**IPv6 用 ND**，不用 ARP。
 - **范围**：**同一广播域**；跨网段 **ARP 网关**，不 ARP 远端主机。
-- **铁律**：ARP **绝不跨路由器**；路由器是**换网卡、换 LAN 再 ARP** → [4.2 §零附 C](4.2-arp-basic-operation.md#ch04-2-iron-rules)
+- **铁律**：ARP **绝不跨路由器**；路由器是**换网卡、换 LAN 再 ARP** → [4.2 §零附 C](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-2-iron-rules)
 - **L3/L2**：路由最终要坍缩成**下一跳 MAC**；ARP 是 IPv4 在以太网上的主要动态机制。
 
 ---
@@ -28,7 +28,7 @@
 
 ## 4.2 工作实例：直接交付与协议交互
 
-→ 精读：[4.2-arp-basic-operation.md](4.2-arp-basic-operation.md) · [交换机/路由器分工](4.2-arp-basic-operation.md#ch04-2-switch-router) · [路由+ARP 全流程](4.2-arp-basic-operation.md#ch04-2-route-arp)
+→ 精读：[4.2-arp-basic-operation.md](4.1~4.3-引言-一个例子-ARP缓存.md#42-一个例子直接交付与间接交付) · [交换机/路由器分工](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-2-switch-router) · [路由+ARP 全流程](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-2-route-arp)
 
 ### 交换机 vs 路由器
 
@@ -43,9 +43,9 @@
 **ARP 表**：下一跳 IP → **下一跳 MAC**
 **封装**：IP 目的 = 最终接收方（不变）；帧 MAC 目的 = 直连下一跳（每跳重写）
 
-**路由器发 ARP**：路由表定 **出接口** → **只从该网口**发二层广播；广播**不过**其他接口 → [§零附 A](4.2-arp-basic-operation.md#ch04-2-router-arp-egress)
+**路由器发 ARP**：路由表定 **出接口** → **只从该网口**发二层广播；广播**不过**其他接口 → [§零附 A](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-2-router-arp-egress)
 
-→ **双路由器三网段走读**：[§零附 B](4.2-arp-basic-operation.md#ch04-2-dual-router) · **ARP 铁律**：[§零附 C](4.2-arp-basic-operation.md#ch04-2-iron-rules)
+→ **双路由器三网段走读**：[§零附 B](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-2-dual-router) · **ARP 铁律**：[§零附 C](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-2-iron-rules)
 
 | 概念 | 说明 |
 |------|------|
@@ -80,7 +80,7 @@
 
 ## 4.3 ARP 缓存：效率优化的核心
 
-→ 精读：[4.3](4.3-arp-cache.md) · [是什么](4.3-arp-cache.md#ch04-3-what) · [ip neigh 状态](4.3-arp-cache.md#ch04-3-states) · [老化](4.3-arp-cache.md#ch04-3-timeout) · [三行背诵](4.3-arp-cache.md#ch04-3-cheat)
+→ 精读：[4.3](4.1~4.3-引言-一个例子-ARP缓存.md#43-arp-缓存) · [是什么](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-3-what) · [ip neigh 状态](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-3-states) · [老化](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-3-timeout) · [三行背诵](4.1~4.3-引言-一个例子-ARP缓存.md#ch04-3-cheat)
 
 避免反复广播；**命中缓存**则不发 ARP。
 
@@ -104,7 +104,7 @@
 
 ### 状态与超时
 
-→ 超时精读：[4.6](4.6-arp-cache-timeout.md#ch04-6-timeout)
+→ 超时精读：[4.6](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#ch04-6-timeout)
 
 | 状态 | 说明 |
 |------|------|
@@ -122,7 +122,7 @@
 
 ## 4.4 ARP 帧格式详解
 
-→ 精读：[4.4-arp-packet-format.md](4.4-arp-packet-format.md) · [请求 vs 应答](4.4-arp-packet-format.md#ch04-4-request-reply)
+→ 精读：[4.4-arp-packet-format.md](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#44-arp-帧格式) · [请求 vs 应答](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#ch04-4-request-reply)
 
 ARP 是**链路层负载**（EtherType **0x0806**），**不**封装在 IP 数据报内。
 
@@ -143,7 +143,7 @@ ARP 是**链路层负载**（EtherType **0x0806**），**不**封装在 IP 数�
 | ARP 目标 MAC | **全 0** | 请求方真实 MAC |
 | 一句 | 广播 + 全 0 + Opcode=1 | 单播 + 填充 + Opcode=2 |
 
-→ 字段级详解：[4.4 §三](4.4-arp-packet-format.md#ch04-4-request-reply) · 抓包：[4.5](4.5-arp-tcpdump-example.md#ch04-5-normal)
+→ 字段级详解：[4.4 §三](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#ch04-4-request-reply) · 抓包：[4.5](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#ch04-5-normal)
 
 ### 以太网帧
 
@@ -164,7 +164,7 @@ ARP 是**链路层负载**（EtherType **0x0806**），**不**封装在 IP 数�
 
 不存在的主机 → ARP 多次后**静默超时** → 上层可能见 **ICMP Host Unreachable**。
 
-→ 抓包实例：[4.5 ARP 例子](4.5-arp-tcpdump-example.md#ch04-5-capture)
+→ 抓包实例：[4.5 ARP 例子](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#ch04-5-capture)
 
 ---
 
@@ -172,7 +172,7 @@ ARP 是**链路层负载**（EtherType **0x0806**），**不**封装在 IP 数�
 
 ## 4.5 ARP 例子（抓包与超时）
 
-→ 精读：[4.5-arp-tcpdump-example.md](4.5-arp-tcpdump-example.md)
+→ 精读：[4.5-arp-tcpdump-example.md](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#45-arp-例子抓包与超时)
 
 | 场景 | 抓包特征 |
 |------|----------|
@@ -188,7 +188,7 @@ ARP 是**链路层负载**（EtherType **0x0806**），**不**封装在 IP 数�
 
 ## 4.6 ARP 缓存超时
 
-→ 精读：[4.6-arp-cache-timeout.md](4.6-arp-cache-timeout.md)
+→ 精读：[4.6-arp-cache-timeout.md](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#46-arp-缓存超时)
 
 | 类型 | 超时 | 机制 |
 |------|------|------|
@@ -205,7 +205,7 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 
 ## 4.7 代理 ARP（Proxy ARP）
 
-→ 精读：[4.7-proxy-arp.md](4.7-proxy-arp.md)
+→ 精读：[4.7-proxy-arp.md](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#47-代理-arpproxy-arp)
 
 路由器收到**跨网段** ARP 广播 → **冒充目标**，用**自身接口 MAC** 代答 → 主机 ARP 表出现 **远端 IP → 网关 MAC**。
 
@@ -221,7 +221,7 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 
 ## 4.8 免费 ARP（Gratuitous ARP）
 
-→ 精读：[4.8-gratuitous-arp.md](4.8-gratuitous-arp.md)
+→ 精读：[4.8-gratuitous-arp.md](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#48-免费-arp-和地址冲突检测-acd)
 
 主机**广播**“自己的 IP → 自己的 MAC”的 ARP（常表现为 **请求** 形态，目标 IP = 本机 IP）。
 
@@ -240,7 +240,7 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 
 ## 4.9 arp 命令
 
-→ 精读：[4.9-arp-cli-commands.md](4.9-arp-cli-commands.md)
+→ 精读：[4.9-arp-cli-commands.md](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#49-arp-命令)
 
 | 工具 | 用途 |
 |------|------|
@@ -253,7 +253,7 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 
 ## 4.10 嵌入式设备 IP 配置（ARP-Ping）
 
-→ 精读：[4.10-embedded-arp-setup.md](4.10-embedded-arp-setup.md)
+→ 精读：[4.10-embedded-arp-setup.md](4.10~4.12-使用ARP设置嵌入式设备IPv4地址-与ARP相关的攻击-总结.md#410-使用-arp-设置嵌入式设备-ipv4-地址)
 
 无屏、无 DHCP 设备（串口服务器、IoT）：**静态 ARP**（`arp -s IP MAC`）+ **Ping/arping 诱导** → 设备栈**采纳目标 IP**（厂商实现，非标准）。
 
@@ -269,7 +269,7 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 
 ## 4.11 与 ARP 相关的攻击
 
-→ 精读：[4.11-arp-spoof-defense.md](4.11-arp-spoof-defense.md) · [ch18 安全](../chapter18-network-security/study.md)
+→ 精读：[4.11-arp-spoof-defense.md](4.10~4.12-使用ARP设置嵌入式设备IPv4地址-与ARP相关的攻击-总结.md#411-与-arp-相关的攻击) · [ch18 安全](../chapter18-network-security/study.md)
 
 **根因**：无认证；**最新 ARP 应答覆盖**表项。**范围**：仅**同一广播域**。
 
@@ -290,11 +290,11 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 | 主题 | 一句 | 易错 |
 |------|------|------|
 | **请求 vs 应答** | 请求=**广播+目标MAC全0+Opcode1**；应答=**单播+填充+Opcode2** | 应答**不广播** |
-| **缓存超时** [4.6](4.6-arp-cache-timeout.md) | **软状态**；完整 **~20 min**；**INCOMPLETE ~3 min** | INCOMPLETE 不会存 20 min |
-| **代理 ARP** [4.7](4.7-proxy-arp.md) | 路由器**代答目标 IP**，表项「远端 IP→网关 MAC」 | ≠ 正常路由（只 ARP **网关 IP**） |
-| **免费 ARP** [4.8](4.8-gratuitous-arp.md) | 广播「本机 IP→本机 MAC」；**ACD** 冲突检测 | **收到回复=冲突**，非握手成功 |
-| **帧格式** [4.4](4.4-arp-packet-format.md) | **28 B**、帧头 **0x0806**、**不进 IP** | ARP 不是 IP 层协议 |
-| **抓包** [4.5](4.5-arp-tcpdump-example.md) | 无主机：**3 次** who-has → Incomplete | 失败链路层常**静默** |
+| **缓存超时** [4.6](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#46-arp-缓存超时) | **软状态**；完整 **~20 min**；**INCOMPLETE ~3 min** | INCOMPLETE 不会存 20 min |
+| **代理 ARP** [4.7](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#47-代理-arpproxy-arp) | 路由器**代答目标 IP**，表项「远端 IP→网关 MAC」 | ≠ 正常路由（只 ARP **网关 IP**） |
+| **免费 ARP** [4.8](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#48-免费-arp-和地址冲突检测-acd) | 广播「本机 IP→本机 MAC」；**ACD** 冲突检测 | **收到回复=冲突**，非握手成功 |
+| **帧格式** [4.4](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#44-arp-帧格式) | **28 B**、帧头 **0x0806**、**不进 IP** | ARP 不是 IP 层协议 |
+| **抓包** [4.5](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#45-arp-例子抓包与超时) | 无主机：**3 次** who-has → Incomplete | 失败链路层常**静默** |
 
 过滤器：`arp` · `arp.opcode == 1/2` · `eth.type == 0x0806` · 验证：`ip neigh` / `arp -a`
 
@@ -316,8 +316,8 @@ ARP 缓存 = **软状态**（非永久；静态 `arp -s` 除外）→ 适配上�
 |------|------|
 | ARP vs RARP | ARP：IP→MAC；RARP：MAC→IP（少见，DHCP 取代） |
 | ARP vs ND | **IPv4/ARP**；**IPv6/ND（ICMPv6）** |
-| 请求 vs 应答 | **广播+全0+Op1** vs **单播+填充+Op2**；应答绝不广播 → [4.4 §三](4.4-arp-packet-format.md#ch04-4-request-reply) |
-| 代理 ARP vs 默认网关 | 代理**代答目标 IP** → 表项「远端 IP→网关 MAC」；正常跨网段 **ARP 网关 IP** → [4.7](4.7-proxy-arp.md#ch04-7-compare) |
+| 请求 vs 应答 | **广播+全0+Op1** vs **单播+填充+Op2**；应答绝不广播 → [4.4 §三](4.4~4.6-ARP帧格式-ARP例子-ARP缓存超时.md#ch04-4-request-reply) |
+| 代理 ARP vs 默认网关 | 代理**代答目标 IP** → 表项「远端 IP→网关 MAC」；正常跨网段 **ARP 网关 IP** → [4.7](4.7~4.9-代理ARP-免费ARP和地址冲突检测-arp命令.md#ch04-7-compare) |
 | ARP 失败 vs ICMP | ARP 超时静默；路由/防火墙可能再报 **Host Unreachable** |
 
 ### 下一章

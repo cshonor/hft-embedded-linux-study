@@ -1,6 +1,6 @@
 ﻿# 第 17 章：TCP 保活（Keepalive）
 
-> 按书节速记：[17.1](17.1-introduction.md) · [17.2](17.2-keepalive-description.md) · [17.3](17.3-keepalive-attacks.md) · [17.4](17.4-summary.md) · [QUICKREF §17](../QUICKREF.md)
+> 按书节速记：[17.1](17.1~17.4-引言-描述-与TCP保活机制相关的攻击-总结.md#171-引言) · [17.2](17.1~17.4-引言-描述-与TCP保活机制相关的攻击-总结.md#172-描述) · [17.3](17.1~17.4-引言-描述-与TCP保活机制相关的攻击-总结.md#173-与-tcp-保活机制相关的攻击) · [17.4](17.1~17.4-引言-描述-与TCP保活机制相关的攻击-总结.md#174-总结) · [QUICKREF §17](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 半开连接：[ch13 §RST](../chapter13-tcp-connection-manage/study.md#ch13-6) · 零窗口探测：[ch15 Persist](../chapter15-tcp-flow-window/study.md#ch15-5) · NAT 超时：[ch07](../chapter07-firewall-nat/study.md)

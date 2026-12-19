@@ -1,6 +1,6 @@
 ﻿# 第 15 章：TCP 数据流与窗口管理
 
-> 按书节速记：[15.1](15.1-introduction.md) · [15.2](15.2-interactive-communication.md) · [15.3](15.3-delayed-ack.md) · [15.4](15.4-nagle-algorithm.md) · [15.5](15.5-flow-control-window.md) · [15.6](15.6-urgent-pointer.md) · [15.7](15.7-window-attacks.md) · [15.8](15.8-summary.md) · [QUICKREF §15](../QUICKREF.md)
+> 按书节速记：[15.1](15.1~15.3-引言-交互式通信-延时确认.md#151-引言) · [15.2](15.1~15.3-引言-交互式通信-延时确认.md#152-交互式通信) · [15.3](15.1~15.3-引言-交互式通信-延时确认.md#153-延时确认-delayed-ack) · [15.4](15.4~15.8-Nagle算法-流量控制与窗口管理-紧急机制-窗口相关攻击-本章总结.md#154-nagle-算法) · [15.5](15.4~15.8-Nagle算法-流量控制与窗口管理-紧急机制-窗口相关攻击-本章总结.md#155-流量控制与窗口管理) · [15.6](15.4~15.8-Nagle算法-流量控制与窗口管理-紧急机制-窗口相关攻击-本章总结.md#156-紧急机制-urgent) · [15.7](15.4~15.8-Nagle算法-流量控制与窗口管理-紧急机制-窗口相关攻击-本章总结.md#157-窗口相关攻击) · [15.8](15.4~15.8-Nagle算法-流量控制与窗口管理-紧急机制-窗口相关攻击-本章总结.md#158-本章总结) · [QUICKREF §15](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 前置：[ch12 滑动窗口](../chapter12-tcp-basic/study.md#ch12-1-2) · [ch13 WSCALE](../chapter13-tcp-connection-manage/study.md#ch13-3) · 自顶向下：§3.1 流控

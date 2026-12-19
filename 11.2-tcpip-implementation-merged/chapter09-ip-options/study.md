@@ -1,6 +1,6 @@
 ﻿# 第 9 章：IP 选项处理（IP Options）
 
-> 按书节速记：[9.4 ip_dooptions](9.4-ip-dooptions.md) · [9.6 源站和记录路由](9.6-source-record-route.md) · [9.8 ip_insertoptions](9.8-ip-insertoptions.md) · 9.3 选项格式 · 9.7 时间戳 · 9.9 ip_pcbopts（章内精读） · [QUICKREF §9](../QUICKREF.md)
+> 按书节速记：[9.4 ip_dooptions](9.4~9.8-ip_dooptions函数-源站和记录路由选项-ip_insertoptions函数.md#94-ip_dooptions-函数) · [9.6 源站和记录路由](9.4~9.8-ip_dooptions函数-源站和记录路由选项-ip_insertoptions函数.md#96-源站和记录路由选项) · [9.8 ip_insertoptions](9.4~9.8-ip_dooptions函数-源站和记录路由选项-ip_insertoptions函数.md#98-ip_insertoptions-函数) · 9.3 选项格式 · 9.7 时间戳 · 9.9 ip_pcbopts（章内精读） · [QUICKREF §9](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_var.h`、`netinet/ip_input.c`、`netinet/ip_output.c`
@@ -171,7 +171,7 @@ Net/3 用 `struct ip_timestamp` 访问，主要字段有 `ipt_code`、`ipt_len`�
 
 ## 延伸阅读
 
-- 节级：[9.4 ip_dooptions](9.4-ip-dooptions.md) · [9.6 源站和记录路由](9.6-source-record-route.md) · [9.8 ip_insertoptions](9.8-ip-insertoptions.md)
+- 节级：[9.4 ip_dooptions](9.4~9.8-ip_dooptions函数-源站和记录路由选项-ip_insertoptions函数.md#94-ip_dooptions-函数) · [9.6 源站和记录路由](9.4~9.8-ip_dooptions函数-源站和记录路由选项-ip_insertoptions函数.md#96-源站和记录路由选项) · [9.8 ip_insertoptions](9.4~9.8-ip_dooptions函数-源站和记录路由选项-ip_insertoptions函数.md#98-ip_insertoptions-函数)
 - 上一章：[ch08 IP](../chapter08-ip-protocol/study.md) · 下一章：[ch10 分片重装](../chapter10-ip-fragment-reassembly/study.md)
 - Linux 对照：`ip_options_compile` / `ip_options_rcv_srr`
 - 一页速览：[QUICKREF 第 9 章](../QUICKREF.md)

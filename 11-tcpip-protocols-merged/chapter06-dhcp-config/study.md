@@ -1,6 +1,6 @@
 ﻿# 第 6 章：系统配置 — DHCP 与自动配置
 
-> 按书节速记：[6.1](6.1-introduction.md) · [6.2](6.2-dhcp-protocol.md) · [6.3](6.3-slaac-autoconfig.md) · [6.4](6.4-dhcp-dns-ddns.md) · [6.5](6.5-pppoe.md) · [6.6](6.6-dhcp-security.md) · [6.7](6.7-summary.md) · [6.8 实战](6.8-practical-dhcp-bridge-nat-vm.md) · [QUICKREF §6](../QUICKREF.md)
+> 按书节速记：[6.1](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#61-引言) · [6.2](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#62-动态主机配置协议-dhcp) · [6.3](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#63-无状态地址自动配置-slaac) · [6.4](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#64-dhcp-和-dns-交互) · [6.5](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#65-以太网上的-ppp-pppoe) · [6.6](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#66-与系统配置相关的攻击) · [6.7](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#67-总结) · [6.8 实战](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#68-实战dhcp桥接nat-与虚拟机网络) · [QUICKREF §6](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 前置：[ch05 IP](../chapter05-ip-protocol/study.md) · [ch04 ARP](../chapter04-arp-protocol/study.md) · 自顶向下：§4.3 DHCP
@@ -13,13 +13,13 @@
 
 ## 6.1 引言
 
-→ 精读：[6.1-introduction.md](6.1-introduction.md) · [DHCP 通俗](6.1-introduction.md#ch06-1-dhcp-plain)
+→ 精读：[6.1-introduction.md](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#61-引言) · [DHCP 通俗](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-1-dhcp-plain)
 
 ### DHCP 是什么（通俗）
 
 **DHCP = 自动给内网设备配 IP** — 下发 IP/掩码/网关/DNS；**租期**续租防冲突；路由器默认开启，Wi‑Fi/有线设备全靠它。
 
-→ [6.1 详述](6.1-introduction.md#ch06-1-dhcp-plain) · 协议：[6.2](#ch06-2) · **DHCP vs 桥接 vs NAT**：[6.8 虚拟机实战](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8)
+→ [6.1 详述](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-1-dhcp-plain) · 协议：[6.2](#ch06-2) · **DHCP vs 桥接 vs NAT**：[6.8 虚拟机实战](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8)
 
 ### 为何不能一直手动配
 
@@ -66,7 +66,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 
 ## 6.2 动态主机配置协议（DHCP）
 
-→ 精读：[6.2-dhcp-protocol.md](6.2-dhcp-protocol.md) · [DORA](6.2-dhcp-protocol.md#ch06-2-dora) · [租期](6.2-dhcp-protocol.md#ch06-2-lease) · [DHCPv6](6.2-dhcp-protocol.md#ch06-2-v6)
+→ 精读：[6.2-dhcp-protocol.md](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#62-动态主机配置协议-dhcp) · [DORA](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-2-dora) · [租期](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-2-lease) · [DHCPv6](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-2-v6)
 
 **DHCP** 本质是 **应用层（UDP 67/68）** 协议，却在 **网络层初始化** 中起决定性作用。
 
@@ -90,7 +90,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 | **T1（续租）** | 租约 **50%** | 向**原服务器**单播 **Renew** |
 | **T2（重绑定）** | 租约 **87.5%** | 原服务器无响应 → **广播**找任意可用服务器 |
 
-→ 详：[6.2 §租期](6.2-dhcp-protocol.md#ch06-2-lease)
+→ 详：[6.2 §租期](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-2-lease)
 
 ---
 
@@ -136,7 +136,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 
 **Request 广播的原因**：让网内**所有**曾 Offer 的服务器知晓客户端选择，释放未中标地址。
 
-→ 厚版：[6.2 §三 DORA](6.2-dhcp-protocol.md#ch06-2-dora) · 易混：[6.2 §考点](6.2-dhcp-protocol.md#ch06-2-cheat)
+→ 厚版：[6.2 §三 DORA](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-2-dora) · 易混：[6.2 §考点](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-2-cheat)
 
 ---
 
@@ -163,7 +163,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 
 ## 6.3 无状态地址自动配置（SLAAC）
 
-→ 精读：[6.3-slaac-autoconfig.md](6.3-slaac-autoconfig.md) · [APIPA](6.3-slaac-autoconfig.md#ch06-3-apipa) · [SLAAC 流程](6.3-slaac-autoconfig.md#ch06-3-slaac) · [M/O](6.3-slaac-autoconfig.md#ch06-3-mo) · [考点](6.3-slaac-autoconfig.md#ch06-3-cheat)
+→ 精读：[6.3-slaac-autoconfig.md](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#63-无状态地址自动配置-slaac) · [APIPA](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-3-apipa) · [SLAAC 流程](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-3-slaac) · [M/O](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-3-mo) · [考点](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-3-cheat)
 
 ### 一、IPv4 APIPA
 
@@ -180,7 +180,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 | **M** | **有状态 DHCPv6** 分配地址 |
 | **O** | 地址仍 SLAAC；仅 DHCPv6 要 **DNS** 等 |
 
-**SLAAC 不强制 DHCPv6** — 看 RA 标志 → [6.2](6.2-dhcp-protocol.md)
+**SLAAC 不强制 DHCPv6** — 看 RA 标志 → [6.2](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#62-动态主机配置协议-dhcp)
 
 ### 补充：EUI-64 · 隐私扩展
 
@@ -192,7 +192,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 
 ## 6.4 DHCP 与 DNS 交互
 
-→ 精读：[6.4-dhcp-dns-ddns.md](6.4-dhcp-dns-ddns.md) · [痛点](6.4-dhcp-dns-ddns.md#ch06-4-pain) · [DDNS](6.4-dhcp-dns-ddns.md#ch06-4-ddns) · [考点](6.4-dhcp-dns-ddns.md#ch06-4-cheat)
+→ 精读：[6.4-dhcp-dns-ddns.md](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#64-dhcp-和-dns-交互) · [痛点](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-4-pain) · [DDNS](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-4-ddns) · [考点](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-4-cheat)
 
 **痛点**：DHCP 动态 IP → 域名–IP 映射失效，主机名无法访问。
 
@@ -208,13 +208,13 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 
 ## 6.5 以太网上的 PPP（PPPoE）
 
-→ 精读：[6.5-pppoe.md](6.5-pppoe.md) · [本质](6.5-pppoe.md#ch06-5-role) · [流程](6.5-pppoe.md#ch06-5-flow) · [考点](6.5-pppoe.md#ch06-5-cheat)
+→ 精读：[6.5-pppoe.md](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#65-以太网上的-ppp-pppoe) · [本质](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-5-role) · [流程](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-5-flow) · [考点](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-5-cheat)
 
 **本质**：以太网承载 PPP — 宽带**认证 + 公网 IP**。
 
 **三阶段**：**PADI/PADO/PADR/PADS 发现** → **LCP + PAP/CHAP** → **IPCP 配 IP/DNS**
 
-**双层**：外网 **PPPoE 拨号**（公网）+ 内网 **DHCP**（私网）→ [ch03 PPP](../chapter03-link-layer/3.6-ppp-protocol.md#ch03-6-pppoe)
+**双层**：外网 **PPPoE 拨号**（公网）+ 内网 **DHCP**（私网）→ [ch03 PPP](../chapter03-link-layer/3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-6-pppoe)
 
 ---
 
@@ -222,7 +222,7 @@ L2 接通 → L3（DHCP / SLAAC+DHCPv6）→ DNS → 应用
 
 ## 6.6 与系统配置相关的攻击
 
-→ 精读：[6.6-dhcp-security.md](6.6-dhcp-security.md)
+→ 精读：[6.6-dhcp-security.md](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#66-与系统配置相关的攻击)
 
 DHCP **无强认证**，默认信任**物理链路**。
 
@@ -239,7 +239,7 @@ DHCP **无强认证**，默认信任**物理链路**。
 
 ## 6.8 实战：DHCP、桥接、NAT 与虚拟机
 
-→ 精读：[6.8-practical-dhcp-bridge-nat-vm.md](6.8-practical-dhcp-bridge-nat-vm.md) · [物理 NAT](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-nat-physical) · [两层 NAT](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-nat-vm-layers) · [地址举例](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-address-example) · [记忆](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-cheat)
+→ 精读：[6.8-practical-dhcp-bridge-nat-vm.md](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#68-实战dhcp桥接nat-与虚拟机网络) · [物理 NAT](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-nat-physical) · [两层 NAT](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-nat-vm-layers) · [地址举例](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-address-example) · [记忆](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-cheat)
 
 **NAT**（网络地址转换）= 内网↔公网**翻译官**；**DHCP** = 自动发 IP；**桥接/NAT** = VM **网络模式**。
 
@@ -271,14 +271,14 @@ DHCP **无强认证**，默认信任**物理链路**。
 
 | 问题 | 要点 |
 |------|------|
-| APIPA vs SLAAC | v4 **169.254/16** vs v6 **RA 拼地址** → [6.3](6.3-slaac-autoconfig.md#ch06-3-cheat) |
-| M / O 标志 | **M=有状态地址**；**O=仅 DNS，地址仍 SLAAC** → [6.3 M/O](6.3-slaac-autoconfig.md#ch06-3-mo) |
+| APIPA vs SLAAC | v4 **169.254/16** vs v6 **RA 拼地址** → [6.3](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-3-cheat) |
+| M / O 标志 | **M=有状态地址**；**O=仅 DNS，地址仍 SLAAC** → [6.3 M/O](6.1~6.3-引言-动态主机配置协议-无状态地址自动配置.md#ch06-3-mo) |
 | SLAAC 必配 DHCPv6 | **否** — 看 RA **M/O** |
-| DDNS | DHCP 换 IP → 刷 **A/AAAA**；须 **TSIG** → [6.4](6.4-dhcp-dns-ddns.md#ch06-4-cheat) |
-| PPPoE 三阶段 | **发现 → LCP+认证 → IPCP** → [6.5](6.5-pppoe.md#ch06-5-cheat) |
+| DDNS | DHCP 换 IP → 刷 **A/AAAA**；须 **TSIG** → [6.4](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-4-cheat) |
+| PPPoE 三阶段 | **发现 → LCP+认证 → IPCP** → [6.5](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-5-cheat) |
 | PPPoE vs DHCP | **外网 PPPoE + 内网 DHCP**，不同层级 |
-| DHCP vs 桥接/NAT | **DHCP=服务**；**桥接/NAT=VM 模式** → [6.8](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-cheat) |
-| VM 桥接 vs NAT | 桥接**同网段一层NAT**；NAT**122.x+两层NAT** → [6.8](6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-nat-vm-layers) |
+| DHCP vs 桥接/NAT | **DHCP=服务**；**桥接/NAT=VM 模式** → [6.8](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-cheat) |
+| VM 桥接 vs NAT | 桥接**同网段一层NAT**；NAT**122.x+两层NAT** → [6.8](6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-nat-vm-layers) |
 
 从 **DHCP 的行政管理** 到 **SLAAC 的协作发现** — 按业务在**可控性**与**灵活性**之间选型（云/数据中心常仍重度依赖 DHCP/DHCPv6）。
 

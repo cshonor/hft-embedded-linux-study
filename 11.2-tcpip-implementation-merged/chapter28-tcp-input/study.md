@@ -1,6 +1,6 @@
 # 第 28 章：TCP 的输入（TCP Input）
 
-> 按书节速记：[28.2 预处理](28.2-preliminary-processing.md) · [28.4 首部预测](28.4-header-prediction.md) · 28.3 tcp_dooptions 函数 · 28.5 TCP 输入：缓慢的执行路径 · 28.6 完成被动打开或主动打开 · 28.7 PAWS：防止序号回绕 · 28.8 裁剪报文段使数据在窗口内 · 28.9 自连接和同时打开 · 28.10 记录时间戳 · 28.11 RST 处理 · [QUICKREF §28](../QUICKREF.md)
+> 按书节速记：[28.2 预处理](28.2~28.4-预处理-首部预测.md#282-预处理preliminary-processing) · [28.4 首部预测](28.2~28.4-预处理-首部预测.md#284-首部预测header-prediction) · 28.3 tcp_dooptions 函数 · 28.5 TCP 输入：缓慢的执行路径 · 28.6 完成被动打开或主动打开 · 28.7 PAWS：防止序号回绕 · 28.8 裁剪报文段使数据在窗口内 · 28.9 自连接和同时打开 · 28.10 记录时间戳 · 28.11 RST 处理 · [QUICKREF §28](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_input.c`、`netinet/tcp.h`、`netinet/tcp_fsm.h`、`netinet/in_pcb.c`
@@ -122,7 +122,7 @@
 | PAWS/时间戳 | 校验序号回绕保护 | 快路径假设无回绕 |
 | 调用 `tcp_output` | `needoutput` 时发送 ACK/窗口更新 | 多一次输出路径 |
 
-**首部连续性**：预处理把首部放进第一个 mbuf，正是为了慢路径里反复 `mtod(m, struct tcpiphdr *)` 强转不出错。这与 [ch02 m_pullup](../chapter02-mbuf/2.6-mdevget-mpullup.md) 是同一个主题在 TCP 层的延续。
+**首部连续性**：预处理把首部放进第一个 mbuf，正是为了慢路径里反复 `mtod(m, struct tcpiphdr *)` 强转不出错。这与 [ch02 m_pullup](../chapter02-mbuf/2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#26-m_devget-与-m_pullup) 是同一个主题在 TCP 层的延续。
 
 ---
 
@@ -183,8 +183,8 @@
 
 ## 延伸阅读
 
-- 节级：[28.2 预处理](28.2-preliminary-processing.md) · [28.4 首部预测](28.4-header-prediction.md)
+- 节级：[28.2 预处理](28.2~28.4-预处理-首部预测.md#282-预处理preliminary-processing) · [28.4 首部预测](28.2~28.4-预处理-首部预测.md#284-首部预测header-prediction)
 - 上一章：[ch27 TCP 函数](../chapter27-tcp-functions/study.md) · 下一章：[ch29 TCP 输入（续）](../chapter29-tcp-input-cont/study.md)
-- 相关：[ch02 m_pullup 与首部连续](../chapter02-mbuf/2.6-mdevget-mpullup.md) · [ch22 协议控制块](../chapter22-protocol-control-block/study.md)
+- 相关：[ch02 m_pullup 与首部连续](../chapter02-mbuf/2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#26-m_devget-与-m_pullup) · [ch22 协议控制块](../chapter22-protocol-control-block/study.md)
 - Linux 对照：`tcp_v4_rcv` / `__inet_lookup_skb` / 头预测在 Linux 中已经弱化
 - 一页速览：[QUICKREF 第 28 章](../QUICKREF.md)

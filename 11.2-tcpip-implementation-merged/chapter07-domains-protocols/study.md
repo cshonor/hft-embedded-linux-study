@@ -1,6 +1,6 @@
 # 第 7 章：域和协议
 
-> 按书节速记：[7.2 domain / 7.3 protosw](7.2-domain-protosw.md) · [7.4 IP 的 domain/protosw](study.md#ch07-inet) · [7.5 pffindproto / pffindtype](7.5-pffindproto-pffindtype.md) · [7.6–7.8 pfctlinput / ip_init / sysctl](study.md#ch07-init) · [QUICKREF §7](../QUICKREF.md)
+> 按书节速记：[7.2 domain / 7.3 protosw](7.2~7.5-domain与protosw结构-pffindproto.md#72-domain-与-protosw-结构) · [7.4 IP 的 domain/protosw](study.md#ch07-inet) · [7.5 pffindproto / pffindtype](7.2~7.5-domain与protosw结构-pffindproto.md#75-pffindproto-与-pffindtype-函数) · [7.6–7.8 pfctlinput / ip_init / sysctl](study.md#ch07-init) · [QUICKREF §7](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/domain.h`、`sys/protosw.h`、`kern/uipc_domain.c`、`netinet/in_proto.c`
@@ -170,7 +170,7 @@
 
 ## 延伸阅读
 
-- 节级：[7.2 domain 与 protosw](7.2-domain-protosw.md) · [7.5 pffindproto 与 pffindtype](7.5-pffindproto-pffindtype.md)
+- 节级：[7.2 domain 与 protosw](7.2~7.5-domain与protosw结构-pffindproto.md#72-domain-与-protosw-结构) · [7.5 pffindproto 与 pffindtype](7.2~7.5-domain与protosw结构-pffindproto.md#75-pffindproto-与-pffindtype-函数)
 - 上一章：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— `in_control` 由 `protosw.pr_ctloutput`/`pr_usrreq` 路径找到
 - 下一章：[ch08 IP](../chapter08-ip-protocol/study.md) —— `ipintr` 用 `ip_protox[]` 分用
 - 前置：[ch01 API](../chapter01-overview/study.md#ch01-api) —— `socket` 系统调用

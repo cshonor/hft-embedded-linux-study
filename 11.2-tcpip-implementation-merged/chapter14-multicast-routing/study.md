@@ -1,6 +1,6 @@
 # 第 14 章：IP 多播选路（IP Multicast Routing）
 
-> 按书节速记：[14.2 多播输出处理](#ch14-output) · [14.3 mrouted 守护程序](#ch14-mrouted) · [14.4 虚拟接口](14.4-virtual-interfaces.md) · [14.5 IGMP 续](#ch14-igmp-cont) · [14.6 多播选路](14.6-multicast-routing.md) · [QUICKREF §14](../QUICKREF.md)
+> 按书节速记：[14.2 多播输出处理](#ch14-output) · [14.3 mrouted 守护程序](#ch14-mrouted) · [14.4 虚拟接口](14.4~14.6-虚拟接口-多播选路.md#144-虚拟接口vif-表add_vif-与-del_vif) · [14.5 IGMP 续](#ch14-igmp-cont) · [14.6 多播选路](14.4~14.6-虚拟接口-多播选路.md#146-多播选路mfc-表rpf-与转发流程) · [QUICKREF §14](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_mroute.c`、`netinet/ip_mroute.h`、`netinet/igmp.c`（用户态 `mrouted` 另计）
@@ -189,7 +189,7 @@ TTL >= 入 vif 阈值 ?
 
 ## 延伸阅读
 
-- 节级：[14.4 虚拟接口](14.4-virtual-interfaces.md) · [14.6 多播选路](14.6-multicast-routing.md)
+- 节级：[14.4 虚拟接口](14.4~14.6-虚拟接口-多播选路.md#144-虚拟接口vif-表add_vif-与-del_vif) · [14.6 多播选路](14.4~14.6-虚拟接口-多播选路.md#146-多播选路mfc-表rpf-与转发流程)
 - 上一章：[ch13 IGMP](../chapter13-igmp/study.md) · 起点：[ch12 IP 多播](../chapter12-ip-multicast/study.md)
 - 输出路径：[ch08 IP](../chapter08-ip-protocol/study.md) · 单播选路对照：[ch18 Radix 树](../chapter18-radix-tree-routing/study.md)
 - Linux 对照：`ip_mroute.c`、`MRT_ADD_VIF`、`MFC`、SMC 缓存

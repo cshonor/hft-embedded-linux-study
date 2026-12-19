@@ -1,6 +1,6 @@
 ﻿# 第 7 章：防火墙与网络地址转换（NAT）
 
-> 按书节速记：[7.1](7.1-introduction.md) · [7.2](7.2-packet-filter-firewall.md) · [7.3](7.3-nat-napt.md) · [7.4](7.4-nat-traversal.md) · [7.5](7.5-acl-port-control.md) · [7.6](7.6-ipv6-nat-transition.md) · [7.7](7.7-security-attacks.md) · [7.8](7.8-summary.md) · [QUICKREF §7](../QUICKREF.md)
+> 按书节速记：[7.1](7.1~7.3-引言-防火墙-网络地址转换.md#71-引言) · [7.2](7.1~7.3-引言-防火墙-网络地址转换.md#72-防火墙) · [7.3](7.1~7.3-引言-防火墙-网络地址转换.md#73-网络地址转换-nat) · [7.4](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#74-nat-穿越-nat-traversal) · [7.5](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#75-配置包过滤防火墙和-nat) · [7.6](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#76-ipv4ipv6-共存和过渡中的-nat) · [7.7](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#77-与防火墙和-nat-相关的攻击) · [7.8](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#78-总结) · [QUICKREF §7](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 前置：[ch05 IP](../chapter05-ip-protocol/study.md) · [ch01 端到端](../chapter01-overview/study.md#ch01-e2e) · 自顶向下：§4.3 NAT
@@ -13,7 +13,7 @@
 
 ## 7.1 引言
 
-→ 精读：[7.1-introduction.md](7.1-introduction.md)
+→ 精读：[7.1-introduction.md](7.1~7.3-引言-防火墙-网络地址转换.md#71-引言)
 
 ### 为何需要 Middlebox
 
@@ -57,14 +57,14 @@ IPv4 枯竭 + 经济边界防护 → **现实折中**（非理想端到端）。
 
 ## 7.2 防火墙
 
-→ 精读：[7.2-packet-filter-firewall.md](7.2-packet-filter-firewall.md) · [三条规则+iptables](7.2-packet-filter-firewall.md#ch07-2-rules)
+→ 精读：[7.2-packet-filter-firewall.md](7.1~7.3-引言-防火墙-网络地址转换.md#72-防火墙) · [三条规则+iptables](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-2-rules)
 
 部署于**可信内网**与**不可信外网**边界，按规则管控往来流量 — 阻止未授权访问、放行合法通信。
 
 ### 包过滤（L3/L4）
 
 - **转发前**匹配 IP/TCP/UDP 首部（地址、协议号、端口、TCP 标志）
-- **三条基础规则**：① 外网纯 **SYN** DROP · ② 出站仅 **80/443** · ③ **黑名单 IP** 最前 → [§背诵](7.2-packet-filter-firewall.md#ch07-2-rules-cheat)
+- **三条基础规则**：① 外网纯 **SYN** DROP · ② 出站仅 **80/443** · ③ **黑名单 IP** 最前 → [§背诵](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-2-rules-cheat)
 - **无状态**：逐包独立判决，快但易被伪造包绕过
 - **有状态**：**五元组状态表**跟踪会话，回程匹配表项放行 → 主流方案
 
@@ -107,7 +107,7 @@ IPv4 枯竭 + 经济边界防护 → **现实折中**（非理想端到端）。
 
 ## 7.3 网络地址转换（NAT）
 
-→ 精读：[7.3-nat-napt.md](7.3-nat-napt.md) · [速记卡](7.3-nat-napt.md#ch07-3-cheat) · 工作过程
+→ 精读：[7.3-nat-napt.md](7.1~7.3-引言-防火墙-网络地址转换.md#73-网络地址转换-nat) · [速记卡](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-cheat) · 工作过程
 
 缓解地址短缺，但使中间节点维护映射状态，**端到端透明性**受损。
 
@@ -153,19 +153,19 @@ IPv4 枯竭 + 经济边界防护 → **现实折中**（非理想端到端）。
 
 → FTP/ALG 属边界盒行为，非链路层协议本身。
 
-→ 厚版：[7.3 Hairpin/ALG/四类 NAT](7.3-nat-napt.md) · [§速记卡](7.3-nat-napt.md#ch07-3-cheat)
+→ 厚版：[7.3 Hairpin/ALG/四类 NAT](7.1~7.3-引言-防火墙-网络地址转换.md#73-网络地址转换-nat) · [§速记卡](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-cheat)
 
-**通俗对照**：家用/虚拟机 **NAT 模式** — **虚拟 NAT + 路由器 NAT 两层** → [ch06 §6.8 实战](../chapter06-dhcp-config/6.8-practical-dhcp-bridge-nat-vm.md#ch06-8-nat-vm-layers)
+**通俗对照**：家用/虚拟机 **NAT 模式** — **虚拟 NAT + 路由器 NAT 两层** → [ch06 §6.8 实战](../chapter06-dhcp-config/6.4~6.8-DHCP和DNS交互-以太网上的PPP-与系统配置相关的攻击-总结-实战.md#ch06-8-nat-vm-layers)
 
 <a id="ch07-4"></a>
 
 ## 7.4 NAT 穿越
 
-→ 精读：[7.4-nat-traversal.md](7.4-nat-traversal.md) · [打洞](7.4-nat-traversal.md#ch07-4-hole-punch) · [STUN/TURN/ICE](7.4-nat-traversal.md#ch07-4-stun-turn-ice) · [考点](7.4-nat-traversal.md#ch07-4-cheat)
+→ 精读：[7.4-nat-traversal.md](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#74-nat-穿越-nat-traversal) · [打洞](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-4-hole-punch) · [STUN/TURN/ICE](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-4-stun-turn-ice) · [考点](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-4-cheat)
 
 ### 一、UDP 打洞
 
-内网**主动外发包** → NAT 建**外向映射** → 对端经 **公网 IP:Port** 反向打入。成败看 **NAT 类型**（**全锥易，对称最难**）→ [7.3](7.3-nat-napt.md#ch07-3-mapping-types)
+内网**主动外发包** → NAT 建**外向映射** → 对端经 **公网 IP:Port** 反向打入。成败看 **NAT 类型**（**全锥易，对称最难**）→ [7.3](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-mapping-types)
 
 ### 二、三剑客
 
@@ -186,7 +186,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 ## 7.5 配置包过滤防火墙和 NAT
 
-→ 精读：[7.5-acl-port-control.md](7.5-acl-port-control.md) · [ACL](7.5-acl-port-control.md#ch07-5-acl) · [Open NAT](7.5-acl-port-control.md#ch07-5-upnp) · [考点](7.5-acl-port-control.md#ch07-5-cheat)
+→ 精读：[7.5-acl-port-control.md](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#75-配置包过滤防火墙和-nat) · [ACL](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-5-acl) · [Open NAT](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-5-upnp) · [考点](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-5-cheat)
 
 ### 架构：过滤先于 NAT
 
@@ -195,7 +195,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 ### ACL
 
 **自上而下**，**First Match**；细规则在前，**默认 DROP** 收尾。
-标准顺序：**黑名单 → 拒外网 SYN → 80/443 → 默认丢弃** → [7.2 iptables](7.2-packet-filter-firewall.md#ch07-2-rules-order)
+标准顺序：**黑名单 → 拒外网 SYN → 80/443 → 默认丢弃** → [7.2 iptables](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-2-rules-order)
 
 ### 动态端口映射（Open NAT）
 
@@ -208,7 +208,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 ### 运维
 
-`conntrack` 满 → **无法新建连接** → [7.7 状态耗尽](7.7-security-attacks.md)
+`conntrack` 满 → **无法新建连接** → [7.7 状态耗尽](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#77-与防火墙和-nat-相关的攻击)
 
 ---
 
@@ -216,7 +216,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 ## 7.6 IPv4/IPv6 共存与过渡
 
-→ 精读：[7.6-ipv6-nat-transition.md](7.6-ipv6-nat-transition.md) · [DS-Lite](7.6-ipv6-nat-transition.md#ch07-6-dslite) · [NAT64](7.6-ipv6-nat-transition.md#ch07-6-nat64) · [考点](7.6-ipv6-nat-transition.md#ch07-6-cheat)
+→ 精读：[7.6-ipv6-nat-transition.md](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#76-ipv4ipv6-共存和过渡中的-nat) · [DS-Lite](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-6-dslite) · [NAT64](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-6-nat64) · [考点](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-6-cheat)
 
 **过渡技术** — 最终目标：**全原生 IPv6 端到端**。
 
@@ -233,7 +233,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 | **DNS64** | 无 AAAA 时合成 AAAA，前缀 **`64:ff9b::/96`** |
 | **NAT64** | **IPv6 ↔ IPv4** 双向协议翻译 |
 
-→ DNS：[ch11 §11.9](../chapter11-dns-domain-resolve/11.9-dns-ipv6-transition.md)
+→ DNS：[ch11 §11.9](../chapter11-dns-domain-resolve/11.7~11.9-OpenDNSDynDNS-DNS可扩展性-DNS与IPv6过渡.md#119-dns-与-ipv6-过渡)
 
 ### 区分
 
@@ -248,7 +248,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 ## 7.7 相关攻击
 
-→ 精读：[7.7-security-attacks.md](7.7-security-attacks.md) · [隧道绕过](7.7-security-attacks.md#ch07-7-tunnel) · [状态耗尽](7.7-security-attacks.md#ch07-7-state-exhaustion) · [考点](7.7-security-attacks.md#ch07-7-cheat)
+→ 精读：[7.7-security-attacks.md](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#77-与防火墙和-nat-相关的攻击) · [隧道绕过](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-7-tunnel) · [状态耗尽](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-7-state-exhaustion) · [考点](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-7-cheat)
 
 ### 一、应用层隧道绕过
 
@@ -257,7 +257,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 ### 二、NAT 状态耗尽
 
-大量新建/半开连接 → **`conntrack` 满** → 新连接失败、内网断网。NAT **非专业安全设备**，易成可用性瓶颈 → [7.5](7.5-acl-port-control.md#ch07-5-ops)
+大量新建/半开连接 → **`conntrack` 满** → 新连接失败、内网断网。NAT **非专业安全设备**，易成可用性瓶颈 → [7.5](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-5-ops)
 
 ### 三、缓解
 
@@ -280,7 +280,7 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 ## NAT 一页纸（背诵版）
 
-→ 完整版：[7.3 §速记卡](7.3-nat-napt.md#ch07-3-cheat)
+→ 完整版：[7.3 §速记卡](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-cheat)
 
 | 块 | 一句 |
 |----|------|
@@ -310,18 +310,18 @@ Go `pion/*` · Rust `webrtc-rs`/`libp2p`；降级 TURN → 查**对称 NAT** / U
 
 | 问题 | 要点 |
 |------|------|
-| NAPT vs 基本 NAT | 是否改**端口**、多对一 → [7.3](7.3-nat-napt.md#ch07-3-napt-compare) |
-| NAT 四类 / P2P | **全锥易、对称靠 TURN** → [7.3](7.3-nat-napt.md#ch07-3-mapping-types) · [7.4 打洞](7.4-nat-traversal.md#ch07-4-hole-punch) |
-| STUN/TURN/ICE | **STUN 查、TURN 中继、ICE 优选** → [7.4](7.4-nat-traversal.md#ch07-4-cheat) |
+| NAPT vs 基本 NAT | 是否改**端口**、多对一 → [7.3](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-napt-compare) |
+| NAT 四类 / P2P | **全锥易、对称靠 TURN** → [7.3](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-mapping-types) · [7.4 打洞](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-4-hole-punch) |
+| STUN/TURN/ICE | **STUN 查、TURN 中继、ICE 优选** → [7.4](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-4-cheat) |
 | EIM vs ADM / EIF vs ADF | **Mapping** 是否随目的变；**Filtering** 决定谁能打入 → [study §7.3.2–3](#ch07-3) |
-| Hairpin | 内网访问**本 NAT 公网 IP** → **DNAT+SNAT 发夹** → [7.3](7.3-nat-napt.md#ch07-3-hairpin) |
-| ALG vs 代理 | ALG 改**载荷 IP**；TLS 下失效 → [7.3](7.3-nat-napt.md#ch07-3-alg) |
-| 过滤 vs NAT 顺序 | **先过滤后 NAT** → [7.5](7.5-acl-port-control.md#ch07-5-acl) |
-| ACL 顺序 | **黑→SYN→80/443→DROP** → [7.5](7.5-acl-port-control.md#ch07-5-cheat) |
-| NAT64/DNS64 | 纯 v6 访 v4；前缀 **64:ff9b::/96** → [7.6](7.6-ipv6-nat-transition.md#ch07-6-nat64) |
-| DS-Lite vs NAT64 | 用户仍 v4 **隧道** vs 用户仅 v6 **翻译** → [7.6 对比](7.6-ipv6-nat-transition.md#ch07-6-compare) |
-| 隧道 bypass | **80/443** 藏恶意流 → [7.7](7.7-security-attacks.md#ch07-7-tunnel) |
-| 状态耗尽 | 打满 **conntrack** → 断新连 → [7.7](7.7-security-attacks.md#ch07-7-state-exhaustion) |
+| Hairpin | 内网访问**本 NAT 公网 IP** → **DNAT+SNAT 发夹** → [7.3](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-hairpin) |
+| ALG vs 代理 | ALG 改**载荷 IP**；TLS 下失效 → [7.3](7.1~7.3-引言-防火墙-网络地址转换.md#ch07-3-alg) |
+| 过滤 vs NAT 顺序 | **先过滤后 NAT** → [7.5](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-5-acl) |
+| ACL 顺序 | **黑→SYN→80/443→DROP** → [7.5](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-5-cheat) |
+| NAT64/DNS64 | 纯 v6 访 v4；前缀 **64:ff9b::/96** → [7.6](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-6-nat64) |
+| DS-Lite vs NAT64 | 用户仍 v4 **隧道** vs 用户仅 v6 **翻译** → [7.6 对比](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-6-compare) |
+| 隧道 bypass | **80/443** 藏恶意流 → [7.7](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-7-tunnel) |
+| 状态耗尽 | 打满 **conntrack** → 断新连 → [7.7](7.4~7.8-NAT穿越-配置包过滤防火墙和NAT-IPv4IPv6共存和过渡中的NAT-与防火墙和NAT相关的攻击-总结.md#ch07-7-state-exhaustion) |
 
 ### 下一章
 

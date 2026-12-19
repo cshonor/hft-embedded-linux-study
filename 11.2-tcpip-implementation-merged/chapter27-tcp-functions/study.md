@@ -1,6 +1,6 @@
 # 第 27 章：TCP 的函数 —— 关闭、MSS、控制输入与重组
 
-> 按书节速记：[27.4 tcp_close 函数](27.4-tcp-close.md) · [27.9 TCP_REASS 宏与 tcp_reass](27.9-tcp-reass.md) · 章内速记：27.1 概述 / 27.2 tcp_drain / 27.3 tcp_drop / 27.5 tcp_mss / 27.6 tcp_ctlinput / 27.7 tcp_notify / 27.8 tcp_quench / 27.10 tcp_trace / 27.11 小结 · [QUICKREF §27](../QUICKREF.md)
+> 按书节速记：[27.4 tcp_close 函数](27.4~27.9-tcp_close函数-TCP_REASS宏.md#274-tcp_close-函数含-tcp_drain--tcp_drop) · [27.9 TCP_REASS 宏与 tcp_reass](27.4~27.9-tcp_close函数-TCP_REASS宏.md#279-tcp_reass-宏与-tcp_reass-函数) · 章内速记：27.1 概述 / 27.2 tcp_drain / 27.3 tcp_drop / 27.5 tcp_mss / 27.6 tcp_ctlinput / 27.7 tcp_notify / 27.8 tcp_quench / 27.10 tcp_trace / 27.11 小结 · [QUICKREF §27](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_subr.c`、`netinet/tcp_input.c`、`netinet/tcp_var.h`
@@ -222,7 +222,7 @@ tcpcb.t_segqlen = 段数
 
 ## 延伸阅读
 
-- 节级：[27.4 tcp_close](27.4-tcp-close.md) · [27.9 TCP_REASS 与 tcp_reass](27.9-tcp-reass.md)
+- 节级：[27.4 tcp_close](27.4~27.9-tcp_close函数-TCP_REASS宏.md#274-tcp_close-函数含-tcp_drain--tcp_drop) · [27.9 TCP_REASS 与 tcp_reass](27.4~27.9-tcp_close函数-TCP_REASS宏.md#279-tcp_reass-宏与-tcp_reass-函数)
 - 上一章：[ch26 TCP 输出](../chapter26-tcp-output/study.md)
 - ICMP 差错来源：[ch11 ICMP](../chapter11-icmp/study.md)
 - 控制块释放：[ch22 in_pcbdetach](../chapter22-protocol-control-block/study.md)

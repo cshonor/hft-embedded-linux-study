@@ -1,6 +1,6 @@
 # 第 3 章：接口层
 
-> 按书节速记：[3.2 ifnet 结构](3.2-ifnet-ifaddr.md) · [3.3 ifaddr / 3.4 sockaddr](3.2-ifnet-ifaddr.md) · [3.5 if_attach / 3.6 ifinit](3.5-ifattach-ifinit.md) · [QUICKREF §3](../QUICKREF.md)
+> 按书节速记：[3.2 ifnet 结构](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) · [3.3 ifaddr / 3.4 sockaddr](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) · [3.5 if_attach / 3.6 ifinit](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#35-if_attach-与-ifinit) · [QUICKREF §3](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/if.h`、`net/if.c`、`net/if_ethersubr.c`、`net/if_sl.c`、`net/if_loop.c`
@@ -157,7 +157,7 @@
 
 ## 延伸阅读
 
-- 节级：[3.2 ifnet / ifaddr / sockaddr](3.2-ifnet-ifaddr.md) · [3.5 if_attach 与 ifinit](3.5-ifattach-ifinit.md)
+- 节级：[3.2 ifnet / ifaddr / sockaddr](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) · [3.5 if_attach 与 ifinit](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#35-if_attach-与-ifinit)
 - 上一章：[ch01 概述](../chapter01-overview/study.md) · [ch02 mbuf](../chapter02-mbuf/study.md)
 - 下一章：[ch04 以太网接口](../chapter04-ethernet-interface/study.md) —— 本章的 `if_output` 在以太网里就是 `ether_output`
 - 后续：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— 地址怎么填进 `ifaddr`

@@ -1,6 +1,6 @@
 # 第 4 章：接口 —— 以太网
 
-> 按书节速记：[4.3 ether_input](4.3-ether-input.md) · [4.4 ether_output](4.4-ether-output.md) · [4.5–4.7 leintr/leread/lestart](study.md#ch04-driver) · [4.8–4.10 ifioctl/ifconf/if_up](study.md#ch04-ioctl) · [QUICKREF §4](../QUICKREF.md)
+> 按书节速记：[4.3 ether_input](4.3~4.4-ether_input函数-ether_output函数.md#43-ether_input-函数) · [4.4 ether_output](4.3~4.4-ether_input函数-ether_output函数.md#44-ether_output-函数) · [4.5–4.7 leintr/leread/lestart](study.md#ch04-driver) · [4.8–4.10 ifioctl/ifconf/if_up](study.md#ch04-ioctl) · [QUICKREF §4](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_ethersubr.c`、`net/if.c`、Lance 驱动（`le`）
@@ -168,7 +168,7 @@
 
 ## 延伸阅读
 
-- 节级：[4.3 ether_input](4.3-ether-input.md) · [4.4 ether_output](4.4-ether-output.md)
+- 节级：[4.3 ether_input](4.3~4.4-ether_input函数-ether_output函数.md#43-ether_input-函数) · [4.4 ether_output](4.3~4.4-ether_input函数-ether_output函数.md#44-ether_output-函数)
 - 上一章：[ch03 接口层](../chapter03-interface-layer/study.md)
 - 下一章：[ch05 SLIP 与环回](../chapter05-slip-loopback/study.md) —— 对比另一种 L2
 - 关键前置：[ch02 mbuf](../chapter02-mbuf/study.md) —— `m_devget`/`m_pullup`

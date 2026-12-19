@@ -1,6 +1,6 @@
 ﻿# 第 11 章：ICMP —— Internet 控制报文协议
 
-> 按书节速记：[11.5 icmp_input](11.5-icmp-input.md) · [11.7 请求处理](11.7-request-handling.md) · [11.11 icmp_error](11.11-icmp-error.md) · 11.3 icmp结构 · 11.4 protosw · 11.8 重定向 · 11.12 icmp_reflect · 11.13 icmp_send · 11.14 icmp_sysctl（章内精读） · [QUICKREF §11](../QUICKREF.md)
+> 按书节速记：[11.5 icmp_input](11.5~11.11-输入处理-请求处理-icmp_error函数.md#115-输入处理icmp_input-函数) · [11.7 请求处理](11.5~11.11-输入处理-请求处理-icmp_error函数.md#117-请求处理request-handling) · [11.11 icmp_error](11.5~11.11-输入处理-请求处理-icmp_error函数.md#1111-icmp_error-函数) · 11.3 icmp结构 · 11.4 protosw · 11.8 重定向 · 11.12 icmp_reflect · 11.13 icmp_send · 11.14 icmp_sysctl（章内精读） · [QUICKREF §11](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_icmp.c`、`netinet/ip.h`、`netinet/in.h`
@@ -176,8 +176,8 @@ echo reply / timestamp reply 等到达时，经 `pr_ctlinput` 唤醒等待中的
 
 ## 延伸阅读
 
-- 节级：[11.5 icmp_input](11.5-icmp-input.md) · [11.7 请求处理](11.7-request-handling.md) · [11.11 icmp_error](11.11-icmp-error.md)
+- 节级：[11.5 icmp_input](11.5~11.11-输入处理-请求处理-icmp_error函数.md#115-输入处理icmp_input-函数) · [11.7 请求处理](11.5~11.11-输入处理-请求处理-icmp_error函数.md#117-请求处理request-handling) · [11.11 icmp_error](11.5~11.11-输入处理-请求处理-icmp_error函数.md#1111-icmp_error-函数)
 - 上一章：[ch10 分片重装](../chapter10-ip-fragment-reassembly/study.md) · 下一章：[ch12 IP 多播](../chapter12-ip-multicast/study.md)
-- PMTUD 关联：[10.3 分片](../chapter10-ip-fragment-reassembly/10.3-fragmentation.md)
+- PMTUD 关联：[10.3 分片](../chapter10-ip-fragment-reassembly/10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#103-分片fragmentation)
 - Linux 对照：`icmp_rcv` / `icmp_send` / `icmp_reply`（[12-kernel-networking](../../12-kernel-networking/)）
 - 一页速览：[QUICKREF 第 11 章](../QUICKREF.md)

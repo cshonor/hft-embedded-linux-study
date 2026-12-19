@@ -1,6 +1,6 @@
 ﻿# 第 8 章：ICMPv4 与 ICMPv6
 
-> 按书节速记：[8.1](8.1-introduction.md) · [8.2](8.2-icmp-packet-format.md) · [8.3](8.3-icmp-error-messages.md) · [8.4](8.4-icmp-query-ping.md) · [8.5](8.5-ipv6-ndp.md) · [8.6](8.6-icmpv4-v6-translation.md) · [8.7](8.7-icmp-attacks.md) · [8.8](8.8-summary.md) · [QUICKREF §8](../QUICKREF.md)
+> 按书节速记：[8.1](8.1~8.3-引言-ICMP报文格式-ICMP错误消息.md#81-引言) · [8.2](8.1~8.3-引言-ICMP报文格式-ICMP错误消息.md#82-icmp-报文格式) · [8.3](8.1~8.3-引言-ICMP报文格式-ICMP错误消息.md#83-icmp-错误消息) · [8.4](8.4~8.8-ICMP查询消息与Ping-IPv6邻居发现-ICMPv4v6转换-ICMP攻击-本章总结.md#84-icmp-查询消息与-ping) · [8.5](8.4~8.8-ICMP查询消息与Ping-IPv6邻居发现-ICMPv4v6转换-ICMP攻击-本章总结.md#85-ipv6-邻居发现-ndp) · [8.6](8.4~8.8-ICMP查询消息与Ping-IPv6邻居发现-ICMPv4v6转换-ICMP攻击-本章总结.md#86-icmpv4v6-转换) · [8.7](8.4~8.8-ICMP查询消息与Ping-IPv6邻居发现-ICMPv4v6转换-ICMP攻击-本章总结.md#87-icmp-攻击) · [8.8](8.4~8.8-ICMP查询消息与Ping-IPv6邻居发现-ICMPv4v6转换-ICMP攻击-本章总结.md#88-本章总结) · [QUICKREF §8](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 前置：[ch05 IP](../chapter05-ip-protocol/study.md) · [ch04 ARP](../chapter04-arp-protocol/study.md) · [ch06 SLAAC](../chapter06-dhcp-config/study.md#ch06-3) · [ch07 边界](../chapter07-firewall-nat/study.md)
@@ -26,7 +26,7 @@
 
 ICMP 作为 IP **载荷** 发送，依赖 IP 路由；生存受 **TTL/Hop Limit** 约束。栈解析 IP 后按协议号 **1/58** 分发给 ICMP 模块。
 
-**分两步识别**（非以太网直接标 ICMP）：`EtherType 0x0800` → IPv4 → `Protocol=1` → ICMP → [8.1 §demux](8.1-introduction.md#ch08-1-demux) · [ch01](../chapter01-overview/study.md#ch01-layering-icmp)
+**分两步识别**（非以太网直接标 ICMP）：`EtherType 0x0800` → IPv4 → `Protocol=1` → ICMP → [8.1 §demux](8.1~8.3-引言-ICMP报文格式-ICMP错误消息.md#ch08-1-demux) · [ch01](../chapter01-overview/study.md#ch01-layering-icmp)
 
 ### 公共首部（前 4 字节）
 

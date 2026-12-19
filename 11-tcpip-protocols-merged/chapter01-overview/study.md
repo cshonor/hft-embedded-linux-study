@@ -1,6 +1,6 @@
 ﻿# 第 1 章：概述（Introduction）
 
-> 按书节速记：[1.1](1.1-architecture-principles.md)（含 [C/S→B/S](./1.1-architecture-principles.md#ch1-1-cs-bs)） · [1.2](1.2-design-implementation.md) · [1.3](1.3-tcpip-architecture-protocol.md) · [1.4](1.4-intranet-extranet.md) · [1.5](1.5-application-design.md) · [1.6](1.6-standard-process.md) · [1.7](1.7-implementation-release.md) · [1.8](1.8-architecture-threat.md)（[分层攻击](./1.8-architecture-threat.md#ch1-8-attacks)） · [1.9](1.9-summary.md) · [QUICKREF §1](../QUICKREF.md)
+> 按书节速记：[1.1](1.1~1.3-体系结构原则-设计和实现-TCPIP协议族结构和协议.md#11-体系结构原则)（含 [C/S→B/S](1.1~1.3-体系结构原则-设计和实现-TCPIP协议族结构和协议.md#ch1-1-cs-bs)） · [1.2](1.1~1.3-体系结构原则-设计和实现-TCPIP协议族结构和协议.md#12-设计和实现) · [1.3](1.1~1.3-体系结构原则-设计和实现-TCPIP协议族结构和协议.md#13-tcpip-协议族结构和协议) · [1.4](1.4~1.6-Internet内联网和外联网-设计应用-标准化进程.md#14-internet内联网和外联网) · [1.5](1.4~1.6-Internet内联网和外联网-设计应用-标准化进程.md#15-设计应用-designing-applications) · [1.6](1.4~1.6-Internet内联网和外联网-设计应用-标准化进程.md#16-标准化进程-standardization-process) · [1.7](1.7~1.9-实现和软件分发-与Internet体系结构相关的攻击-总结.md#17-实现和软件分发) · [1.8](1.7~1.9-实现和软件分发-与Internet体系结构相关的攻击-总结.md#18-与-internet-体系结构相关的攻击)（[分层攻击](1.7~1.9-实现和软件分发-与Internet体系结构相关的攻击-总结.md#ch1-8-attacks)） · [1.9](1.7~1.9-实现和软件分发-与Internet体系结构相关的攻击-总结.md#19-总结) · [QUICKREF §1](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 深度学习笔记
 > 自顶向下对照：01_network_basics/study.md（因特网构成、边缘与核心）
@@ -117,7 +117,7 @@
 |----|------|
 | **位置** | 以太网头部 **第 13、14 字节**（源/目的 MAC 之后） |
 
-→ 精读：[ch03 §3.2 EtherType](../chapter03-link-layer/3.2-ethernet-ieee802-encapsulation.md#ch03-2-frame)
+→ 精读：[ch03 §3.2 EtherType](../chapter03-link-layer/3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-2-frame)
 
 #### 2）IP 首部：**Protocol**（三层）
 
@@ -133,7 +133,7 @@
 |----|------|
 | **位置** | IPv4 头部 **第 9 字节**（TTL 之后）；IPv6 为 **Next Header** |
 
-→ 精读：[ch05 §5.2 Protocol](../chapter05-ip-protocol/5.2-ipv4-header.md#ch05-2-protocol)
+→ 精读：[ch05 §5.2 Protocol](../chapter05-ip-protocol/5.1~5.3-引言-IPv4头部和IPv6头部-IPv6扩展头部.md#ch05-2-protocol)
 
 **口诀**：**二层定三层，三层定内层（ICMP / TCP / UDP）**
 
@@ -178,7 +178,7 @@ ICMP **本身就是网络层协议**，但标准设计里**必须封装在 IP �
   二层判定：里面是 IPv4        三层判定：里面是 ICMP
 ```
 
-→ [ch08 ICMP 引言](../chapter08-icmpv4-icmpv6/8.1-introduction.md#ch08-1-demux)
+→ [ch08 ICMP 引言](../chapter08-icmpv4-icmpv6/8.1~8.3-引言-ICMP报文格式-ICMP错误消息.md#ch08-1-demux)
 
 #### 4）运输层再分用
 

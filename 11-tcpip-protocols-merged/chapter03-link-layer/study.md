@@ -1,6 +1,6 @@
 ﻿# 第 3 章：链路层（Link Layer）
 
-> 按书节速记：[3.1](3.1-introduction.md) · [3.2](3.2-ethernet-ieee802-encapsulation.md)（含 [Hub](3.2-ethernet-ieee802-encapsulation.md#ch03-2-hub)） · [3.3](3.3-full-duplex-autoneg.md) · [3.4](3.4-bridge-switch-stp.md) · [3.5](3.5-wireless-80211.md) · [3.6](3.6-ppp-protocol.md) · [3.7](3.7-loopback-interface.md) · [3.8](3.8-mtu.md) · [3.9](3.9-tunnel-basics.md) · [3.10](3.10-link-layer-security.md) · [3.11](3.11-summary.md) · [3.12 硬件转发](3.12-switch-router-hardware.md) · [QUICKREF §3](../QUICKREF.md)
+> 按书节速记：[3.1](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#31-引言) · [3.2](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#32-以太网与-ieee-802-局域网城域网标准)（含 [Hub](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-2-hub)） · [3.3](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#33-全双工省电自动协商和-8023x-流量控制) · [3.4](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#34-网桥和交换机) · [3.5](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#35-无线局域网--ieee-80211-wi-fi) · [3.6](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#36-点到点协议ppp与-hdlc-对照) · [3.7](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#37-环回-loopback) · [3.8](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#38-mtu-和路径-mtu-pmtu) · [3.9](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#39-隧道基础) · [3.10](3.10~3.12-与链路层相关的攻击-总结-实战.md#310-与链路层相关的攻击) · [3.11](3.10~3.12-与链路层相关的攻击-总结-实战.md#311-总结) · [3.12 硬件转发](3.10~3.12-与链路层相关的攻击-总结-实战.md#312-实战交换机路由器与转发硬件) · [QUICKREF §3](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 自顶向下对照：06_link_layer_and_lan/study.md
@@ -56,11 +56,11 @@
 
 ## 3.2 以太网与 IEEE 802
 
-**介质访问**：Hub + **CSMA/CD** + 一大冲突域（[3.2 Hub](3.2-ethernet-ieee802-encapsulation.md#ch03-2-hub)）· Switch + MAC 表 + **每端口一域**
+**介质访问**：Hub + **CSMA/CD** + 一大冲突域（[3.2 Hub](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-2-hub)）· Switch + MAC 表 + **每端口一域**
 **帧**：Ethernet II · **MTU 1500** · `0x0800/0806/86DD` · **FCS 只检错不重传** · 64–1518B
 **802.1Q Tag**：`0x8100` · TCI=**PCP(3)+DEI(1)+VID(12)** · VID **1–4094** · PCP **0–7**（6=语音）· **AX**=LACP
 
-→ [TCI 详解](3.2-ethernet-ieee802-encapsulation.md#ch03-2-vlan-tci) · [帧结构](3.2-ethernet-ieee802-encapsulation.md#ch03-2-frame)
+→ [TCI 详解](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-2-vlan-tci) · [帧结构](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-2-frame)
 
 ### 定位
 
@@ -113,13 +113,13 @@
 **自动协商**：10/100/1000M + 双工；**千兆强制开**；优先级 **速率↑、全双工>半双工**
 **双工不匹配**：一端强全双工 + 一端自协商 → 对端常变半双工 → **丢包** · **光纤需手动配**
 
-→ [双工+自协商](3.3-full-duplex-autoneg.md#ch03-3-cheat) · [魔术包流程](3.3-full-duplex-autoneg.md#ch03-3-magic-packet)
+→ [双工+自协商](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-3-cheat) · [魔术包流程](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-3-magic-packet)
 
 **WoL**：关机网卡监听 · **102B**=6×FF+MAC×16 · 网卡硬件唤醒 · **同局域网广播** · 不认 IP
 **EEE 802.3az**：空闲休眠、有流唤醒
 **802.3x**：全双工**二层逐跳** PAUSE（`0x8808`，`01:80:C2:00:00:01`）≠ **TCP 端到端**拥塞控制
 
-→ [802.3x 完整版](3.3-full-duplex-autoneg.md#ch03-3-pause)
+→ [802.3x 完整版](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-3-pause)
 
 ### 易混
 
@@ -139,19 +139,19 @@
 **冲突域**：Hub=整网一大域 · Switch 全双工=**每端口一线**，端口间不冲突
 **广播域**：默认同一 · **VLAN** 隔离
 
-→ [核心总览](3.4-bridge-switch-stp.md#ch03-4-core-summary) · [端口双向](3.4-bridge-switch-stp.md#ch03-4-port-bidir) · [STP](3.4-bridge-switch-stp.md#ch03-4-stp)
+→ [核心总览](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-4-core-summary) · [端口双向](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-4-port-bidir) · [STP](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-4-stp)
 
 **环路危害**：S1↔S2 双链路例 → 帧转圈 · 广播风暴 · MAC 表震荡
 **STP/RSTP**：四台环 S0 根 · S3 **RP→S1** · 链路 S2–S3 上 **S3 侧 BP** · STP **30–50s** / RSTP **1–2s**
 **L2 交换**：MAC · 局域网内 · **L3 路由**：IP · 跨 VLAN/外网/AS
 
-→ [STP 两台](3.4-bridge-switch-stp.md#ch03-4-stp-plain) · [四台选举](3.4-bridge-switch-stp.md#ch03-4-stp-4switch) · [根桥全DP·RP/DP](3.4-bridge-switch-stp.md#ch03-4-stp-rp-dp)
+→ [STP 两台](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-4-stp-plain) · [四台选举](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-4-stp-4switch) · [根桥全DP·RP/DP](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-4-stp-rp-dp)
 
 | | 交换机 | 路由器 |
 |--|--------|--------|
 | 层 | **L2 MAC** | **L3 IP** |
 
-→ 硬件/表项/MAC表vs路由表：[3.12 实战](3.12-switch-router-hardware.md#ch03-12-cheat) · 组播转发：[ch09 §9.7](../chapter09-broadcast-multicast/9.7-lan-switch-router-multicast.md)
+→ 硬件/表项/MAC表vs路由表：[3.12 实战](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-12-cheat) · 组播转发：[ch09 §9.7](../chapter09-broadcast-multicast/9.4~9.7-IGMP和MLD-与IGMP和MLD相关的攻击-总结-实战.md#97-实战交换机路由器与组播转发)
 
 ---
 
@@ -164,7 +164,7 @@
 **隐藏终端**：A、C 互不可闻，同时打 **AP** → AP 处撞车
 **RTS/CTS**：CTS 让能听见 AP 的站**静音**；大包常用
 
-→ [零基础导读](3.5-wireless-80211.md#ch03-5-beginner) · [A1～A4](3.5-wireless-80211.md#ch03-5-frame-mac) · [扫描/认证/关联/AID](3.5-wireless-80211.md#ch03-5-join-flow) · [AID≠A1](3.5-wireless-80211.md#ch03-5-aid-vs-mac) · [RTS/CTS](3.5-wireless-80211.md#ch03-5-rts-cts-timeline)
+→ [零基础导读](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-5-beginner) · [A1～A4](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-5-frame-mac) · [扫描/认证/关联/AID](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-5-join-flow) · [AID≠A1](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-5-aid-vs-mac) · [RTS/CTS](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-5-rts-cts-timeline)
 
 | 术语 | 说明 |
 |------|------|
@@ -177,7 +177,7 @@
 **上线**：Beacon/Probe → **关联 AID** → **WPA 4 次握手**
 **物理**：802.11a/b/g → **11n** → **11ac/ax** · **安全**：WEP ✕ → **WPA2** → **WPA3**
 
-→ 自顶向下：§6.3 · 有线：[3.2 CSMA/CD](3.2-ethernet-ieee802-encapsulation.md#ch03-2-mac-evolution)
+→ 自顶向下：§6.3 · 有线：[3.2 CSMA/CD](3.1~3.3-引言-以太网与IEEE802局域网城域网标-全双工省电自动协商.md#ch03-2-mac-evolution)
 
 ---
 
@@ -195,7 +195,7 @@
 | 认证 | **PAP/CHAP** | 无 |
 | 场景 | **PPPoE**、跨厂商 | 同厂商串行专线 |
 
-→ [仍用在哪](3.6-ppp-protocol.md#ch03-6-ppp-alive) · [LCP/NCP](3.6-ppp-protocol.md#ch03-6-ppp) · [对比](3.6-ppp-protocol.md#ch03-6-compare) · [PPPoE](3.6-ppp-protocol.md#ch03-6-pppoe) · [背诵](3.6-ppp-protocol.md#ch03-6-exam)
+→ [仍用在哪](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-6-ppp-alive) · [LCP/NCP](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-6-ppp) · [对比](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-6-compare) · [PPPoE](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-6-pppoe) · [背诵](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#ch03-6-exam)
 
 **易混**：PPP **无 MAC**、**无链路层可靠**；CHAP **优于** PAP。
 
@@ -209,7 +209,7 @@
 
 **API**（程序接口）≠ **Loopback 口**（虚拟网络接口）
 
-→ [回环大白话/实操](3.7-loopback-interface.md#ch03-7-plain) · [127/::1](3.7-loopback-interface.md#ch03-7-addr) · [Router-ID](3.7-loopback-interface.md#ch03-7-rid) · [远程管理](3.7-loopback-interface.md#ch03-7-mgmt)
+→ [回环大白话/实操](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-7-plain) · [127/::1](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-7-addr) · [Router-ID](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-7-rid) · [远程管理](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-7-mgmt)
 
 ---
 
@@ -217,7 +217,7 @@
 
 ## 3.8 MTU 与路径 MTU
 
-→ 精读：[3.8 MTU/PMTUD/MSS](3.8-mtu.md) · [DF=1](3.8-mtu.md#ch03-8-df) · [PMTUD 流程图](3.8-mtu.md#ch03-8-pmtud)
+→ 精读：[3.8 MTU/PMTUD/MSS](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#38-mtu-和路径-mtu-pmtu) · [DF=1](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-8-df) · [PMTUD 流程图](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-8-pmtud)
 
 ### 战略意义
 
@@ -262,7 +262,7 @@
 
 **MTU**：1500−隧道头（GRE 例 **1476**）· **PMTUD** 靠 ICMP，被拦易丢大包
 
-→ [名词与层级](3.9-tunnel-basics.md#ch03-9-layer) · [三种报文结构](3.9-tunnel-basics.md#ch03-9-packet-compare) · [协议号位置](3.9-tunnel-basics.md#ch03-9-eth-ip-proto) · [VPN](3.9-tunnel-basics.md#ch03-9-vpn) · [GRE结构](3.9-tunnel-basics.md#ch03-9-gre) · [GRE首部](3.9-tunnel-basics.md#ch03-9-gre-header) · [内外层头](3.9-tunnel-basics.md#ch03-9-encap) · [MTU/NAT/PMTUD](3.9-tunnel-basics.md#ch03-9-mtu-nat) · [IPIP/GRE](3.9-tunnel-basics.md#ch03-9-compare) · [口诀](3.9-tunnel-basics.md#ch03-9-exam)
+→ [名词与层级](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-layer) · [三种报文结构](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-packet-compare) · [协议号位置](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-eth-ip-proto) · [VPN](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-vpn) · [GRE结构](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-gre) · [GRE首部](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-gre-header) · [内外层头](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-encap) · [MTU/NAT/PMTUD](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-mtu-nat) · [IPIP/GRE](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-compare) · [口诀](3.7~3.9-环回-MTU和路径MTU-隧道基础.md#ch03-9-exam)
 
 ---
 
@@ -275,18 +275,18 @@
 | 攻击 | 手段 |
 |------|------|
 | **MAC 泛洪** | 填满 CAM 表 → 交换机泛洪像 Hub → 嗅探 |
-| **STP 劫持** | [BPDU 大白话](3.10-link-layer-security.md#ch03-10-bpdu) · [劫持+图](3.10-link-layer-security.md#ch03-10-stp-hijack) |
-| **无线嗅探** | WEP/开放 WLAN → 见 [3.5](3.5-wireless-80211.md) |
-| **ARP 欺骗** | [3.10 大白话](3.10-link-layer-security.md#ch03-10-arp) · [ch04](../chapter04-arp-protocol/study.md) |
+| **STP 劫持** | [BPDU 大白话](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-10-bpdu) · [劫持+图](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-10-stp-hijack) |
+| **无线嗅探** | WEP/开放 WLAN → 见 [3.5](3.4~3.6-网桥和交换机-无线局域网-点到点协议.md#35-无线局域网--ieee-80211-wi-fi) |
+| **ARP 欺骗** | [3.10 大白话](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-10-arp) · [ch04](../chapter04-arp-protocol/study.md) |
 | **VLAN 跳跃** | DTP / 双 802.1Q 标签跨 VLAN |
 
 **防护**：端口安全、802.1X、VLAN、BPDU/Root Guard；**不能替代 TLS/IPsec**。
 
-→ 精读：[3.10](3.10-link-layer-security.md)（含 **5 条刷题对比表**）· 自顶向下 §8 分层攻击
+→ 精读：[3.10](3.10~3.12-与链路层相关的攻击-总结-实战.md#310-与链路层相关的攻击)（含 **5 条刷题对比表**）· 自顶向下 §8 分层攻击
 
 ### 易混
 
-**二层攻击**多在**同一广播域**（ARP 靠广播、[不能跨路由器](3.10-link-layer-security.md#ch03-10-arp-lan)）；**三层**（如 BGP 劫持）可波及全球。
+**二层攻击**多在**同一广播域**（ARP 靠广播、[不能跨路由器](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-10-arp-lan)）；**三层**（如 BGP 劫持）可波及全球。
 
 ---
 
@@ -294,7 +294,7 @@
 
 ## 3.12 实战：交换机、路由器与转发硬件
 
-→ 精读：[3.12-switch-router-hardware.md](3.12-switch-router-hardware.md) · [交换机](3.12-switch-router-hardware.md#ch03-12-switch) · [路由器](3.12-switch-router-hardware.md#ch03-12-router) · [口诀](3.12-switch-router-hardware.md#ch03-12-cheat)
+→ 精读：[3.12-switch-router-hardware.md](3.10~3.12-与链路层相关的攻击-总结-实战.md#312-实战交换机路由器与转发硬件) · [交换机](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-12-switch) · [路由器](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-12-router) · [口诀](3.10~3.12-与链路层相关的攻击-总结-实战.md#ch03-12-cheat)
 
 | 组件 | 归属 | 作用 |
 |------|------|------|

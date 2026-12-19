@@ -1,6 +1,6 @@
 # 第 12 章：IP 多播（IP Multicast）
 
-> 按书节速记：[12.2 以太网多播地址](12.2-ethernet-multicast.md) · [12.3 ether_multi](#ch12-ether-multi) · [12.4 以太网多播接收](#ch12-recv) · [12.5 in_multi](#ch12-in-multi) · [12.6 ip_moptions](#ch12-ipmoptions) · [12.7 多播插口选项](#ch12-sockopt) · [12.8 ip_setmoptions](12.8-ip-setmoptions.md) · [12.9 ip_getmoptions](#ch12-getmoptions) · [12.10 加入组](#ch12-join) · [12.11 离开组](#ch12-leave) · [12.12 多播输入](#ch12-input) · [12.13 多播输出](#ch12-output) · [12.14 性能](#ch12-perf) · [QUICKREF §12](../QUICKREF.md)
+> 按书节速记：[12.2 以太网多播地址](12.2~12.8-以太网多播地址映射-ip_setmoptions.md#122-以太网多播地址映射与-ether_multi) · [12.3 ether_multi](#ch12-ether-multi) · [12.4 以太网多播接收](#ch12-recv) · [12.5 in_multi](#ch12-in-multi) · [12.6 ip_moptions](#ch12-ipmoptions) · [12.7 多播插口选项](#ch12-sockopt) · [12.8 ip_setmoptions](12.2~12.8-以太网多播地址映射-ip_setmoptions.md#128-ip_setmoptionsif--ttl--loop-与加入离开组) · [12.9 ip_getmoptions](#ch12-getmoptions) · [12.10 加入组](#ch12-join) · [12.11 离开组](#ch12-leave) · [12.12 多播输入](#ch12-input) · [12.13 多播输出](#ch12-output) · [12.14 性能](#ch12-perf) · [QUICKREF §12](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_ether.h`、`netinet/in_var.h`、`netinet/ip_var.h`、`netinet/ip_input.c`、`netinet/ip_output.c`
@@ -143,7 +143,7 @@ IPv4 组播地址是 D 类（`224.0.0.0/4`，高 4 位固定 `1110`）。以太�
 
 ## 7. ip_setmoptions：三个基础选项怎么落盘
 
-`ip_setmoptions` 的分支逻辑（细节见 [12.8 节级笔记](12.8-ip-setmoptions.md)）：
+`ip_setmoptions` 的分支逻辑（细节见 [12.8 节级笔记](12.2~12.8-以太网多播地址映射-ip_setmoptions.md#128-ip_setmoptionsif--ttl--loop-与加入离开组)）：
 
 | 选项 | 入参来源 | 处理要点 |
 |------|----------|----------|
@@ -314,7 +314,7 @@ TTL 选项经 `ip_setmoptions(IP_MULTICAST_TTL, ...)` 设置，最终写入 `ip_
 
 ## 延伸阅读
 
-- 节级：[12.2 以太网多播地址](12.2-ethernet-multicast.md) · [12.8 ip_setmoptions](12.8-ip-setmoptions.md)
+- 节级：[12.2 以太网多播地址](12.2~12.8-以太网多播地址映射-ip_setmoptions.md#122-以太网多播地址映射与-ether_multi) · [12.8 ip_setmoptions](12.2~12.8-以太网多播地址映射-ip_setmoptions.md#128-ip_setmoptionsif--ttl--loop-与加入离开组)
 - 上一章：[ch11 ICMP](../chapter11-icmp/study.md) · 下一章：[ch13 IGMP](../chapter13-igmp/study.md)
 - 组播三线：[ch13 IGMP](../chapter13-igmp/study.md) → [ch14 多播选路](../chapter14-multicast-routing/study.md)
 - 收发热路径：[ch08 IP](../chapter08-ip-protocol/study.md) · [ch23 UDP](../chapter23-udp/study.md)

@@ -1,6 +1,6 @@
 # 第 1 章：概述
 
-> 按书节速记：[1.7 网络实现概述](study.md#ch01-arch) · [1.9 mbuf 与输出处理](1.9-output-processing.md) · [1.10 输入处理](study.md#ch01-input) · [1.12 中断级别与并发](1.12-interrupt-levels.md) · [QUICKREF §1](../QUICKREF.md)
+> 按书节速记：[1.7 网络实现概述](study.md#ch01-arch) · [1.9 mbuf 与输出处理](1.9~1.12-mbuf与输出处理-中断级别与并发.md#19-mbuf-与输出处理) · [1.10 输入处理](study.md#ch01-input) · [1.12 中断级别与并发](1.9~1.12-mbuf与输出处理-中断级别与并发.md#112-中断级别与并发) · [QUICKREF §1](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socket.h`、`sys/protosw.h`、`kern/uipc_socket.c`、`net/if.c`、`netinet/ip_input.c`
@@ -247,7 +247,7 @@ BSD 用"提升处理器优先级"做同步：`splX()` 把 CPU 提到某级别，
 
 ## 延伸阅读
 
-- 节级：[1.9 mbuf 与输出处理](1.9-output-processing.md) · [1.12 中断级别与并发](1.12-interrupt-levels.md)
+- 节级：[1.9 mbuf 与输出处理](1.9~1.12-mbuf与输出处理-中断级别与并发.md#19-mbuf-与输出处理) · [1.12 中断级别与并发](1.9~1.12-mbuf与输出处理-中断级别与并发.md#112-中断级别与并发)
 - 下一章：[ch02 mbuf](../chapter02-mbuf/study.md) —— 本章提到的数据载体，下一章彻底拆开
 - 后续热路径：[ch08 IP](../chapter08-ip-protocol/study.md) · [ch23 UDP](../chapter23-udp/study.md)
 - Linux 对照：[12-kernel-networking](../../12-kernel-networking/) —— `net_device` / softirq / NAPI

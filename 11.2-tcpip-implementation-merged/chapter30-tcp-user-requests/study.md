@@ -1,6 +1,6 @@
 # 第 30 章：TCP 的用户需求（TCP User Requests）
 
-> 按书节速记：[30.2 tcp_usrreq 函数](30.2-tcp-usrreq.md) · [30.6 tcp_ctloutput 函数](30.6-tcp-ctloutput.md) · 30.3 tcp_attach 函数 · 30.4 tcp_disconnect 函数 · 30.5 tcp_usrclosed 函数 · [QUICKREF §30](../QUICKREF.md)
+> 按书节速记：[30.2 tcp_usrreq 函数](30.2~30.6-tcp_usrreq函数-tcp_ctloutput函数.md#302-tcp_usrreq-函数tcp_usrreq-function) · [30.6 tcp_ctloutput 函数](30.2~30.6-tcp_usrreq函数-tcp_ctloutput函数.md#306-tcp_ctloutput-函数tcp_ctloutput-function) · 30.3 tcp_attach 函数 · 30.4 tcp_disconnect 函数 · 30.5 tcp_usrclosed 函数 · [QUICKREF §30](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_usrreq.c`、`netinet/tcp_subr.c`、`sys/socketvar.h`、`kern/uipc_socket.c`
@@ -149,7 +149,7 @@
 
 ## 延伸阅读
 
-- 节级：[30.2 tcp_usrreq](30.2-tcp-usrreq.md) · [30.6 tcp_ctloutput](30.6-tcp-ctloutput.md)
+- 节级：[30.2 tcp_usrreq](30.2~30.6-tcp_usrreq函数-tcp_ctloutput函数.md#302-tcp_usrreq-函数tcp_usrreq-function) · [30.6 tcp_ctloutput](30.2~30.6-tcp_usrreq函数-tcp_ctloutput函数.md#306-tcp_ctloutput-函数tcp_ctloutput-function)
 - 上一章：[ch29 TCP 输入（续）](../chapter29-tcp-input-cont/study.md) · 附录章：ch32 原始 IP（仓库未收录）
 - 相关：[ch15 插口层](../chapter15-socket-layer/study.md) · [ch16 插口 I/O](../chapter16-socket-io/study.md) · [ch17 插口选项](../chapter17-socket-options/study.md)
 - Linux 对照：`tcp_v4_connect` / `tcp_setsockopt` / `tcp_sendmsg`

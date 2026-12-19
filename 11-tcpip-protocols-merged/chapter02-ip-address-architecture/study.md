@@ -1,12 +1,12 @@
 ﻿# 第 2 章：Internet 地址结构
 
-> 按书节速记：[2.1](2.1-introduction.md) · [2.2](2.2-ip-address-representation.md) · [2.3](2.3-basic-ip-structure.md) · [2.4](2.4-cidr-aggregation.md) · [2.5](2.5-special-address.md) · [2.6](2.6-address-allocation.md) · [2.7](2.7-unicast-allocation.md) · [2.8](2.8-address-security-threat.md) · [2.9](2.9-summary.md) · [QUICKREF §2](../QUICKREF.md)
+> 按书节速记：[2.1](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#21-引言) · [2.2](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#22-表示-ip-地址) · [2.3](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#23-基本的-ip-地址结构) · [2.4](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#24-cidr-与路由聚合) · [2.5](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#25-特殊用途地址) · [2.6](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#26-分配) · [2.7](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#27-单播地址分配) · [2.8](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#28-与-ip-地址相关的攻击) · [2.9](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#29-总结) · [QUICKREF §2](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 深度学习笔记
 > 自顶向下对照：04_network_layer §4.3（IPv4/IPv6、CIDR、NAT）
 
 IP 地址是网络层**全局标识符**，支撑可扩展路由；演进主线：**分类寻址 → 子网/VLSM → CIDR/聚合**，并并行走向 **IPv6**。
-→ **编址演进 + 单播/广播/IID**：[2.3-basic-ip-structure.md](2.3-basic-ip-structure.md)（[单播 vs 广播](./2.3-basic-ip-structure.md#ch02-unicast-vs-broadcast)）
+→ **编址演进 + 单播/广播/IID**：[2.3-basic-ip-structure.md](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#23-基本的-ip-地址结构)（[单播 vs 广播](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-unicast-vs-broadcast)）
 
 ---
 
@@ -40,7 +40,7 @@ IP 地址是网络层**全局标识符**，支撑可扩展路由；演进主线�
 ### IPv4：点分四组（Dotted-decimal）
 
 32 bit → 4 字节，每字节十进制 **0–255**。
-→ 极简推导 + **3 道练习**：[2.2 §IPv4](./2.2-ip-address-representation.md#ch02-2-ipv4-dotted) · [练习](./2.2-ip-address-representation.md#ch02-2-ipv4-practice)
+→ 极简推导 + **3 道练习**：[2.2 §IPv4](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-2-ipv4-dotted) · [练习](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-2-ipv4-practice)
 
 | 点分四组 | 二进制（示意） |
 |----------|----------------|
@@ -53,7 +53,7 @@ IP 地址是网络层**全局标识符**，支撑可扩展路由；演进主线�
 ### IPv6：块/字段（Chunks）
 
 128 bit → **8 块 × 16 bit**，十六进制，冒号分隔。
-→ 极简 + **4 道练习**：[2.2 §IPv6](./2.2-ip-address-representation.md#ch02-2-ipv6-chunks) · [练习](./2.2-ip-address-representation.md#ch02-2-ipv6-practice)
+→ 极简 + **4 道练习**：[2.2 §IPv6](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-2-ipv6-chunks) · [练习](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-2-ipv6-practice)
 
 ### IPv6 规范化（RFC 5952）
 
@@ -81,7 +81,7 @@ IP 地址是网络层**全局标识符**，支撑可扩展路由；演进主线�
 
 ## 2.3 基本 IP 地址结构
 
-> 演进 + 单播/广播/组播 + IID：[2.3-basic-ip-structure.md](2.3-basic-ip-structure.md#ch02-evolution) · [对比表](2.3-basic-ip-structure.md#ch02-unicast-vs-broadcast)
+> 演进 + 单播/广播/组播 + IID：[2.3-basic-ip-structure.md](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-evolution) · [对比表](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-unicast-vs-broadcast)
 
 ### 2.3.1 分类寻址（Classful，历史）
 
@@ -132,7 +132,7 @@ IP 地址是网络层**全局标识符**，支撑可扩展路由；演进主线�
 
 ### 2.3.5 单播 vs 广播 vs 组播
 
-→ 厚版：[§二 完整对比](2.3-basic-ip-structure.md#ch02-unicast-vs-broadcast)
+→ 厚版：[§二 完整对比](2.1~2.3-引言-表示IP地址-基本的IP地址结构.md#ch02-unicast-vs-broadcast)
 
 | | 单播 | 广播 | 组播 |
 |---|------|------|------|
@@ -174,7 +174,7 @@ IP 地址是网络层**全局标识符**，支撑可扩展路由；演进主线�
 **BGP**：AS 之间只交换**聚合后大前缀**（/24），不发一堆 /26、/25 → **CIDR 打包，BGP 对外发**
 **例题**：`192.1.12–15.0/24` → **`192.1.12.0/22`** · 常考 `/32` `/31` `/0`
 
-→ 城市类比：[2.4 §一](2.4-cidr-aggregation.md#ch02-4-plain) · [CIDR+BGP 链条](2.4-cidr-aggregation.md#ch02-4-bgp)
+→ 城市类比：[2.4 §一](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-4-plain) · [CIDR+BGP 链条](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-4-bgp)
 
 ### 背景：ROAD 问题
 
@@ -206,7 +206,7 @@ A) 随机分配（难聚合）              B) 拓扑敏感（易聚合）
 **五大块**：`224.0.0.1/2` 本网主机/路由器 · `255.255.255.255` 受限广播 · `127/8` 环回任意 · `169.254/16` APIPA · `192.0.2.0/24` 文档
 **私有**：`10/8、172.16/12、192.168/16` · v6 `fd00::/8` · **组播 v6** `ff02::1` · **文档 v6** `2001:db8::/32`
 
-→ [大白话+例子](2.5-special-address.md#ch02-5-plain) · [完整表](2.5-special-address.md#ch02-5-table)
+→ [大白话+例子](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-5-plain) · [完整表](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-5-table)
 
 ### IPv4（表 2-7 精要）
 
@@ -252,7 +252,7 @@ A) 随机分配（难聚合）              B) 拓扑敏感（易聚合）
 **AS‑PATH**：本地=**出去**；溯源=**RDAP + 公开 BGP 库**
 **curl** 查 RDAP · **分得前缀 ≠ 全球可达** → 还要 **BGP 宣告**
 
-→ [无中心库+公开BGP](2.6-address-allocation.md#ch02-6-bgp-global) · [AS‑PATH](2.6-address-allocation.md#ch02-6-aspath)
+→ [无中心库+公开BGP](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-6-bgp-global) · [AS‑PATH](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-6-aspath)
 
 ---
 
@@ -266,7 +266,7 @@ A) 随机分配（难聚合）              B) 拓扑敏感（易聚合）
 **内网**：192.168 / 10 等私有 + **VLAN** + **DHCP** · **外网**：PA（单 ISP）/ PI（多 ISP 备份）+ 边界宣告
 **IPv6 公网**：`2000::/3`（前 **3 bit**=`001`，不是 3 段）· **内网**：`fd00::/8` · **`/64`**=前 64 bit 网络 + 后 64 bit IID
 
-→ 新人通俗版 + `/3` 示意图：[2.7-unicast-allocation.md](2.7-unicast-allocation.md#ch02-7-ipv6-prefix) · [大白话](2.7-unicast-allocation.md#ch02-7-plain)
+→ 新人通俗版 + `/3` 示意图：[2.7-unicast-allocation.md](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#ch02-7-ipv6-prefix) · [大白话](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#ch02-7-plain)
 
 | 场景 | 连通性 | 地址来源 | 聚合与韧性 |
 |------|--------|----------|------------|
@@ -284,14 +284,14 @@ A) 随机分配（难聚合）              B) 拓扑敏感（易聚合）
 **危害**：ACL 绕过、**反射放大 DDoS**（伪造受害者为源）、RST 劫持、难溯源。
 **防护**：**BCP 38**（非本网段源入站丢弃）· **uRPF**（反向路径/入接口一致）· 应用层 **TLS/令牌，不信 IP**。
 
-→ 展开 + 自测：[2.8-address-security-threat.md](2.8-address-security-threat.md)
+→ 展开 + 自测：[2.8-address-security-threat.md](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#28-与-ip-地址相关的攻击)
 
 | 其他 | 原理 |
 |------|------|
 | **DoS** | 海量伪造/半开连接耗尽资源 |
 | **扫描/嗅探** | ICMP、TCP/UDP 探测活跃主机 |
 
-→ [ch18 安全](../chapter18-network-security/study.md) · [1.8 分层威胁](../chapter01-overview/1.8-architecture-threat.md)
+→ [ch18 安全](../chapter18-network-security/study.md) · [1.8 分层威胁](../chapter01-overview/1.7~1.9-实现和软件分发-与Internet体系结构相关的攻击-总结.md#18-与-internet-体系结构相关的攻击)
 
 ---
 
@@ -314,9 +314,9 @@ A) 随机分配（难聚合）              B) 拓扑敏感（易聚合）
 | 分配层级 | IANA→RIR→ISP→用户；**分配≠BGP可达** |
 | WHOIS/RDAP | 归属/abuse/路由；**RDAP 优先** |
 | 私有地址 | 10/8、172.16/12、192.168/16；v6 ULA fc00::/7 |
-| 特殊块 | 环回/链路本地/组播/任播/文档/过渡 → [2.5](2.5-special-address.md#ch02-5-table) |
-| IP 欺骗防护 | BCP38、uRPF → [2.8](2.8-address-security-threat.md#ch02-8-defense) |
-| PA vs PI | 绑 ISP / 可携带多宿主 → [2.7](2.7-unicast-allocation.md#ch02-7-multihoming) |
+| 特殊块 | 环回/链路本地/组播/任播/文档/过渡 → [2.5](2.4~2.6-CIDR与路由聚合-特殊用途地址-分配.md#ch02-5-table) |
+| IP 欺骗防护 | BCP38、uRPF → [2.8](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#ch02-8-defense) |
+| PA vs PI | 绑 ISP / 可携带多宿主 → [2.7](2.7~2.9-单播地址分配-与IP地址相关的攻击-总结.md#ch02-7-multihoming) |
 | 多宿主 | 高可用 vs 全球路由表膨胀 |
 
 ### 易混

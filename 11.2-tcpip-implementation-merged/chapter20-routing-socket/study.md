@@ -1,6 +1,6 @@
 # 第 20 章：选路插口（Routing Sockets）
 
-> 按书节速记：[20.5 route_output](20.5-route-output.md) · [20.8 raw_input](20.8-raw-input.md) · [20.2 routedomain/protosw](study.md#ch20-domain) · [QUICKREF §20](../QUICKREF.md)
+> 按书节速记：[20.5 route_output](20.5~20.8-route_output-raw_input.md#205-route_output用户消息进入内核) · [20.8 raw_input](20.5~20.8-route_output-raw_input.md#208-raw_input内核事件广播给用户态) · [20.2 routedomain/protosw](study.md#ch20-domain) · [QUICKREF §20](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/route.c`、`net/raw_cb.c`、`net/raw_usrreq.c`、`netinet/in.c`
@@ -17,7 +17,7 @@
 
 | 需求 | 普通插口不够的原因 | PF_ROUTE 的解法 |
 |------|--------------------|-----------------|
-| 发送路由变更 | `ioctl` 接口不统一、无法携带多条 sockaddr | 用选路消息（[ch19 19.8](../chapter19-routing-requests-messages/19.8-routing-message-structures.md)） |
+| 发送路由变更 | `ioctl` 接口不统一、无法携带多条 sockaddr | 用选路消息（[ch19 19.8](../chapter19-routing-requests-messages/19.4~19.8-rtrequest-选路消息结构.md#198-选路消息结构routing-message-structures)） |
 | 接收内核事件 | 没有"订阅路由变化"的机制 | 所有 PF_ROUTE 插口都能收到广播 |
 | 多守护进程共存 | 广播需要多接收者 | 控制块链表逐个投递 |
 
@@ -160,7 +160,7 @@ sendmsg → sosend → route_usrreq(PRU_SEND) → route_output
 
 ## 延伸阅读
 
-- 节级：[20.5 route_output](20.5-route-output.md) · [20.8 raw_input](20.8-raw-input.md)
+- 节级：[20.5 route_output](20.5~20.8-route_output-raw_input.md#205-route_output用户消息进入内核) · [20.8 raw_input](20.5~20.8-route_output-raw_input.md#208-raw_input内核事件广播给用户态)
 - 上一章：[ch19 选路请求和选路消息](../chapter19-routing-requests-messages/study.md) —— 消息的构造方与语义
 - 前置：[ch07 域和协议](../chapter07-domains-protocols/study.md) —— `domain`/`protosw` 框架
 - 前置：[ch15 插口层](../chapter15-socket-layer/study.md) —— `PRU_xxx` 从哪来

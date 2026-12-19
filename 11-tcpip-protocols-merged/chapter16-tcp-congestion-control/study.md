@@ -1,6 +1,6 @@
 ﻿# 第 16 章：TCP 拥塞控制
 
-> 按书节速记：[16.1](16.1-introduction.md) · [16.2](16.2-classic-algorithms.md) · [16.3](16.3-algorithm-improvements.md) · [16.4](16.4-eifel-response.md) · [16.5](16.5-extended-example.md) · [16.6](16.6-shared-congestion-state.md) · [16.7](16.7-tcp-friendliness.md) · [16.8](16.8-high-speed-cubic.md) · [16.9](16.9-delay-based-cc.md) · [16.10](16.10-bufferbloat.md) · [16.11](16.11-aqm-ecn.md) · [16.12](16.12-congestion-attacks.md) · [16.13](16.13-summary.md) · [QUICKREF §16](../QUICKREF.md)
+> 按书节速记：[16.1](16.1~16.3-引言-经典算法-对标准算法的改进.md#161-引言) · [16.2](16.1~16.3-引言-经典算法-对标准算法的改进.md#162-经典算法) · [16.3](16.1~16.3-引言-经典算法-对标准算法的改进.md#163-对标准算法的改进) · [16.4](16.4~16.6-伪RTO-扩展示例-共享拥塞状态.md#164-伪-rtoeifel-响应) · [16.5](16.4~16.6-伪RTO-扩展示例-共享拥塞状态.md#165-扩展示例) · [16.6](16.4~16.6-伪RTO-扩展示例-共享拥塞状态.md#166-共享拥塞状态) · [16.7](16.7~16.9-TCP友好性-高速TCP-基于延迟的拥塞控制.md#167-tcp-友好性) · [16.8](16.7~16.9-TCP友好性-高速TCP-基于延迟的拥塞控制.md#168-高速-tcpcubic) · [16.9](16.7~16.9-TCP友好性-高速TCP-基于延迟的拥塞控制.md#169-基于延迟的拥塞控制) · [16.10](16.10~16.13-Bufferbloat-AQM与ECN-拥塞相关攻击-本章总结.md#1610-bufferbloat) · [16.11](16.10~16.13-Bufferbloat-AQM与ECN-拥塞相关攻击-本章总结.md#1611-aqm-与-ecn) · [16.12](16.10~16.13-Bufferbloat-AQM与ECN-拥塞相关攻击-本章总结.md#1612-拥塞相关攻击) · [16.13](16.10~16.13-Bufferbloat-AQM与ECN-拥塞相关攻击-本章总结.md#1613-本章总结) · [QUICKREF §16](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 流控：[ch15 rwnd](../chapter15-tcp-flow-window/study.md#ch15-5) · 重传：[ch14](../chapter14-tcp-timeout-retransmit/study.md) · 自顶向下：§3.1 拥塞

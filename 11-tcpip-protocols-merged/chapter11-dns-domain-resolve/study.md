@@ -1,6 +1,6 @@
 ﻿# 第 11 章：名称解析与域名系统（DNS）
 
-> 按书节速记：[11.1](11.1-introduction.md) · [11.2](11.2-domain-space-structure.md) · [11.3](11.3-dns-server-hierarchy.md) · [11.4](11.4-dns-cache.md) · [11.5](11.5-dns-packet-structure.md) · [11.6](11.6-dns-traffic-practices.md) · [11.7](11.7-opendns-dyndns.md) · [11.8](11.8-dns-extensibility.md) · [11.9](11.9-dns-ipv6-transition.md) · [11.10](11.10-local-mdns.md) · [11.11](11.11-ldap-overview.md) · [11.12](11.12-dns-security-threat.md) · [11.13](11.13-summary.md) · [QUICKREF §11](../QUICKREF.md)
+> 按书节速记：[11.1](11.1~11.3-引言-DNS名称空间-名称服务器与区域.md#111-引言) · [11.2](11.1~11.3-引言-DNS名称空间-名称服务器与区域.md#112-dns-名称空间) · [11.3](11.1~11.3-引言-DNS名称空间-名称服务器与区域.md#113-名称服务器与区域) · [11.4](11.4~11.6-DNS缓存-DNS协议-DNS流量实践.md#114-dns-缓存) · [11.5](11.4~11.6-DNS缓存-DNS协议-DNS流量实践.md#115-dns-协议) · [11.6](11.4~11.6-DNS缓存-DNS协议-DNS流量实践.md#116-dns-流量实践) · [11.7](11.7~11.9-OpenDNSDynDNS-DNS可扩展性-DNS与IPv6过渡.md#117-opendns--dyndns) · [11.8](11.7~11.9-OpenDNSDynDNS-DNS可扩展性-DNS与IPv6过渡.md#118-dns-可扩展性) · [11.9](11.7~11.9-OpenDNSDynDNS-DNS可扩展性-DNS与IPv6过渡.md#119-dns-与-ipv6-过渡) · [11.10](11.10~11.13-mDNSLLMNR-LDAP概述-DNS安全威胁-本章总结.md#1110-mdns--llmnr) · [11.11](11.10~11.13-mDNSLLMNR-LDAP概述-DNS安全威胁-本章总结.md#1111-ldap-概述) · [11.12](11.10~11.13-mDNSLLMNR-LDAP概述-DNS安全威胁-本章总结.md#1112-dns-安全威胁) · [11.13](11.10~11.13-mDNSLLMNR-LDAP概述-DNS安全威胁-本章总结.md#1113-本章总结) · [QUICKREF §11](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 传输载体：[ch10 UDP/53](../chapter10-udp-ip-fragment/study.md) · 地址：[ch02](../chapter02-ip-address-architecture/study.md) · 自顶向下：§2.4 DNS

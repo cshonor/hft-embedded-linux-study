@@ -1,6 +1,6 @@
 # 第 16 章：插口 I/O —— 用户缓冲区与 mbuf 之间的拷贝税
 
-> 按书节速记：[16.7 sosend 函数](16.7-sosend.md) · [16.11 soreceive 函数](16.11-soreceive.md) · 章内速记：16.3 插口缓存 / 16.6 sendit / 16.10 recvit / 16.13 select · [QUICKREF §16](../QUICKREF.md)
+> 按书节速记：[16.7 sosend 函数](16.7~16.11-sosend函数-soreceive函数.md#167-sosend-函数) · [16.11 soreceive 函数](16.7~16.11-sosend函数-soreceive函数.md#1611-soreceive-函数) · 章内速记：16.3 插口缓存 / 16.6 sendit / 16.10 recvit / 16.13 select · [QUICKREF §16](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socketvar.h`、`kern/uipc_socket.c`、`kern/uipc_syscalls.c`、`kern/uipc_mbuf.c`
@@ -164,7 +164,7 @@ HFT 常见做法：调大 `SO_RCVBUF`/`SO_SNDBUF` 吸收突发，同时把 `SO_R
 
 ## 延伸阅读
 
-- 节级：[16.7 sosend](16.7-sosend.md) · [16.11 soreceive](16.11-soreceive.md)
+- 节级：[16.7 sosend](16.7~16.11-sosend函数-soreceive函数.md#167-sosend-函数) · [16.11 soreceive](16.7~16.11-sosend函数-soreceive函数.md#1611-soreceive-函数)
 - 上一章：[ch15 插口层](../chapter15-socket-layer/study.md) —— 这里建的 socket，本章开始搬数据
 - mbuf 基础：[ch2 mbuf](../chapter02-mbuf/study.md) —— `uiomove` 写进去的就是 mbuf
 - 选项入口：[ch17 SO_SNDBUF/SO_RCVBUF](../chapter17-socket-options/study.md)

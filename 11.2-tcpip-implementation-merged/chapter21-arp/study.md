@@ -1,6 +1,6 @@
 # 第 21 章：ARP（地址解析协议）
 
-> 按书节速记：[21.2 arpinput](#ch21-arpinput) · [21.3 arpresolve / llinfo_arp](21.3-arpresolve-arprequest.md) · [21.4 llinfo_arp 与缓存](#ch21-llinfo) · [21.5 arprequest](21.3-arpresolve-arprequest.md) · [21.6 ARP 缓存超时](21.2-arpinput-timeout.md) · [21.7 代理 ARP](#ch21-proxy) · [QUICKREF §21](../QUICKREF.md)
+> 按书节速记：[21.2 arpinput](#ch21-arpinput) · [21.3 arpresolve / llinfo_arp](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.4 llinfo_arp 与缓存](#ch21-llinfo) · [21.5 arprequest](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.6 ARP 缓存超时](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#212-arpinput缓存超时与代理-arp) · [21.7 代理 ARP](#ch21-proxy) · [QUICKREF §21](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/if_ether.c`、`net/if_ether.h`、`net/route.h`
@@ -221,7 +221,7 @@ Net/3 用周期定时器（常见实现为 `arptimer`）扫描 `llinfo_arp` 全�
 
 ## 延伸阅读
 
-- 节级：[21.3 arpresolve / arprequest](21.3-arpresolve-arprequest.md) · [21.2 arpinput / 超时](21.2-arpinput-timeout.md)
+- 节级：[21.3 arpresolve / arprequest](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.2 arpinput / 超时](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#212-arpinput缓存超时与代理-arp)
 - 上一章：[ch20 选路插口](../chapter20-routing-socket/study.md) · 后续：[ch22 协议控制块](../chapter22-protocol-control-block/study.md)
 - 二层背景：[ch04 以太网接口](../chapter04-ethernet-interface/study.md)
 - 发包路径：[ch08 ip_output](../chapter08-ip-protocol/study.md)

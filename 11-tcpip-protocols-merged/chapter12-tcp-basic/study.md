@@ -1,6 +1,6 @@
 ﻿# 第 12 章：TCP 传输控制协议（初步）
 
-> 按书节速记：[12.1](12.1-introduction.md) · [12.2](12.2-tcp-service-feature.md) · [12.3](12.3-tcp-packet-header.md) · [12.4](12.4-summary.md) · [QUICKREF §12](../QUICKREF.md)
+> 按书节速记：[12.1](12.1~12.4-引言-TCP服务特性-TCP首部-本章总结.md#121-引言) · [12.2](12.1~12.4-引言-TCP服务特性-TCP首部-本章总结.md#122-tcp-服务特性) · [12.3](12.1~12.4-引言-TCP服务特性-TCP首部-本章总结.md#123-tcp-首部) · [12.4](12.1~12.4-引言-TCP服务特性-TCP首部-本章总结.md#124-本章总结) · [QUICKREF §12](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷1 第 2 版（Fall, 2016）· 精细化学习笔记
 > 对照 UDP：[ch10](../chapter10-udp-ip-fragment/study.md) · 端到端：[ch01](../chapter01-overview/study.md#ch01-e2e) · 自顶向下：§3.1 TCP
