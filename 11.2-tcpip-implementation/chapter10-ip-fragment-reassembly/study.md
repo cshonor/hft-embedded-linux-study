@@ -1,6 +1,6 @@
 ﻿# 第 10 章：IP 的分片与重装（Fragmentation and Reassembly）
 
-> 按书节速记：[10.3 分片](10.3-fragmentation.md) · [10.6 ip_reass](10.6-ip-reass.md) · [10.7 ip_slowtimo](10.7-ip-slowtimo.md) · 10.4 ip_optcopy · 10.5 重装（章内精读） · [QUICKREF §10](../QUICKREF.md)
+> 按书节速记：[10.1 引言](10.1-introduction.md) · [10.2 代码介绍](10.2-code-introduction.md) · [10.3 分片](10.3-fragmentation.md) · [10.4 ip_optcopy](10.4-ip-optcopy.md) · [10.5 重装](10.5-reassembly.md) · [10.6 ip_reass](10.6-ip-reass.md) · [10.7 ip_slowtimo](10.7-ip-slowtimo.md) · [10.8 小结](10.8-summary.md) · [QUICKREF §10](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_output.c`、`netinet/ip_input.c`、`netinet/ip_var.h`
