@@ -1,6 +1,7 @@
 # 第 13 章：IGMP（Internet Group Management Protocol）
 
-> 按书节速记：[13.2 igmp 结构](#ch13-struct) · [13.3 igmp protosw](#ch13-protosw) · [13.4 igmp_joingroup](13.4-igmp-joingroup-fasttimo.md) · [13.5 igmp_fasttimo](13.4-igmp-joingroup-fasttimo.md) · [13.6 igmp_input](13.6-igmp-input.md) · [13.7 igmp_leavegroup](13.6-igmp-input.md) · [QUICKREF §13](../QUICKREF.md)
+> 按书节速记：[13.1 引言](13.1-introduction.md) · [13.2 代码介绍](13.2-code-introduction.md) · [13.3 igmp结构](13.3-igmp-structure.md) · [13.4 joingroup/fasttimo](13.4-igmp-joingroup-fasttimo.md) · [13.5 IGMP protosw](13.5-igmp-protosw.md) · [13.6 igmp_input](13.6-igmp-input.md) · [13.7 igmp_leavegroup](13.7-igmp-leavegroup.md) · [13.8 小结](13.8-summary.md) · [QUICKREF §13](../QUICKREF.md)
+> 编号说明：本仓 13.2=原书13.2、13.3=原书13.3、13.4=原书13.5+13.6、13.5=原书13.4、13.6=原书13.7、13.7=原书13.8、13.8=原书13.9。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/igmp.c`、`netinet/igmp.h`、`netinet/in_var.h`
