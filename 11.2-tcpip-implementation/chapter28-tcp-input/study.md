@@ -1,6 +1,6 @@
 # 第 28 章：TCP 的输入（TCP Input）
 
-> 按书节速记：[28.2 预处理](28.2-preliminary-processing.md) · [28.4 首部预测](28.4-header-prediction.md) · 28.3 tcp_dooptions 函数 · 28.5 TCP 输入：缓慢的执行路径 · 28.6 完成被动打开或主动打开 · 28.7 PAWS：防止序号回绕 · 28.8 裁剪报文段使数据在窗口内 · 28.9 自连接和同时打开 · 28.10 记录时间戳 · 28.11 RST 处理 · [QUICKREF §28](../QUICKREF.md)
+> 按书节速记：[28.1 引言](28.1-introduction.md) · [28.2 预处理](28.2-preliminary-processing.md) · [28.3 tcp_dooptions](28.3-tcp-dooptions.md) · [28.4 首部预测](28.4-header-prediction.md) · [28.5 慢路径](28.5-slow-path.md) · [28.6 完成建连](28.6-completion-open.md) · [28.7 PAWS](28.7-paws.md) · [28.8 裁剪到窗口](28.8-trim-segment.md) · [28.9 自连/同时打开](28.9-self-connect-simultaneous.md) · [28.10 记录时间戳](28.10-record-timestamp.md) · [28.11 RST 处理](28.11-rst-processing.md) · [28.12 小结](28.12-summary.md) · [QUICKREF §28](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_input.c`、`netinet/tcp.h`、`netinet/tcp_fsm.h`、`netinet/in_pcb.c`
