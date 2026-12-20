@@ -1,6 +1,6 @@
 # 第 31 章：BPF —— BSD 分组过滤程序（BSD Packet Filter）
 
-> 按书节速记：[31.4 bpf_d 结构](31.4-bpf-d.md) · [31.5 BPF 的输入](31.5-bpf-input.md) · 31.2 代码介绍 · 31.3 bpf_if 结构 · 31.6 BPF 的输出 · [QUICKREF §31](../QUICKREF.md)
+> 按书节速记：[31.1 引言](31.1-introduction.md) · [31.2 代码介绍](31.2-code-introduction.md) · [31.3 bpf_if 结构](31.3-bpf-if-structure.md) · [31.4 bpf_d 结构](31.4-bpf-d.md) · [31.5 BPF 的输入](31.5-bpf-input.md) · [31.6 BPF 的输出](31.6-bpf-output.md) · [31.7 小结](31.7-summary.md) · [QUICKREF §31](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/bpf.c`、`net/bpf.h`、`net/bpf_filter.c`、`net/if.h`
