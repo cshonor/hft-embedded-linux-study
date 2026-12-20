@@ -1,6 +1,6 @@
 # 第 22 章：协议控制块 —— 连接查找的核心数据结构
 
-> 按书节速记：[22.3 inpcb 结构](22.3-inpcb-structure.md) · [22.6 in_pcblookup 函数](22.6-in-pcblookup.md) · 章内速记：22.4 分配/释放 / 22.5 绑定连接分用 / 22.7 in_pcbbind / 22.8 in_pcbconnect / 22.12 实现求精 · [QUICKREF §22](../QUICKREF.md)
+> 按书节速记：[22.1 引言](22.1-introduction.md) · [22.2 代码介绍](22.2-code-introduction.md) · [22.3 inpcb 结构](22.3-inpcb-structure.md) · [22.4 alloc/detach](22.4-in-pcballoc-detach.md) · [22.5 绑定/连接/分用](22.5-binding-connecting-demux.md) · [22.6 in_pcblookup](22.6-in-pcblookup.md) · [22.7 in_pcbbind](22.7-in-pcbbind.md) · [22.8 in_pcbconnect](22.8-in-pcbconnect.md) · [22.9 in_pcbdisconnect](22.9-in-pcbdisconnect.md) · [22.10 setsockaddr/peeraddr](22.10-in-setsockaddr-peeraddr.md) · [22.11 pcbnotify/rtchange/losing](22.11-in-pcbnotify-rtchange-losing.md) · [22.12 实现改进](22.12-implementation-refinements.md) · [22.13 小结](22.13-summary.md) · [QUICKREF §22](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/in_pcb.h`、`netinet/in_pcb.c`、`netinet/tcp_var.h`
