@@ -1,6 +1,6 @@
 # 第 17 章：插口选项 —— 参数如何下沉到协议层
 
-> 按书节速记：[17.3 setsockopt 系统调用](17.3-setsockopt.md) · [17.4 getsockopt 系统调用](17.4-getsockopt.md) · 章内速记：17.5 fcntl/ioctl / 17.6 getsockname / 17.7 getpeername · [QUICKREF §17](../QUICKREF.md)
+> 按书节速记：[17.1 引言](17.1-introduction.md) · [17.2 代码介绍](17.2-code-introduction.md) · [17.3 setsockopt](17.3-setsockopt.md) · [17.4 getsockopt](17.4-getsockopt.md) · [17.5 fcntl/ioctl](17.5-fcntl-ioctl.md) · [17.6 getsockname](17.6-getsockname.md) · [17.7 getpeername](17.7-getpeername.md) · [17.8 小结](17.8-summary.md) · [QUICKREF §17](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`kern/uipc_socket.c`、`netinet/ip_output.c`（`ip_ctloutput`）、`netinet/tcp_output.c`（`tcp_ctloutput`）、`sys/protosw.h`
