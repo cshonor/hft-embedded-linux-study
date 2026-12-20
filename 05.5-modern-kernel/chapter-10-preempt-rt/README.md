@@ -2,6 +2,9 @@
 
 > 来源: Bootlin Real-Time Training
 > 对标旧书: ULK3 无覆盖 / LKD3 简略
+>
+> 📌 **PREEMPT_RT 已有专门成书的扩充版**：STM32- 仓 `07-rt-linux/`（7 章 33 节，
+> 同样以 Bootlin RT 课程为主线）。本篇保留为 05.5 本书的章节组成；深入/新内容以 07-rt-linux 为准。
 
 可睡眠自旋锁、中断线程化、优先级继承、HFT RT 调优。
 
