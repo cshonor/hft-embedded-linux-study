@@ -1,6 +1,6 @@
 # 第 24 章：TCP —— 传输控制协议
 
-> 按书节速记：[24.5 TCP 控制块](24.5~24.6-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb) · [24.6 TCP 状态转移图](24.5~24.6-TCP控制块-TCP状态转移图.md#246-tcp-状态转移图) · 章内速记：24.1 概述 / 24.2 代码介绍 / 24.3 TCP protosw / 24.4 TCP 首部 / 24.7 TCP 序号 / 24.8 tcp_init / 24.9 小结 · [QUICKREF §24](../QUICKREF.md)
+> 按书节速记：[24.1 引言](24.1~24.3-引言-代码介绍-TCP的protosw.md#241-引言) · [24.2 代码介绍](24.1~24.3-引言-代码介绍-TCP的protosw.md#242-代码介绍) · [24.3 TCP protosw](24.1~24.3-引言-代码介绍-TCP的protosw.md#243-tcp-的-protosw) · [24.4 TCP 首部](24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#244-tcp-首部) · [24.5 TCP 控制块](24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb) · [24.6 状态转移图](24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#246-tcp-状态转移图) · [24.7 TCP 序号](24.7~24.9-序号-tcp_init-小结.md#247-序号) · [24.8 tcp_init](24.7~24.9-序号-tcp_init-小结.md#248-tcp_init) · [24.9 小结](24.7~24.9-序号-tcp_init-小结.md#249-小结) · [QUICKREF §24](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_var.h`、`netinet/tcp_fsm.h`、`netinet/tcp_timer.h`、`netinet/tcp_subr.c`
@@ -187,7 +187,7 @@ rcv_nxt + rcv_wnd = 本端允许对端发送的上界
 
 ## 延伸阅读
 
-- 节级：[24.5 tcpcb 结构](24.5~24.6-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb) · [24.6 TCP 状态转移图](24.5~24.6-TCP控制块-TCP状态转移图.md#246-tcp-状态转移图)
+- 节级：[24.5 tcpcb 结构](24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb) · [24.6 TCP 状态转移图](24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#246-tcp-状态转移图)
 - 上一章：[ch23 UDP](../chapter23-udp/study.md)（对照"最薄传输层"）
 - 控制块公共部分：[ch22 inpcb](../chapter22-protocol-control-block/study.md)
 - 定时器如何驱动状态迁移：[ch25 TCP 定时器](../chapter25-tcp-timers/study.md)

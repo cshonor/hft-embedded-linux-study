@@ -1,6 +1,6 @@
 ﻿# 第 10 章：IP 的分片与重装（Fragmentation and Reassembly）
 
-> 按书节速记：[10.3 分片](10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#103-分片fragmentation) · [10.6 ip_reass](10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#106-ip_reass-函数) · [10.7 ip_slowtimo](10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#107-ip_slowtimo-函数) · 10.4 ip_optcopy · 10.5 重装（章内精读） · [QUICKREF §10](../QUICKREF.md)
+> 按书节速记：[10.1 引言](10.1~10.3-引言-代码介绍-分片.md#101-引言) · [10.2 代码介绍](10.1~10.3-引言-代码介绍-分片.md#102-代码介绍) · [10.3 分片](10.1~10.3-引言-代码介绍-分片.md#103-分片fragmentation) · [10.4 ip_optcopy](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#104-ip_optcopy) · [10.5 重装](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#105-重装) · [10.6 ip_reass](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#106-ip_reass-函数) · [10.7 ip_slowtimo](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#107-ip_slowtimo-函数) · [10.8 小结](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#108-小结) · [QUICKREF §10](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_output.c`、`netinet/ip_input.c`、`netinet/ip_var.h`
@@ -171,8 +171,8 @@ Net/3 用**结构覆盖（overlay）**在同一块 mbuf 内存上表达不同视
 
 ## 延伸阅读
 
-- 节级：[10.3 分片](10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#103-分片fragmentation) · [10.6 ip_reass](10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#106-ip_reass-函数) · [10.7 ip_slowtimo](10.3~10.7-分片-ip_reass函数-ip_slowtimo函数.md#107-ip_slowtimo-函数)
+- 节级：[10.3 分片](10.1~10.3-引言-代码介绍-分片.md#103-分片fragmentation) · [10.6 ip_reass](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#106-ip_reass-函数) · [10.7 ip_slowtimo](10.4~10.8-ip_optcopy-重装-ip_reass函数-ip_slowtimo函数-小结.md#107-ip_slowtimo-函数)
 - 上一章：[ch09 IP 选项](../chapter09-ip-options/study.md) · 下一章：[ch11 ICMP](../chapter11-icmp/study.md)
-- ICMP 关联：[11.11 icmp_error](../chapter11-icmp/11.5~11.11-输入处理-请求处理-icmp_error函数.md#1111-icmp_error-函数)（PMTUD 依赖）
+- ICMP 关联：[11.11 icmp_error](../chapter11-icmp/11.10~11.12-输出处理-icmp_error函数-icmp_reflect.md#1111-icmp_error-函数)（PMTUD 依赖）
 - Linux 对照：`ip_fragment` / `ip_frag_reasm` / `inet_frag`（[12-kernel-networking](../../12-kernel-networking/)）
 - 一页速览：[QUICKREF 第 10 章](../QUICKREF.md)

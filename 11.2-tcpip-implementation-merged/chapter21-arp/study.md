@@ -1,6 +1,7 @@
 # 第 21 章：ARP（地址解析协议）
 
-> 按书节速记：[21.2 arpinput](#ch21-arpinput) · [21.3 arpresolve / llinfo_arp](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.4 llinfo_arp 与缓存](#ch21-llinfo) · [21.5 arprequest](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.6 ARP 缓存超时](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#212-arpinput缓存超时与代理-arp) · [21.7 代理 ARP](#ch21-proxy) · [QUICKREF §21](../QUICKREF.md)
+> 按书节速记：[21.1 引言](21.1~21.3-引言-arpinput缓存超时与代理ARP-arpresolve.md#211-引言) · [21.2 arpinput/超时](21.1~21.3-引言-arpinput缓存超时与代理ARP-arpresolve.md#212-arpinput缓存超时与代理-arp) · [21.3 arpresolve/arprequest](21.1~21.3-引言-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.4 ARP与路由表](21.4~21.6-ARP与路由表-ARP结构-arpwhohas.md#214-arp-与路由表) · [21.5 ARP结构](21.4~21.6-ARP与路由表-ARP结构-arpwhohas.md#215-arp-结构) · [21.6 arpwhohas](21.4~21.6-ARP与路由表-ARP结构-arpwhohas.md#216-arpwhohas) · [21.7 arpintr](21.7~21.10-arpintr-arplookup-代理ARP.md#217-arpintr) · [21.9 arplookup](21.7~21.10-arpintr-arplookup-代理ARP.md#219-arplookup) · [21.10 代理ARP](21.7~21.10-arpintr-arplookup-代理ARP.md#2110-代理-arp) · [21.11 arp_rtrequest](21.11~21.13-arp_rtrequest-ARP与多播-小结.md#2111-arp_rtrequest) · [21.12 ARP与多播](21.11~21.13-arp_rtrequest-ARP与多播-小结.md#2112-arp-与多播) · [21.13 小结](21.11~21.13-arp_rtrequest-ARP与多播-小结.md#2113-小结) · [QUICKREF §21](../QUICKREF.md)
+> 编号说明：本仓 21.2=原书21.8+21.9、21.3=原书21.6+21.10、21.4=原书21.2、21.5=原书21.3+21.4、21.6=原书21.5、21.7=原书21.7、21.9=原书21.11、21.10=原书21.12、21.11=原书21.13、21.12=原书21.14、21.13=原书21.15。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/if_ether.c`、`net/if_ether.h`、`net/route.h`
@@ -221,7 +222,7 @@ Net/3 用周期定时器（常见实现为 `arptimer`）扫描 `llinfo_arp` 全�
 
 ## 延伸阅读
 
-- 节级：[21.3 arpresolve / arprequest](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.2 arpinput / 超时](21.2~21.3-arpinput缓存超时与代理ARP-arpresolve.md#212-arpinput缓存超时与代理-arp)
+- 节级：[21.3 arpresolve / arprequest](21.1~21.3-引言-arpinput缓存超时与代理ARP-arpresolve.md#213-arpresolve-与-arprequest首包延迟的来龙去脉) · [21.2 arpinput / 超时](21.1~21.3-引言-arpinput缓存超时与代理ARP-arpresolve.md#212-arpinput缓存超时与代理-arp)
 - 上一章：[ch20 选路插口](../chapter20-routing-socket/study.md) · 后续：[ch22 协议控制块](../chapter22-protocol-control-block/study.md)
 - 二层背景：[ch04 以太网接口](../chapter04-ethernet-interface/study.md)
 - 发包路径：[ch08 ip_output](../chapter08-ip-protocol/study.md)

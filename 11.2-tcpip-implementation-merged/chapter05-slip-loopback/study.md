@@ -1,6 +1,7 @@
 # 第 5 章：接口 —— SLIP 与环回
 
-> 按书节速记：[5.3 slopen 与 slinit](study.md#ch05-slip) · [5.4–5.6 slinput/sloutput/slstart](5.4~5.7-SLIP收发路径-环回接口loif.md#54-slip-收发路径slinput--sloutput--slstart) · [5.7 环回接口 loif](5.4~5.7-SLIP收发路径-环回接口loif.md#57-环回接口-loif) · [QUICKREF §5](../QUICKREF.md)
+> 按书节速记：[5.1 引言](5.1~5.3-引言-代码介绍-SLIP帧化.md#51-引言) · [5.2 代码介绍](5.1~5.3-引言-代码介绍-SLIP帧化.md#52-代码介绍) · [5.3 帧化](5.1~5.3-引言-代码介绍-SLIP帧化.md#53-slip-帧化) · [5.4 slinput/sloutput](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#54-slip-收发路径slinput--sloutput--slstart) · [5.5 丢包与 fastq](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#55-slip-丢包与-fastq) · [5.6 slclose/sltioctl](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#56-slclose-与-sltioctl) · [5.7 环回 loif](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#57-环回接口-loif) · [5.8 小结](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#58-小结) · [QUICKREF §5](../QUICKREF.md)
+> 编号说明：本仓 5.3=原书 5.3 帧化部分、5.4=原书 5.3 收发函数、5.5=原书 5.3.6/5.3.7、5.6=原书 5.3.8/5.3.9、5.7=原书 5.4、5.8=原书 5.5。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/if_sl.c`、`net/if_loop.c`
@@ -156,7 +157,7 @@ SLIP（Serial Line IP，RFC 1055）把 IP 包封装在串行线上：用特殊�
 
 ## 延伸阅读
 
-- 节级：[5.4 SLIP 收发路径](5.4~5.7-SLIP收发路径-环回接口loif.md#54-slip-收发路径slinput--sloutput--slstart) · [5.7 环回接口 loif](5.4~5.7-SLIP收发路径-环回接口loif.md#57-环回接口-loif)
+- 节级：[5.4 SLIP 收发路径](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#54-slip-收发路径slinput--sloutput--slstart) · [5.7 环回接口 loif](5.4~5.8-SLIP收发路径-SLIP丢包与fastq-slclose与sltioctl-环回接口loif-小结.md#57-环回接口-loif)
 - 上一章：[ch04 以太网接口](../chapter04-ethernet-interface/study.md) —— 对比有 MAC/ARP 的完整路径
 - 前置：[ch03 接口层](../chapter03-interface-layer/study.md) —— `if_attach`/`ifnet`
 - 下一章：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— 地址怎么配到接口上

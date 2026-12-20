@@ -1,6 +1,6 @@
 # 第 16 章：插口 I/O —— 用户缓冲区与 mbuf 之间的拷贝税
 
-> 按书节速记：[16.7 sosend 函数](16.7~16.11-sosend函数-soreceive函数.md#167-sosend-函数) · [16.11 soreceive 函数](16.7~16.11-sosend函数-soreceive函数.md#1611-soreceive-函数) · 章内速记：16.3 插口缓存 / 16.6 sendit / 16.10 recvit / 16.13 select · [QUICKREF §16](../QUICKREF.md)
+> 按书节速记：[16.1 引言](16.1~16.3-引言-代码介绍-sockbuf.md#161-引言) · [16.2 代码介绍](16.1~16.3-引言-代码介绍-sockbuf.md#162-代码介绍) · [16.3 sockbuf](16.1~16.3-引言-代码介绍-sockbuf.md#163-sockbuf) · [16.4 写家族](16.4~16.6-writewritevsendtos-sendmsg-sendit.md#164-writewritevsendtosendmsg) · [16.5 sendmsg](16.4~16.6-writewritevsendtos-sendmsg-sendit.md#165-sendmsg) · [16.6 sendit](16.4~16.6-writewritevsendtos-sendmsg-sendit.md#166-sendit) · [16.7 sosend](16.7~16.9-sosend函数-readreadvrecvfromr-recvmsg.md#167-sosend-函数) · [16.8 读家族](16.7~16.9-sosend函数-readreadvrecvfromr-recvmsg.md#168-readreadvrecvfromrecvmsg) · [16.9 recvmsg](16.7~16.9-sosend函数-readreadvrecvfromr-recvmsg.md#169-recvmsg) · [16.10 recvit](16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1610-recvit) · [16.11 soreceive](16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1611-soreceive-函数) · [16.12 soreceive边界](16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1612-soreceive-代码) · [16.13 select](16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1613-select) · [16.14 小结](16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1614-小结) · [QUICKREF §16](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socketvar.h`、`kern/uipc_socket.c`、`kern/uipc_syscalls.c`、`kern/uipc_mbuf.c`
@@ -164,7 +164,7 @@ HFT 常见做法：调大 `SO_RCVBUF`/`SO_SNDBUF` 吸收突发，同时把 `SO_R
 
 ## 延伸阅读
 
-- 节级：[16.7 sosend](16.7~16.11-sosend函数-soreceive函数.md#167-sosend-函数) · [16.11 soreceive](16.7~16.11-sosend函数-soreceive函数.md#1611-soreceive-函数)
+- 节级：[16.7 sosend](16.7~16.9-sosend函数-readreadvrecvfromr-recvmsg.md#167-sosend-函数) · [16.11 soreceive](16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1611-soreceive-函数)
 - 上一章：[ch15 插口层](../chapter15-socket-layer/study.md) —— 这里建的 socket，本章开始搬数据
 - mbuf 基础：[ch2 mbuf](../chapter02-mbuf/study.md) —— `uiomove` 写进去的就是 mbuf
 - 选项入口：[ch17 SO_SNDBUF/SO_RCVBUF](../chapter17-socket-options/study.md)

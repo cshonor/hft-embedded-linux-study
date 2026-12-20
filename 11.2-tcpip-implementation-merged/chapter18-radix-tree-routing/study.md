@@ -1,6 +1,6 @@
 # 第 18 章：Radix 树路由表（Radix Tree Routing Tables）
 
-> 按书节速记：[18.5 Radix 结点数据结构](18.5~18.10-Radix结点数据结构-rn_match与最长前缀匹配.md#185-radix-结点数据结构) · [18.10 rn_match 与 LPM](18.5~18.10-Radix结点数据结构-rn_match与最长前缀匹配.md#1810-rn_match-与最长前缀匹配lpm) · [18.9 重复键和掩码列表](study.md#ch18-dupmask) · [QUICKREF §18](../QUICKREF.md)
+> 按书节速记：[18.1 引言](18.1~18.3-引言-路由表结构-选路插口.md#181-引言) · [18.2 路由表结构](18.1~18.3-引言-路由表结构-选路插口.md#182-路由表结构) · [18.3 选路插口](18.1~18.3-引言-路由表结构-选路插口.md#183-选路插口) · [18.4 代码介绍](18.4~18.6-代码介绍-Radix结点数据结构-路由结构.md#184-代码介绍) · [18.5 radix结点](18.4~18.6-代码介绍-Radix结点数据结构-路由结构.md#185-radix-结点数据结构) · [18.6 rtentry](18.4~18.6-代码介绍-Radix结点数据结构-路由结构.md#186-路由结构) · [18.7 初始化](18.7~18.9-初始化-rn_init-重复键与掩码链表.md#187-初始化route_init-与-rtable_init) · [18.8 rn_init/rn_inithead](18.7~18.9-初始化-rn_init-重复键与掩码链表.md#188-rn_init-与-rn_inithead) · [18.9 重复键/掩码链表](18.7~18.9-初始化-rn_init-重复键与掩码链表.md#189-重复键与掩码链表) · [18.10 rn_match/LPM](18.10~18.12-rn_match与最长前缀匹配-rn_search与rn_match-小结.md#1810-rn_match-与最长前缀匹配lpm) · [18.11 rn_search](18.10~18.12-rn_match与最长前缀匹配-rn_search与rn_match-小结.md#1811-rn_search-与-rn_match) · [18.12 小结](18.10~18.12-rn_match与最长前缀匹配-rn_search与rn_match-小结.md#1812-小结) · [QUICKREF §18](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/radix.h`、`net/radix.c`、`net/route.h`、`net/route.c`
@@ -51,7 +51,7 @@
 | `rn_dupedkey` | — | 重复键链表（同一键挂多条路由） |
 | `rn_flags` | `RNF_ROOT` / `RNF_ACTIVE` / `RNF_NORMAL` | 同左 |
 
-**union 手法**：内部节点与叶子共用一块内存——`rn_l/rn_r` 和 `rn_key/rn_mask/rn_dupedkey` 是 union 的两个视图，由"是否叶子"决定解释方式，和 mbuf 的 union 思路一脉相承（[ch02](../chapter02-mbuf/2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#24-mbuf-结构)）。
+**union 手法**：内部节点与叶子共用一块内存——`rn_l/rn_r` 和 `rn_key/rn_mask/rn_dupedkey` 是 union 的两个视图，由"是否叶子"决定解释方式，和 mbuf 的 union 思路一脉相承（[ch02](../chapter02-mbuf/2.4~2.6-mbuf结构-简单mbuf宏与函数-m_devget与m_pullup.md#24-mbuf-结构)）。
 
 ### struct radix_mask（掩码节点）
 
@@ -184,7 +184,7 @@
 
 ## 延伸阅读
 
-- 节级：[18.5 Radix 结点数据结构](18.5~18.10-Radix结点数据结构-rn_match与最长前缀匹配.md#185-radix-结点数据结构) · [18.10 rn_match 与 LPM](18.5~18.10-Radix结点数据结构-rn_match与最长前缀匹配.md#1810-rn_match-与最长前缀匹配lpm)
+- 节级：[18.5 Radix 结点数据结构](18.4~18.6-代码介绍-Radix结点数据结构-路由结构.md#185-radix-结点数据结构) · [18.10 rn_match 与 LPM](18.10~18.12-rn_match与最长前缀匹配-rn_search与rn_match-小结.md#1810-rn_match-与最长前缀匹配lpm)
 - 上一章：[ch17 插口选项](../chapter17-socket-options/study.md)
 - 前置：[ch03 ifaddr/sockaddr](../chapter03-interface-layer/study.md) —— 树里存的键就是 `sockaddr`
 - 相关：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— `in_ifinit` 用 `rtrequest` 往这棵树加直连路由

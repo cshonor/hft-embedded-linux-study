@@ -1,6 +1,6 @@
 # 第 29 章：TCP 的输入（续）（TCP Input, Continued）
 
-> 按书节速记：[29.5 ACK 处理](29.5~29.10-ACK处理-FIN处理.md#295-ack-处理ack-processing) · [29.10 FIN 处理](29.5~29.10-ACK处理-FIN处理.md#2910-fin-处理fin-processing) · 29.2 ACK 处理概述 · 29.3 完成被动打开和同时打开 · 29.4 快速重传和快速恢复 · 29.6 更新窗口信息 · 29.7 紧急方式处理 · 29.8 tcp_pulloutofband 函数 · 29.9 处理已接收的数据 · 29.11 最后的处理 · 29.12 实现求精 · 29.13 首部压缩 · [QUICKREF §29](../QUICKREF.md)
+> 按书节速记：[29.1 引言](29.1~29.3-引言-ACK处理概览-完成被动打开与同时打开.md#291-引言) · [29.2 ACK 概述](29.1~29.3-引言-ACK处理概览-完成被动打开与同时打开.md#292-ack-处理概览) · [29.3 完成建连](29.1~29.3-引言-ACK处理概览-完成被动打开与同时打开.md#293-完成被动打开与同时打开) · [29.4 快速重传/恢复](29.4~29.6-快速重传与快速恢复-ACK处理-窗口更新.md#294-快速重传与快速恢复) · [29.5 ACK 处理](29.4~29.6-快速重传与快速恢复-ACK处理-窗口更新.md#295-ack-处理ack-processing) · [29.6 窗口更新](29.4~29.6-快速重传与快速恢复-ACK处理-窗口更新.md#296-窗口更新) · [29.7 紧急模式](29.7~29.9-紧急模式-tcp_pulloutofband-接收数据处理.md#297-紧急模式) · [29.8 tcp_pulloutofband](29.7~29.9-紧急模式-tcp_pulloutofband-接收数据处理.md#298-tcp_pulloutofband) · [29.9 接收数据](29.7~29.9-紧急模式-tcp_pulloutofband-接收数据处理.md#299-接收数据处理) · [29.10 FIN 处理](29.10~29.14-FIN处理-收尾处理-实现改进-首部压缩-小结.md#2910-fin-处理fin-processing) · [29.11 收尾处理](29.10~29.14-FIN处理-收尾处理-实现改进-首部压缩-小结.md#2911-收尾处理) · [29.12 实现改进](29.10~29.14-FIN处理-收尾处理-实现改进-首部压缩-小结.md#2912-实现改进) · [29.13 首部压缩](29.10~29.14-FIN处理-收尾处理-实现改进-首部压缩-小结.md#2913-首部压缩) · [29.14 小结](29.10~29.14-FIN处理-收尾处理-实现改进-首部压缩-小结.md#2914-小结) · [QUICKREF §29](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_input.c`、`netinet/tcp_subr.c`、`netinet/tcp_fsm.h`
@@ -173,7 +173,7 @@ RTT 采样发生在 ACK 处理中，依赖 `tcpcb` 的几个字段：
 
 ## 延伸阅读
 
-- 节级：[29.5 ACK 处理](29.5~29.10-ACK处理-FIN处理.md#295-ack-处理ack-processing) · [29.10 FIN 处理](29.5~29.10-ACK处理-FIN处理.md#2910-fin-处理fin-processing)
+- 节级：[29.5 ACK 处理](29.4~29.6-快速重传与快速恢复-ACK处理-窗口更新.md#295-ack-处理ack-processing) · [29.10 FIN 处理](29.10~29.14-FIN处理-收尾处理-实现改进-首部压缩-小结.md#2910-fin-处理fin-processing)
 - 上一章：[ch28 TCP 输入](../chapter28-tcp-input/study.md) · 下一章：[ch30 TCP 用户需求](../chapter30-tcp-user-requests/study.md)
 - 相关：[ch25 TCP 定时器](../chapter25-tcp-timers/study.md) · [ch26 TCP 输出](../chapter26-tcp-output/study.md)
 - Linux 对照：`tcp_ack` / `tcp_rcv_established` 中的 RTT 采样与窗口更新

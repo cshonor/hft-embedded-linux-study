@@ -1,6 +1,6 @@
 # 第 25 章：TCP 定时器 —— 重传、保活与 2MSL 的节拍器
 
-> 按书节速记：[25.6 tcp_timers 函数](25.6~25.10-tcp_timers函数-tcp_xmit_timer函数.md#256-tcp_timers-函数含-fasttimoslowtimo-驱动) · [25.10 tcp_xmit_timer 函数](25.6~25.10-tcp_timers函数-tcp_xmit_timer函数.md#2510-tcp_xmit_timer-函数rto-计算) · 章内速记：25.1 概述 / 25.2 代码介绍 / 25.3 tcp_canceltimers / 25.4 tcp_fasttimo / 25.5 tcp_slowtimo / 25.7 重传定时器计算 / 25.8 tcp_newtcpcb / 25.9 tcp_setpersist / 25.11 重传超时 / 25.12 RTT 例子 / 25.13 小结 · [QUICKREF §25](../QUICKREF.md)
+> 按书节速记：[25.1 引言](25.1~25.3-引言-代码介绍-tcp_canceltimers.md#251-引言) · [25.2 代码介绍](25.1~25.3-引言-代码介绍-tcp_canceltimers.md#252-代码介绍) · [25.3 tcp_canceltimers](25.1~25.3-引言-代码介绍-tcp_canceltimers.md#253-tcp_canceltimers) · [25.4 tcp_fasttimo](25.4~25.6-tcp_fasttimo-tcp_slowtimo-tcp_timers函数.md#254-tcp_fasttimo) · [25.5 tcp_slowtimo](25.4~25.6-tcp_fasttimo-tcp_slowtimo-tcp_timers函数.md#255-tcp_slowtimo) · [25.6 tcp_timers](25.4~25.6-tcp_fasttimo-tcp_slowtimo-tcp_timers函数.md#256-tcp_timers-函数含-fasttimoslowtimo-驱动) · [25.7 重传定时器计算](25.7~25.9-重传定时器计算-tcp_newtcpcb-tcp_setpersist.md#257-重传定时器计算) · [25.8 tcp_newtcpcb](25.7~25.9-重传定时器计算-tcp_newtcpcb-tcp_setpersist.md#258-tcp_newtcpcb) · [25.9 tcp_setpersist](25.7~25.9-重传定时器计算-tcp_newtcpcb-tcp_setpersist.md#259-tcp_setpersist) · [25.10 tcp_xmit_timer](25.10~25.13-tcp_xmit_timer函数-重传超时-一个RTT例子-小结.md#2510-tcp_xmit_timer-函数rto-计算) · [25.11 重传超时](25.10~25.13-tcp_xmit_timer函数-重传超时-一个RTT例子-小结.md#2511-重传超时) · [25.12 RTT 例子](25.10~25.13-tcp_xmit_timer函数-重传超时-一个RTT例子-小结.md#2512-一个-rtt-例子) · [25.13 小结](25.10~25.13-tcp_xmit_timer函数-重传超时-一个RTT例子-小结.md#2513-小结) · [QUICKREF §25](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_timer.h`、`netinet/tcp_var.h`、`netinet/tcp_subr.c`
@@ -233,9 +233,9 @@ rxtcur ← clamp(rxtcur, 下限, TCPTV_REXMTMAX)
 
 ## 延伸阅读
 
-- 节级：[25.6 tcp_timers](25.6~25.10-tcp_timers函数-tcp_xmit_timer函数.md#256-tcp_timers-函数含-fasttimoslowtimo-驱动) · [25.10 tcp_xmit_timer](25.6~25.10-tcp_timers函数-tcp_xmit_timer函数.md#2510-tcp_xmit_timer-函数rto-计算)
+- 节级：[25.6 tcp_timers](25.4~25.6-tcp_fasttimo-tcp_slowtimo-tcp_timers函数.md#256-tcp_timers-函数含-fasttimoslowtimo-驱动) · [25.10 tcp_xmit_timer](25.10~25.13-tcp_xmit_timer函数-重传超时-一个RTT例子-小结.md#2510-tcp_xmit_timer-函数rto-计算)
 - 上一章：[ch24 TCP 的 tcpcb / 状态机](../chapter24-tcp/study.md)
-- 状态机与定时器对应：[ch24 状态转移图](../chapter24-tcp/24.5~24.6-TCP控制块-TCP状态转移图.md#246-tcp-状态转移图)
-- 定时器的载体：[ch24 tcpcb 结构](../chapter24-tcp/24.5~24.6-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb)
+- 状态机与定时器对应：[ch24 状态转移图](../chapter24-tcp/24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#246-tcp-状态转移图)
+- 定时器的载体：[ch24 tcpcb 结构](../chapter24-tcp/24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb)
 - 下一章：[ch26 TCP 输出](../chapter26-tcp-output/study.md)（ACK/窗口更新的实际发送）
 - 一页速览：[QUICKREF 第 25 章](../QUICKREF.md)

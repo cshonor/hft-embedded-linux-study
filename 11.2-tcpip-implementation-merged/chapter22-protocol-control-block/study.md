@@ -1,6 +1,6 @@
 # 第 22 章：协议控制块 —— 连接查找的核心数据结构
 
-> 按书节速记：[22.3 inpcb 结构](22.3~22.6-inpcb结构-in_pcblookup函数.md#223-inpcb-结构) · [22.6 in_pcblookup 函数](22.3~22.6-inpcb结构-in_pcblookup函数.md#226-in_pcblookup-函数) · 章内速记：22.4 分配/释放 / 22.5 绑定连接分用 / 22.7 in_pcbbind / 22.8 in_pcbconnect / 22.12 实现求精 · [QUICKREF §22](../QUICKREF.md)
+> 按书节速记：[22.1 引言](22.1~22.3-引言-代码介绍-inpcb结构.md#221-引言) · [22.2 代码介绍](22.1~22.3-引言-代码介绍-inpcb结构.md#222-代码介绍) · [22.3 inpcb 结构](22.1~22.3-引言-代码介绍-inpcb结构.md#223-inpcb-结构) · [22.4 alloc/detach](22.4~22.6-in_pcballoc-绑定连接与分用-in_pcblookup函数.md#224-in_pcballoc-与-in_pcbdetach) · [22.5 绑定/连接/分用](22.4~22.6-in_pcballoc-绑定连接与分用-in_pcblookup函数.md#225-绑定连接与分用) · [22.6 in_pcblookup](22.4~22.6-in_pcballoc-绑定连接与分用-in_pcblookup函数.md#226-in_pcblookup-函数) · [22.7 in_pcbbind](22.7~22.9-in_pcbbind-in_pcbconnect-in_pcbdisconnect.md#227-in_pcbbind) · [22.8 in_pcbconnect](22.7~22.9-in_pcbbind-in_pcbconnect-in_pcbdisconnect.md#228-in_pcbconnect) · [22.9 in_pcbdisconnect](22.7~22.9-in_pcbbind-in_pcbconnect-in_pcbdisconnect.md#229-in_pcbdisconnect) · [22.10 setsockaddr/peeraddr](22.10~22.13-in_setsockaddr-in_pcbnotifyin_rtchange-实现改进-小结.md#2210-in_setsockaddr-与-in_setpeeraddr) · [22.11 pcbnotify/rtchange/losing](22.10~22.13-in_setsockaddr-in_pcbnotifyin_rtchange-实现改进-小结.md#2211-in_pcbnotifyin_rtchange-与-in_losing) · [22.12 实现改进](22.10~22.13-in_setsockaddr-in_pcbnotifyin_rtchange-实现改进-小结.md#2212-实现改进) · [22.13 小结](22.10~22.13-in_setsockaddr-in_pcbnotifyin_rtchange-实现改进-小结.md#2213-小结) · [QUICKREF §22](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/in_pcb.h`、`netinet/in_pcb.c`、`netinet/tcp_var.h`
@@ -199,8 +199,8 @@ UDP 路径只有 `in_pcballoc(so, &udb)`，`inp_ppcb` 保持 NULL。
 
 ## 延伸阅读
 
-- 节级：[22.3 inpcb 结构](22.3~22.6-inpcb结构-in_pcblookup函数.md#223-inpcb-结构) · [22.6 in_pcblookup](22.3~22.6-inpcb结构-in_pcblookup函数.md#226-in_pcblookup-函数)
+- 节级：[22.3 inpcb 结构](22.1~22.3-引言-代码介绍-inpcb结构.md#223-inpcb-结构) · [22.6 in_pcblookup](22.4~22.6-in_pcballoc-绑定连接与分用-in_pcblookup函数.md#226-in_pcblookup-函数)
 - 上一章：[ch21 ARP](../chapter21-arp/study.md) · 下一章：[ch23 UDP](../chapter23-udp/study.md)（§23.12.1 UDP PCB 高速缓存）
-- 插口层来源：[ch15 socket 系统调用](../chapter15-socket-layer/15.6~15.13-socket系统调用-connect系统调用.md#156-socket-系统调用)
+- 插口层来源：[ch15 socket 系统调用](../chapter15-socket-layer/15.4~15.6-系统调用-进程描述符与插口-socket系统调用.md#156-socket-系统调用)
 - TCP 控制块：[ch24 TCP](../chapter24-tcp/study.md)
 - 一页速览：[QUICKREF 第 22 章](../QUICKREF.md)

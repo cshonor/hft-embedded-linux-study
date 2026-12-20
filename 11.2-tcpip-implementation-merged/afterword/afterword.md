@@ -40,7 +40,7 @@ BPF           ──►       eBPF / XDP         ──►  内核内过滤 + �
 ## 接下来读什么
 
 1. **Linux 对照**：[12-kernel-networking](../../12-kernel-networking/)（Rosen）— 同一机制在 Linux 怎么实现。
-2. **现代网络**：[12.5-modern-networking](../../12.5-modern-networking/) — XDP/eBPF/io_uring 怎么绕过这些老问题。
+2. **现代网络**：[12.5-modern-networking](../12.5-modern-networking/) — XDP/eBPF/io_uring 怎么绕过这些老问题。
 3. **用户态高速网络**：[13-dpdk](../../13-dpdk/) — 完全绕开内核协议栈。
 4. **HFT 工程**：[14-hft-engineering](../../14-hft-engineering/) — 把网络延迟优化放进交易系统全局。
 5. **抓包实战**：[11.5-wireshark-packet-analysis](../../11.5-wireshark-packet-analysis/) — 用 BPF 后裔 tcpdump 验证协议理解。

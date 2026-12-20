@@ -1,6 +1,6 @@
 # 第 17 章：插口选项 —— 参数如何下沉到协议层
 
-> 按书节速记：[17.3 setsockopt 系统调用](17.3~17.4-setsockopt系统调用-getsockopt系统调用.md#173-setsockopt-系统调用) · [17.4 getsockopt 系统调用](17.3~17.4-setsockopt系统调用-getsockopt系统调用.md#174-getsockopt-系统调用) · 章内速记：17.5 fcntl/ioctl / 17.6 getsockname / 17.7 getpeername · [QUICKREF §17](../QUICKREF.md)
+> 按书节速记：[17.1 引言](17.1~17.3-引言-代码介绍-setsockopt系统调用.md#171-引言) · [17.2 代码介绍](17.1~17.3-引言-代码介绍-setsockopt系统调用.md#172-代码介绍) · [17.3 setsockopt](17.1~17.3-引言-代码介绍-setsockopt系统调用.md#173-setsockopt-系统调用) · [17.4 getsockopt](17.4~17.8-getsockopt系统调用-fcntl与ioctl-getsockname-getpeername-小结.md#174-getsockopt-系统调用) · [17.5 fcntl/ioctl](17.4~17.8-getsockopt系统调用-fcntl与ioctl-getsockname-getpeername-小结.md#175-fcntl-与-ioctl) · [17.6 getsockname](17.4~17.8-getsockopt系统调用-fcntl与ioctl-getsockname-getpeername-小结.md#176-getsockname) · [17.7 getpeername](17.4~17.8-getsockopt系统调用-fcntl与ioctl-getsockname-getpeername-小结.md#177-getpeername) · [17.8 小结](17.4~17.8-getsockopt系统调用-fcntl与ioctl-getsockname-getpeername-小结.md#178-小结) · [QUICKREF §17](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`kern/uipc_socket.c`、`netinet/ip_output.c`（`ip_ctloutput`）、`netinet/tcp_output.c`（`tcp_ctloutput`）、`sys/protosw.h`
@@ -156,8 +156,8 @@ setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one))
 
 ## 延伸阅读
 
-- 节级：[17.3 setsockopt](17.3~17.4-setsockopt系统调用-getsockopt系统调用.md#173-setsockopt-系统调用) · [17.4 getsockopt](17.3~17.4-setsockopt系统调用-getsockopt系统调用.md#174-getsockopt-系统调用)
+- 节级：[17.3 setsockopt](17.1~17.3-引言-代码介绍-setsockopt系统调用.md#173-setsockopt-系统调用) · [17.4 getsockopt](17.4~17.8-getsockopt系统调用-fcntl与ioctl-getsockname-getpeername-小结.md#174-getsockopt-系统调用)
 - 上一章：[ch16 插口 I/O](../chapter16-socket-io/study.md) —— `sb_hiwat`/`sb_lowat` 在那里决定阻塞
-- 水位实战：[16.7 sosend](../chapter16-socket-io/16.7~16.11-sosend函数-soreceive函数.md#167-sosend-函数) · [16.11 soreceive](../chapter16-socket-io/16.7~16.11-sosend函数-soreceive函数.md#1611-soreceive-函数)
+- 水位实战：[16.7 sosend](../chapter16-socket-io/16.7~16.9-sosend函数-readreadvrecvfromr-recvmsg.md#167-sosend-函数) · [16.11 soreceive](../chapter16-socket-io/16.10~16.14-recvit-soreceive函数-soreceive代码-select-小结.md#1611-soreceive-函数)
 - 多播选项：[ch12 IP 多播](../chapter12-ip-multicast/study.md)
 - 一页速览：[QUICKREF 第 17 章](../QUICKREF.md)

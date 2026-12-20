@@ -1,6 +1,7 @@
 # 第 3 章：接口层
 
-> 按书节速记：[3.2 ifnet 结构](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) · [3.3 ifaddr / 3.4 sockaddr](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) · [3.5 if_attach / 3.6 ifinit](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#35-if_attach-与-ifinit) · [QUICKREF §3](../QUICKREF.md)
+> 按书节速记：[3.1 引言](3.1~3.3-引言-ifnetifaddrsockadd-sockaddr结构.md#31-引言) · [3.2 ifnet/ifaddr](3.1~3.3-引言-ifnetifaddrsockadd-sockaddr结构.md#32-ifnet--ifaddr--sockaddr-结构) · [3.3 sockaddr](3.1~3.3-引言-ifnetifaddrsockadd-sockaddr结构.md#33-sockaddr-结构) · [3.4 特化](3.4~3.6-ifnet与ifaddr特化-if_attach与ifinit-代码介绍.md#34-ifnet-与-ifaddr-特化) · [3.5 if_attach/ifinit](3.4~3.6-ifnet与ifaddr特化-if_attach与ifinit-代码介绍.md#35-if_attach-与-ifinit) · [3.6 代码介绍](3.4~3.6-ifnet与ifaddr特化-if_attach与ifinit-代码介绍.md#36-代码介绍) · [3.7 初始化概览](3.7~3.11-网络初始化概览-以太网初始化-SLIP初始化-环回初始化-小结.md#37-网络初始化概览) · [3.8 以太网初始化](3.7~3.11-网络初始化概览-以太网初始化-SLIP初始化-环回初始化-小结.md#38-以太网初始化) · [3.9 SLIP 初始化](3.7~3.11-网络初始化概览-以太网初始化-SLIP初始化-环回初始化-小结.md#39-slip-初始化) · [3.10 环回初始化](3.7~3.11-网络初始化概览-以太网初始化-SLIP初始化-环回初始化-小结.md#310-环回初始化) · [3.11 小结](3.7~3.11-网络初始化概览-以太网初始化-SLIP初始化-环回初始化-小结.md#311-小结) · [QUICKREF §3](../QUICKREF.md)
+> 编号说明：本仓 3.2=原书 3.3+3.4、3.3=原书 3.5、3.4=原书 3.6、3.5=原书 3.11+3.12、3.6=原书 3.2、3.7~3.11=原书 3.7~3.10/3.13。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/if.h`、`net/if.c`、`net/if_ethersubr.c`、`net/if_sl.c`、`net/if_loop.c`
@@ -157,7 +158,7 @@
 
 ## 延伸阅读
 
-- 节级：[3.2 ifnet / ifaddr / sockaddr](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#32-ifnet--ifaddr--sockaddr-结构) · [3.5 if_attach 与 ifinit](3.2~3.5-ifnetifaddrsockadd-if_attach与ifinit.md#35-if_attach-与-ifinit)
+- 节级：[3.2 ifnet / ifaddr / sockaddr](3.1~3.3-引言-ifnetifaddrsockadd-sockaddr结构.md#32-ifnet--ifaddr--sockaddr-结构) · [3.5 if_attach 与 ifinit](3.4~3.6-ifnet与ifaddr特化-if_attach与ifinit-代码介绍.md#35-if_attach-与-ifinit)
 - 上一章：[ch01 概述](../chapter01-overview/study.md) · [ch02 mbuf](../chapter02-mbuf/study.md)
 - 下一章：[ch04 以太网接口](../chapter04-ethernet-interface/study.md) —— 本章的 `if_output` 在以太网里就是 `ether_output`
 - 后续：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— 地址怎么填进 `ifaddr`

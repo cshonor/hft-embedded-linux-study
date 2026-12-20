@@ -1,6 +1,6 @@
 # 第 15 章：插口层 —— 系统调用进入内核的第一站
 
-> 按书节速记：[15.6 socket 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#156-socket-系统调用) · [15.13 connect 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#1513-connect-系统调用) · 章内速记：15.3 socket 结构 / 15.9 listen / 15.11 accept / 15.15 close · [QUICKREF §15](../QUICKREF.md)
+> 按书节速记：[15.1 引言](15.1~15.3-引言-代码介绍-socket结构.md#151-引言) · [15.2 代码介绍](15.1~15.3-引言-代码介绍-socket结构.md#152-代码介绍) · [15.3 socket结构](15.1~15.3-引言-代码介绍-socket结构.md#153-socket-结构) · [15.4 系统调用](15.4~15.6-系统调用-进程描述符与插口-socket系统调用.md#154-系统调用) · [15.5 进程/描述符/插口](15.4~15.6-系统调用-进程描述符与插口-socket系统调用.md#155-进程描述符与插口) · [15.6 socket调用](15.4~15.6-系统调用-进程描述符与插口-socket系统调用.md#156-socket-系统调用) · [15.7 getsock/sockargs](15.7~15.9-getsock与sockargs-bind-listen.md#157-getsock-与-sockargs) · [15.8 bind](15.7~15.9-getsock与sockargs-bind-listen.md#158-bind) · [15.9 listen](15.7~15.9-getsock与sockargs-bind-listen.md#159-listen) · [15.10 tsleep/wakeup](15.10~15.12-tsleep与wakeup-accept-sonewconn.md#1510-tsleep-与-wakeup) · [15.11 accept](15.10~15.12-tsleep与wakeup-accept-sonewconn.md#1511-accept) · [15.12 sonewconn/soisconnected](15.10~15.12-tsleep与wakeup-accept-sonewconn.md#1512-sonewconn-与-soisconnected) · [15.13 connect](15.13~15.16-connect系统调用-shutdown-close-小结.md#1513-connect-系统调用) · [15.14 shutdown](15.13~15.16-connect系统调用-shutdown-close-小结.md#1514-shutdown) · [15.15 close](15.13~15.16-connect系统调用-shutdown-close-小结.md#1515-close) · [15.16 小结](15.13~15.16-connect系统调用-shutdown-close-小结.md#1516-小结) · [QUICKREF §15](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socketvar.h`、`kern/uipc_socket.c`、`kern/uipc_socket2.c`、`kern/uipc_syscalls.c`、`sys/protosw.h`
@@ -156,7 +156,7 @@ struct inpcb ─── inp_ppcb ──► struct tcpcb   （TCP 才有）
 
 ## 延伸阅读
 
-- 节级：[15.6 socket 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#156-socket-系统调用) · [15.13 connect 系统调用](15.6~15.13-socket系统调用-connect系统调用.md#1513-connect-系统调用)
+- 节级：[15.6 socket 系统调用](15.4~15.6-系统调用-进程描述符与插口-socket系统调用.md#156-socket-系统调用) · [15.13 connect 系统调用](15.13~15.16-connect系统调用-shutdown-close-小结.md#1513-connect-系统调用)
 - 下一章：[ch16 插口 I/O](../chapter16-socket-io/study.md) —— 本章建的 socket，下一章开始搬数据
 - 选项下沉：[ch17 插口选项](../chapter17-socket-options/study.md)
 - 协议层对象：[ch22 协议控制块](../chapter22-protocol-control-block/study.md)

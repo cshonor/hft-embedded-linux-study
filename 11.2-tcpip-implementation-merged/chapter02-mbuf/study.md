@@ -1,6 +1,6 @@
 ﻿# 第 2 章：mbuf —— 存储器缓存（Memory Buffers）
 
-> 按书节速记：[2.4 mbuf 结构](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#24-mbuf-结构) · [2.6 m_devget 与 m_pullup](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#26-m_devget-与-m_pullup) · [2.9 m_copy 与簇引用计数](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#29-m_copy-与簇引用计数) · [QUICKREF §2](../QUICKREF.md)
+> 按书节速记：[2.1](2.1~2.3-引言-代码介绍-mbuf定义.md#21-引言) · [2.2](2.1~2.3-引言-代码介绍-mbuf定义.md#22-代码介绍) · [2.3](2.1~2.3-引言-代码介绍-mbuf定义.md#23-mbuf-定义) · [2.4](2.4~2.6-mbuf结构-简单mbuf宏与函数-m_devget与m_pullup.md#24-mbuf-结构) · [2.5](2.4~2.6-mbuf结构-简单mbuf宏与函数-m_devget与m_pullup.md#25-简单-mbuf-宏与函数) · [2.6](2.4~2.6-mbuf结构-简单mbuf宏与函数-m_devget与m_pullup.md#26-m_devget-与-m_pullup) · [2.7](2.7~2.11-mbuf宏与函数小结-Net3网络数据结构小结-m_copy与簇引用计数-替代方案-小结.md#27-mbuf-宏与函数小结) · [2.8](2.7~2.11-mbuf宏与函数小结-Net3网络数据结构小结-m_copy与簇引用计数-替代方案-小结.md#28-net3-网络数据结构小结) · [2.9](2.7~2.11-mbuf宏与函数小结-Net3网络数据结构小结-m_copy与簇引用计数-替代方案-小结.md#29-m_copy-与簇引用计数) · [2.10](2.7~2.11-mbuf宏与函数小结-Net3网络数据结构小结-m_copy与簇引用计数-替代方案-小结.md#210-替代方案) · [2.11](2.7~2.11-mbuf宏与函数小结-Net3网络数据结构小结-m_copy与簇引用计数-替代方案-小结.md#211-小结) · [QUICKREF §2](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/mbuf.h`、`kern/uipc_mbuf.c`
@@ -150,7 +150,7 @@
 
 ## 延伸阅读
 
-- 节级：[2.4 mbuf 结构](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#24-mbuf-结构) · [2.6 m_devget/m_pullup](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#26-m_devget-与-m_pullup) · [2.9 m_copy/引用计数](2.4~2.9-mbuf结构-m_devget与m_pullup-m_copy与簇引用计数.md#29-m_copy-与簇引用计数)
+- 节级：[2.4 mbuf 结构](2.4~2.6-mbuf结构-简单mbuf宏与函数-m_devget与m_pullup.md#24-mbuf-结构) · [2.6 m_devget/m_pullup](2.4~2.6-mbuf结构-简单mbuf宏与函数-m_devget与m_pullup.md#26-m_devget-与-m_pullup) · [2.9 m_copy/引用计数](2.7~2.11-mbuf宏与函数小结-Net3网络数据结构小结-m_copy与簇引用计数-替代方案-小结.md#29-m_copy-与簇引用计数)
 - 下一章：[ch03 接口层](../chapter03-interface-layer/study.md)
 - Linux 对照：`sk_buff` / `skb_shared_info`（[12-kernel-networking](../../12-kernel-networking/)）
 - 一页速览：[QUICKREF 第 2 章](../QUICKREF.md)

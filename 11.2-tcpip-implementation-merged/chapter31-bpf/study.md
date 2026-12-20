@@ -1,6 +1,6 @@
 # 第 31 章：BPF —— BSD 分组过滤程序（BSD Packet Filter）
 
-> 按书节速记：[31.4 bpf_d 结构](31.4~31.5-bpf_d结构与设备控制-BPF的输入.md#314-bpf_d-结构与设备控制bpf_d-structure) · [31.5 BPF 的输入](31.4~31.5-bpf_d结构与设备控制-BPF的输入.md#315-bpf-的输入bpf-input) · 31.2 代码介绍 · 31.3 bpf_if 结构 · 31.6 BPF 的输出 · [QUICKREF §31](../QUICKREF.md)
+> 按书节速记：[31.1 引言](31.1~31.3-引言-代码介绍-bpf_if结构.md#311-引言) · [31.2 代码介绍](31.1~31.3-引言-代码介绍-bpf_if结构.md#312-代码介绍) · [31.3 bpf_if 结构](31.1~31.3-引言-代码介绍-bpf_if结构.md#313-bpf_if-结构) · [31.4 bpf_d 结构](31.4~31.7-bpf_d结构与设备控制-BPF的输入-BPF输出-小结.md#314-bpf_d-结构与设备控制bpf_d-structure) · [31.5 BPF 的输入](31.4~31.7-bpf_d结构与设备控制-BPF的输入-BPF输出-小结.md#315-bpf-的输入bpf-input) · [31.6 BPF 的输出](31.4~31.7-bpf_d结构与设备控制-BPF的输入-BPF输出-小结.md#316-bpf-输出) · [31.7 小结](31.4~31.7-bpf_d结构与设备控制-BPF的输入-BPF输出-小结.md#317-小结) · [QUICKREF §31](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/bpf.c`、`net/bpf.h`、`net/bpf_filter.c`、`net/if.h`
@@ -174,7 +174,7 @@ BPF 不只听，还能往接口队列注入分组：进程向 BPF 设备 `write`
 
 ## 延伸阅读
 
-- 节级：[31.4 bpf_d 结构](31.4~31.5-bpf_d结构与设备控制-BPF的输入.md#314-bpf_d-结构与设备控制bpf_d-structure) · [31.5 BPF 的输入](31.4~31.5-bpf_d结构与设备控制-BPF的输入.md#315-bpf-的输入bpf-input)
+- 节级：[31.4 bpf_d 结构](31.4~31.7-bpf_d结构与设备控制-BPF的输入-BPF输出-小结.md#314-bpf_d-结构与设备控制bpf_d-structure) · [31.5 BPF 的输入](31.4~31.7-bpf_d结构与设备控制-BPF的输入-BPF输出-小结.md#315-bpf-的输入bpf-input)
 - 上一章：[ch30 TCP 用户需求](../chapter30-tcp-user-requests/study.md)
 - 前置：[ch04 以太网](../chapter04-ethernet-interface/study.md) · [ch02 mbuf](../chapter02-mbuf/study.md)
 - 相关：[ch23 UDP](../chapter23-udp/study.md)（行情封装）· QUICKREF §31：[../QUICKREF.md](../QUICKREF.md)

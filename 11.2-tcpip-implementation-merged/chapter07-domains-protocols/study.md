@@ -1,6 +1,7 @@
 # 第 7 章：域和协议
 
-> 按书节速记：[7.2 domain / 7.3 protosw](7.2~7.5-domain与protosw结构-pffindproto.md#72-domain-与-protosw-结构) · [7.4 IP 的 domain/protosw](study.md#ch07-inet) · [7.5 pffindproto / pffindtype](7.2~7.5-domain与protosw结构-pffindproto.md#75-pffindproto-与-pffindtype-函数) · [7.6–7.8 pfctlinput / ip_init / sysctl](study.md#ch07-init) · [QUICKREF §7](../QUICKREF.md)
+> 按书节速记：[7.1 引言](7.1~7.3-引言-domain与protosw结构-代码介绍.md#71-引言) · [7.2 domain/protosw](7.1~7.3-引言-domain与protosw结构-代码介绍.md#72-domain-与-protosw-结构) · [7.3 代码介绍](7.1~7.3-引言-domain与protosw结构-代码介绍.md#73-代码介绍) · [7.4 IP 域与 inetsw](7.4~7.6-IP域与protosw结构-pffindproto-pfctlinput.md#74-ip-域与-protosw-结构) · [7.5 pffindproto/pffindtype](7.4~7.6-IP域与protosw结构-pffindproto-pfctlinput.md#75-pffindproto-与-pffindtype-函数) · [7.6 pfctlinput](7.4~7.6-IP域与protosw结构-pffindproto-pfctlinput.md#76-pfctlinput) · [7.7 IP 初始化](7.7~7.9-IP初始化-sysctl系统调用-小结.md#77-ip-初始化) · [7.8 sysctl](7.7~7.9-IP初始化-sysctl系统调用-小结.md#78-sysctl-系统调用) · [7.9 小结](7.7~7.9-IP初始化-sysctl系统调用-小结.md#79-小结) · [QUICKREF §7](../QUICKREF.md)
+> 编号说明：本仓 7.2=原书 7.3+7.4、7.3=原书 7.2、7.4=原书 7.5、7.5=原书 7.6、7.6=原书 7.7、7.7=原书 7.8、7.8=原书 7.9、7.9=原书 7.10。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/domain.h`、`sys/protosw.h`、`kern/uipc_domain.c`、`netinet/in_proto.c`
@@ -170,7 +171,7 @@
 
 ## 延伸阅读
 
-- 节级：[7.2 domain 与 protosw](7.2~7.5-domain与protosw结构-pffindproto.md#72-domain-与-protosw-结构) · [7.5 pffindproto 与 pffindtype](7.2~7.5-domain与protosw结构-pffindproto.md#75-pffindproto-与-pffindtype-函数)
+- 节级：[7.2 domain 与 protosw](7.1~7.3-引言-domain与protosw结构-代码介绍.md#72-domain-与-protosw-结构) · [7.5 pffindproto 与 pffindtype](7.4~7.6-IP域与protosw结构-pffindproto-pfctlinput.md#75-pffindproto-与-pffindtype-函数)
 - 上一章：[ch06 IP 编址](../chapter06-ip-addressing/study.md) —— `in_control` 由 `protosw.pr_ctloutput`/`pr_usrreq` 路径找到
 - 下一章：[ch08 IP](../chapter08-ip-protocol/study.md) —— `ipintr` 用 `ip_protox[]` 分用
 - 前置：[ch01 API](../chapter01-overview/study.md#ch01-api) —— `socket` 系统调用

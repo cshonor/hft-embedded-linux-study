@@ -1,6 +1,7 @@
 # 第 13 章：IGMP（Internet Group Management Protocol）
 
-> 按书节速记：[13.2 igmp 结构](#ch13-struct) · [13.3 igmp protosw](#ch13-protosw) · [13.4 igmp_joingroup](13.4~13.6-igmp_joingroup-igmp_input.md#134-igmp_joingroup-与-igmp_fasttimo) · [13.5 igmp_fasttimo](13.4~13.6-igmp_joingroup-igmp_input.md#134-igmp_joingroup-与-igmp_fasttimo) · [13.6 igmp_input](13.4~13.6-igmp_joingroup-igmp_input.md#136-igmp_input-与-igmp_leavegroup) · [13.7 igmp_leavegroup](13.4~13.6-igmp_joingroup-igmp_input.md#136-igmp_input-与-igmp_leavegroup) · [QUICKREF §13](../QUICKREF.md)
+> 按书节速记：[13.1 引言](13.1~13.3-引言-代码介绍-igmp结构.md#131-引言) · [13.2 代码介绍](13.1~13.3-引言-代码介绍-igmp结构.md#132-代码介绍) · [13.3 igmp结构](13.1~13.3-引言-代码介绍-igmp结构.md#133-igmp-结构) · [13.4 joingroup/fasttimo](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#134-igmp_joingroup-与-igmp_fasttimo) · [13.5 IGMP protosw](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#135-igmp-的-protosw) · [13.6 igmp_input](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#136-igmp_input-与-igmp_leavegroup) · [13.7 igmp_leavegroup](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#137-igmp_leavegroup) · [13.8 小结](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#138-小结) · [QUICKREF §13](../QUICKREF.md)
+> 编号说明：本仓 13.2=原书13.2、13.3=原书13.3、13.4=原书13.5+13.6、13.5=原书13.4、13.6=原书13.7、13.7=原书13.8、13.8=原书13.9。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/igmp.c`、`netinet/igmp.h`、`netinet/in_var.h`
@@ -213,7 +214,7 @@ ch12 的 `struct in_multi` 里有两个 IGMP 字段：
 
 ## 延伸阅读
 
-- 节级：[13.4 igmp_joingroup / fasttimo](13.4~13.6-igmp_joingroup-igmp_input.md#134-igmp_joingroup-与-igmp_fasttimo) · [13.6 igmp_input / leavegroup](13.4~13.6-igmp_joingroup-igmp_input.md#136-igmp_input-与-igmp_leavegroup)
+- 节级：[13.4 igmp_joingroup / fasttimo](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#134-igmp_joingroup-与-igmp_fasttimo) · [13.6 igmp_input / leavegroup](13.4~13.8-igmp_joingroup-IGMP的protosw-igmp_input-igmp_leavegroup-小结.md#136-igmp_input-与-igmp_leavegroup)
 - 上一章：[ch12 IP 多播](../chapter12-ip-multicast/study.md)（本节接着 `in_multi` 讲）
 - 下一章：[ch14 多播选路](../chapter14-multicast-routing/study.md)（IGMP 续 + `mrouted`）
 - 协议分用背景：[ch07 域和协议](../chapter07-domains-protocols/study.md)

@@ -1,12 +1,12 @@
 # Outline · TCP/IP Illustrated Vol.2: The Implementation
 
-> Wright & Stevens · 1995 · **4.4BSD-Lite (Net/3)** · 全书 **31 章 + 3 附录 + 结束语**
+> Wright & Stevens · 1995 · **4.4BSD-Lite (Net/3)** · 全书 **32 章 + 3 附录 + 结束语**
 
 ## 目录结构（与仓库文件夹对齐）
 
 ```
 11.2-tcpip-implementation/
-├── chapter01-overview/            … chapter31-bpf/   （各章 study.md + 平铺 N.M-*.md）
+├── chapter01-overview/            … chapter32-raw-ip/   （各章 study.md + 平铺 N.M-*.md）
 ├── appendix-A-answers/            appendix-A.md
 ├── appendix-B-source/             appendix-B.md
 ├── appendix-C-rfc1122/            appendix-C.md
@@ -14,7 +14,7 @@
 ├── QUICKREF.md · OUTLINE.md · VERSIONS.md
 ```
 
-## 官方 31 章目录
+## 官方 32 章目录
 
 | 章 | 标题 | 主题 | 笔记 |
 |----|------|------|------|
@@ -49,6 +49,7 @@
 | 29 | TCP 的输入（续） | FIN/ACK/RST 处理、RTT 采样 | [ch29](chapter29-tcp-input-cont/study.md) |
 | 30 | TCP 的用户需求 | PRU_xxx 请求、tcp_usrreq | [ch30](chapter30-tcp-user-requests/study.md) |
 | 31 | BPF：BSD 分组过滤程序 | BPF 过滤器、缓冲、tap | [ch31](chapter31-bpf/study.md) |
+| 32 | Raw IP | rip_input/rip_output、IP_HDRINCL | [ch32](chapter32-raw-ip/study.md) |
 
 ## 附录与结束语
 

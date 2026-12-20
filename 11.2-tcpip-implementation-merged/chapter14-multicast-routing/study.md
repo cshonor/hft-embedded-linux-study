@@ -1,6 +1,7 @@
 # 第 14 章：IP 多播选路（IP Multicast Routing）
 
-> 按书节速记：[14.2 多播输出处理](#ch14-output) · [14.3 mrouted 守护程序](#ch14-mrouted) · [14.4 虚拟接口](14.4~14.6-虚拟接口-多播选路.md#144-虚拟接口vif-表add_vif-与-del_vif) · [14.5 IGMP 续](#ch14-igmp-cont) · [14.6 多播选路](14.4~14.6-虚拟接口-多播选路.md#146-多播选路mfc-表rpf-与转发流程) · [QUICKREF §14](../QUICKREF.md)
+> 按书节速记：[14.1 引言](14.1~14.3-引言-代码介绍-多播输出重温.md#141-引言) · [14.2 代码介绍](14.1~14.3-引言-代码介绍-多播输出重温.md#142-代码介绍) · [14.3 输出重温](14.1~14.3-引言-代码介绍-多播输出重温.md#143-多播输出重温) · [14.4 虚拟接口](14.4~14.6-虚拟接口-mrouted守护进程-多播选路.md#144-虚拟接口vif-表add_vif-与-del_vif) · [14.5 mrouted](14.4~14.6-虚拟接口-mrouted守护进程-多播选路.md#145-mrouted-守护进程) · [14.6 多播选路](14.4~14.6-虚拟接口-mrouted守护进程-多播选路.md#146-多播选路mfc-表rpf-与转发流程) · [14.7 IGMP重温+vif阈值](14.7~14.10-IGMP重温与vif阈值-ip_mforward-ip_mrouter_done-小结.md#147-igmp-重温与-vif-阈值) · [14.8 ip_mforward](14.7~14.10-IGMP重温与vif阈值-ip_mforward-ip_mrouter_done-小结.md#148-ip_mforward) · [14.9 ip_mrouter_done](14.7~14.10-IGMP重温与vif阈值-ip_mforward-ip_mrouter_done-小结.md#149-ip_mrouter_done) · [14.10 小结](14.7~14.10-IGMP重温与vif阈值-ip_mforward-ip_mrouter_done-小结.md#1410-小结) · [QUICKREF §14](../QUICKREF.md)
+> 编号说明：本仓 14.2=原书14.2、14.3=原书14.3、14.4=原书14.5、14.5=原书14.4、14.6=原书14.7、14.7=原书14.6、14.8=原书14.8、14.9=原书14.9、14.10=原书14.10。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/ip_mroute.c`、`netinet/ip_mroute.h`、`netinet/igmp.c`（用户态 `mrouted` 另计）
@@ -189,7 +190,7 @@ TTL >= 入 vif 阈值 ?
 
 ## 延伸阅读
 
-- 节级：[14.4 虚拟接口](14.4~14.6-虚拟接口-多播选路.md#144-虚拟接口vif-表add_vif-与-del_vif) · [14.6 多播选路](14.4~14.6-虚拟接口-多播选路.md#146-多播选路mfc-表rpf-与转发流程)
+- 节级：[14.4 虚拟接口](14.4~14.6-虚拟接口-mrouted守护进程-多播选路.md#144-虚拟接口vif-表add_vif-与-del_vif) · [14.6 多播选路](14.4~14.6-虚拟接口-mrouted守护进程-多播选路.md#146-多播选路mfc-表rpf-与转发流程)
 - 上一章：[ch13 IGMP](../chapter13-igmp/study.md) · 起点：[ch12 IP 多播](../chapter12-ip-multicast/study.md)
 - 输出路径：[ch08 IP](../chapter08-ip-protocol/study.md) · 单播选路对照：[ch18 Radix 树](../chapter18-radix-tree-routing/study.md)
 - Linux 对照：`ip_mroute.c`、`MRT_ADD_VIF`、`MFC`、SMC 缓存

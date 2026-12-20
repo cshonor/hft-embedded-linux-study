@@ -1,6 +1,6 @@
 # 第 26 章：TCP 输出 —— tcp_output 与选项的发送路径
 
-> 按书节速记：[26.2 tcp_output 概述与发送判断](26.2~26.6-tcp_output概述与发送判断-时间戳选项.md#262-tcp_output-概述与发送判断) · [26.6 时间戳选项](26.2~26.6-tcp_output概述与发送判断-时间戳选项.md#266-时间戳选项rfc-1323) · 章内速记：26.1 概述 / 26.3 是否发送 / 26.4 TCP 选项 / 26.5 窗口缩放选项 / 26.7 发送报文段 / 26.8 tcp_template / 26.9 tcp_respond / 26.10 小结 · [QUICKREF §26](../QUICKREF.md)
+> 按书节速记：[26.1 引言](26.1~26.3-引言-tcp_output概述与发送判断-判断该不该发.md#261-引言) · [26.2 tcp_output](26.1~26.3-引言-tcp_output概述与发送判断-判断该不该发.md#262-tcp_output-概述与发送判断) · [26.3 是否发送](26.1~26.3-引言-tcp_output概述与发送判断-判断该不该发.md#263-判断该不该发) · [26.4 TCP 选项](26.4~26.6-TCP选项-窗口缩放-时间戳选项.md#264-tcp-选项) · [26.5 窗口缩放](26.4~26.6-TCP选项-窗口缩放-时间戳选项.md#265-窗口缩放) · [26.6 时间戳选项](26.4~26.6-TCP选项-窗口缩放-时间戳选项.md#266-时间戳选项rfc-1323) · [26.7 发送报文段](26.7~26.10-发送报文段-tcp_template-tcp_respond-小结.md#267-发送报文段) · [26.8 tcp_template](26.7~26.10-发送报文段-tcp_template-tcp_respond-小结.md#268-tcp_template) · [26.9 tcp_respond](26.7~26.10-发送报文段-tcp_template-tcp_respond-小结.md#269-tcp_respond) · [26.10 小结](26.7~26.10-发送报文段-tcp_template-tcp_respond-小结.md#2610-小结) · [QUICKREF §26](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_output.c`、`netinet/tcp_var.h`、`netinet/tcp.h`
@@ -204,9 +204,9 @@
 
 ## 延伸阅读
 
-- 节级：[26.2 tcp_output 与发送判断](26.2~26.6-tcp_output概述与发送判断-时间戳选项.md#262-tcp_output-概述与发送判断) · [26.6 时间戳选项](26.2~26.6-tcp_output概述与发送判断-时间戳选项.md#266-时间戳选项rfc-1323)
+- 节级：[26.2 tcp_output 与发送判断](26.1~26.3-引言-tcp_output概述与发送判断-判断该不该发.md#262-tcp_output-概述与发送判断) · [26.6 时间戳选项](26.4~26.6-TCP选项-窗口缩放-时间戳选项.md#266-时间戳选项rfc-1323)
 - 上一章：[ch25 TCP 定时器](../chapter25-tcp-timers/study.md)（延迟 ACK / 重传的驱动）
-- 状态容器：[ch24 tcpcb 结构](../chapter24-tcp/24.5~24.6-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb)
+- 状态容器：[ch24 tcpcb 结构](../chapter24-tcp/24.4~24.6-TCP首部-TCP控制块-TCP状态转移图.md#245-tcp-控制块tcpcb)
 - 收包侧选项解析：[ch28 tcp_dooptions](../chapter28-tcp-input/study.md)
 - 模板使用方：[ch27 tcp_respond 相关](../chapter27-tcp-functions/study.md)
 - 一页速览：[QUICKREF 第 26 章](../QUICKREF.md)
