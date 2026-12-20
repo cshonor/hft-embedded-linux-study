@@ -1,6 +1,6 @@
 # 第 20 章：选路插口（Routing Sockets）
 
-> 按书节速记：[20.5 route_output](20.5-route-output.md) · [20.8 raw_input](20.8-raw-input.md) · [20.2 routedomain/protosw](study.md#ch20-domain) · [QUICKREF §20](../QUICKREF.md)
+> 按书节速记：[20.1 引言](20.1-introduction.md) · [20.2 routedomain/protosw](20.2-routedomain-protosw.md) · [20.3 rawcb](20.3-routing-control-blocks.md) · [20.4 raw_init](20.4-raw-init.md) · [20.5 route_output](20.5-route-output.md) · [20.6 rt_xaddrs](20.6-rt-xaddrs.md) · [20.7 rt_setmetrics](20.7-rt-setmetrics.md) · [20.8 raw_input](20.8-raw-input.md) · [20.9 route_usrreq](20.9-route-usrreq.md) · [20.10 raw_usrreq](20.10-raw-usrreq.md) · [20.11 raw_attach/detach/disconnect](20.11-raw-attach-detach-disconnect.md) · [20.12 小结](20.12-summary.md) · [QUICKREF §20](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/route.c`、`net/raw_cb.c`、`net/raw_usrreq.c`、`netinet/in.c`
