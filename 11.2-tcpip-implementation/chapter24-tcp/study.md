@@ -1,6 +1,6 @@
 # 第 24 章：TCP —— 传输控制协议
 
-> 按书节速记：[24.5 TCP 控制块](24.5-tcpcb-structure.md) · [24.6 TCP 状态转移图](24.6-tcp-state-machine.md) · 章内速记：24.1 概述 / 24.2 代码介绍 / 24.3 TCP protosw / 24.4 TCP 首部 / 24.7 TCP 序号 / 24.8 tcp_init / 24.9 小结 · [QUICKREF §24](../QUICKREF.md)
+> 按书节速记：[24.1 引言](24.1-introduction.md) · [24.2 代码介绍](24.2-code-introduction.md) · [24.3 TCP protosw](24.3-tcp-protosw.md) · [24.4 TCP 首部](24.4-tcp-header.md) · [24.5 TCP 控制块](24.5-tcpcb-structure.md) · [24.6 状态转移图](24.6-tcp-state-machine.md) · [24.7 TCP 序号](24.7-sequence-numbers.md) · [24.8 tcp_init](24.8-tcp-init.md) · [24.9 小结](24.9-summary.md) · [QUICKREF §24](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_var.h`、`netinet/tcp_fsm.h`、`netinet/tcp_timer.h`、`netinet/tcp_subr.c`
