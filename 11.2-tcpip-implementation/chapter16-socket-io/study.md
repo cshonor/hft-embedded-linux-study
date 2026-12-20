@@ -1,6 +1,6 @@
 # 第 16 章：插口 I/O —— 用户缓冲区与 mbuf 之间的拷贝税
 
-> 按书节速记：[16.7 sosend 函数](16.7-sosend.md) · [16.11 soreceive 函数](16.11-soreceive.md) · 章内速记：16.3 插口缓存 / 16.6 sendit / 16.10 recvit / 16.13 select · [QUICKREF §16](../QUICKREF.md)
+> 按书节速记：[16.1 引言](16.1-introduction.md) · [16.2 代码介绍](16.2-code-introduction.md) · [16.3 sockbuf](16.3-socket-buffers.md) · [16.4 写家族](16.4-write-family.md) · [16.5 sendmsg](16.5-sendmsg.md) · [16.6 sendit](16.6-sendit.md) · [16.7 sosend](16.7-sosend.md) · [16.8 读家族](16.8-read-family.md) · [16.9 recvmsg](16.9-recvmsg.md) · [16.10 recvit](16.10-recvit.md) · [16.11 soreceive](16.11-soreceive.md) · [16.12 soreceive边界](16.12-soreceive-code.md) · [16.13 select](16.13-select.md) · [16.14 小结](16.14-summary.md) · [QUICKREF §16](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`sys/socketvar.h`、`kern/uipc_socket.c`、`kern/uipc_syscalls.c`、`kern/uipc_mbuf.c`
