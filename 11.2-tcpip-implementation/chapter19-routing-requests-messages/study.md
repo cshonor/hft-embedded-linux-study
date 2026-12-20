@@ -1,6 +1,6 @@
 # 第 19 章：选路请求和选路消息（Routing Requests and Routing Messages）
 
-> 按书节速记：[19.4 rtrequest](19.4-rtrequest.md) · [19.8 选路消息结构](19.8-routing-message-structures.md) · [19.2 rtalloc/rtalloc1](study.md#ch19-rtalloc) · [19.9–19.11 通知机制](study.md#ch19-notify) · [QUICKREF §19](../QUICKREF.md)
+> 按书节速记：[19.1 引言](19.1-introduction.md) · [19.2 rtalloc/rtalloc1](19.2-rtalloc-rtalloc1.md) · [19.3 RTFREE/rtfree](19.3-rtfree-rtrequest.md) · [19.4 rtrequest](19.4-rtrequest.md) · [19.5 rt_setgate](19.5-rt-setgate.md) · [19.6 rtinit](19.6-rtinit.md) · [19.7 rtredirect](19.7-rtredirect.md) · [19.8 消息结构](19.8-routing-message-structures.md) · [19.9 rt_missmsg](19.9-rt-missmsg.md) · [19.10 rt_ifmsg](19.10-rt-ifmsg.md) · [19.11 rt_newaddrmsg](19.11-rt-newaddrmsg.md) · [19.12 rt_msg1](19.12-rt-msg1.md) · [19.13 rt_msg2](19.13-rt-msg2.md) · [19.14 sysctl_rtable](19.14-sysctl-rtable.md) · [19.15 sysctl_dumpentry](19.15-sysctl-dumpentry.md) · [19.16 sysctl_iflist](19.16-sysctl-iflist.md) · [19.17 小结](19.17-summary.md) · [QUICKREF §19](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/route.h`、`net/route.c`
