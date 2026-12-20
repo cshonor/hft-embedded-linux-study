@@ -1,6 +1,6 @@
 # 第 27 章：TCP 的函数 —— 关闭、MSS、控制输入与重组
 
-> 按书节速记：[27.4 tcp_close 函数](27.4-tcp-close.md) · [27.9 TCP_REASS 宏与 tcp_reass](27.9-tcp-reass.md) · 章内速记：27.1 概述 / 27.2 tcp_drain / 27.3 tcp_drop / 27.5 tcp_mss / 27.6 tcp_ctlinput / 27.7 tcp_notify / 27.8 tcp_quench / 27.10 tcp_trace / 27.11 小结 · [QUICKREF §27](../QUICKREF.md)
+> 按书节速记：[27.1 引言](27.1-introduction.md) · [27.2 tcp_drain](27.2-tcp-drain.md) · [27.3 tcp_drop](27.3-tcp-drop.md) · [27.4 tcp_close](27.4-tcp-close.md) · [27.5 tcp_mss](27.5-tcp-mss.md) · [27.6 tcp_ctlinput](27.6-tcp-ctlinput.md) · [27.7 tcp_notify](27.7-tcp-notify.md) · [27.8 tcp_quench](27.8-tcp-quench.md) · [27.9 tcp_reass](27.9-tcp-reass.md) · [27.10 tcp_trace](27.10-tcp-trace.md) · [27.11 小结](27.11-summary.md) · [QUICKREF §27](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_subr.c`、`netinet/tcp_input.c`、`netinet/tcp_var.h`
