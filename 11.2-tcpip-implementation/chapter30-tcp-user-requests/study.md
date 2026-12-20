@@ -1,6 +1,6 @@
 # 第 30 章：TCP 的用户需求（TCP User Requests）
 
-> 按书节速记：[30.2 tcp_usrreq 函数](30.2-tcp-usrreq.md) · [30.6 tcp_ctloutput 函数](30.6-tcp-ctloutput.md) · 30.3 tcp_attach 函数 · 30.4 tcp_disconnect 函数 · 30.5 tcp_usrclosed 函数 · [QUICKREF §30](../QUICKREF.md)
+> 按书节速记：[30.1 引言](30.1-introduction.md) · [30.2 tcp_usrreq](30.2-tcp-usrreq.md) · [30.3 tcp_attach](30.3-tcp-attach.md) · [30.4 tcp_disconnect](30.4-tcp-disconnect.md) · [30.5 tcp_usrclosed](30.5-tcp-usrclosed.md) · [30.6 tcp_ctloutput](30.6-tcp-ctloutput.md) · [30.7 小结](30.7-summary.md) · [QUICKREF §30](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_usrreq.c`、`netinet/tcp_subr.c`、`sys/socketvar.h`、`kern/uipc_socket.c`
