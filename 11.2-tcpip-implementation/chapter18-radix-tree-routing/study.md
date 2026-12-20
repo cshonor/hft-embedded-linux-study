@@ -1,6 +1,6 @@
 # 第 18 章：Radix 树路由表（Radix Tree Routing Tables）
 
-> 按书节速记：[18.5 Radix 结点数据结构](18.5-radix-node-data-structures.md) · [18.10 rn_match 与 LPM](18.10-rn-match-lpm.md) · [18.9 重复键和掩码列表](study.md#ch18-dupmask) · [QUICKREF §18](../QUICKREF.md)
+> 按书节速记：[18.1 引言](18.1-introduction.md) · [18.2 路由表结构](18.2-routing-table-structure.md) · [18.3 选路插口](18.3-routing-sockets.md) · [18.4 代码介绍](18.4-code-introduction.md) · [18.5 radix结点](18.5-radix-node-data-structures.md) · [18.6 rtentry](18.6-routing-structures.md) · [18.7 初始化](18.7-route-init-rtable-init.md) · [18.8 rn_init/rn_inithead](18.8-rn-init-rn-inithead.md) · [18.9 重复键/掩码链表](18.9-duplicate-keys-mask-lists.md) · [18.10 rn_match/LPM](18.10-rn-match-lpm.md) · [18.11 rn_search](18.11-rn-search.md) · [18.12 小结](18.12-summary.md) · [QUICKREF §18](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`net/radix.h`、`net/radix.c`、`net/route.h`、`net/route.c`
