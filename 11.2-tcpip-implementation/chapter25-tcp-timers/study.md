@@ -1,6 +1,6 @@
 # 第 25 章：TCP 定时器 —— 重传、保活与 2MSL 的节拍器
 
-> 按书节速记：[25.6 tcp_timers 函数](25.6-tcp-timers.md) · [25.10 tcp_xmit_timer 函数](25.10-tcp-xmit-timer.md) · 章内速记：25.1 概述 / 25.2 代码介绍 / 25.3 tcp_canceltimers / 25.4 tcp_fasttimo / 25.5 tcp_slowtimo / 25.7 重传定时器计算 / 25.8 tcp_newtcpcb / 25.9 tcp_setpersist / 25.11 重传超时 / 25.12 RTT 例子 / 25.13 小结 · [QUICKREF §25](../QUICKREF.md)
+> 按书节速记：[25.1 引言](25.1-introduction.md) · [25.2 代码介绍](25.2-code-introduction.md) · [25.3 tcp_canceltimers](25.3-tcp-canceltimers.md) · [25.4 tcp_fasttimo](25.4-tcp-fasttimo.md) · [25.5 tcp_slowtimo](25.5-tcp-slowtimo.md) · [25.6 tcp_timers](25.6-tcp-timers.md) · [25.7 重传定时器计算](25.7-retransmit-timer-calculations.md) · [25.8 tcp_newtcpcb](25.8-tcp-newtcpcb.md) · [25.9 tcp_setpersist](25.9-tcp-setpersist.md) · [25.10 tcp_xmit_timer](25.10-tcp-xmit-timer.md) · [25.11 重传超时](25.11-retransmit-timeout.md) · [25.12 RTT 例子](25.12-rtt-example.md) · [25.13 小结](25.13-summary.md) · [QUICKREF §25](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_timer.h`、`netinet/tcp_var.h`、`netinet/tcp_subr.c`
