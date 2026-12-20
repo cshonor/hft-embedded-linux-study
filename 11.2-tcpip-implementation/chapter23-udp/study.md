@@ -1,6 +1,6 @@
 # 第 23 章：UDP —— 用户数据报协议
 
-> 按书节速记：[23.6 udp_output 函数](23.6-udp-output.md) · [23.7 udp_input 函数](23.7-udp-input.md) · 章内速记：23.1 概述 / 23.2 代码介绍 / 23.3 UDP protosw / 23.4 UDP 首部 / 23.5 udp_init / 23.8 udp_saveopt / 23.9 udp_ctlinput / 23.10 udp_usrreq / 23.11 udp_sysctl / 23.12 实现求精 / 23.13 小结 · [QUICKREF §23](../QUICKREF.md)
+> 按书节速记：[23.1 引言](23.1-introduction.md) · [23.2 代码介绍](23.2-code-introduction.md) · [23.3 UDP protosw](23.3-udp-protosw.md) · [23.4 UDP 首部](23.4-udp-header.md) · [23.5 udp_init](23.5-udp-init.md) · [23.6 udp_output](23.6-udp-output.md) · [23.7 udp_input](23.7-udp-input.md) · [23.8 udp_saveopt](23.8-udp-saveopt.md) · [23.9 udp_ctlinput](23.9-udp-ctlinput.md) · [23.10 udp_usrreq](23.10-udp-usrreq.md) · [23.11 udp_sysctl](23.11-udp-sysctl.md) · [23.12 实现改进](23.12-implementation-refinements.md) · [23.13 小结](23.13-summary.md) · [QUICKREF §23](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/udp_var.h`、`netinet/udp_usrreq.c`、`netinet/in_pcb.c`
