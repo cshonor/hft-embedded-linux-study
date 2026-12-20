@@ -1,6 +1,7 @@
 # 第 21 章：ARP（地址解析协议）
 
-> 按书节速记：[21.2 arpinput](#ch21-arpinput) · [21.3 arpresolve / llinfo_arp](21.3-arpresolve-arprequest.md) · [21.4 llinfo_arp 与缓存](#ch21-llinfo) · [21.5 arprequest](21.3-arpresolve-arprequest.md) · [21.6 ARP 缓存超时](21.2-arpinput-timeout.md) · [21.7 代理 ARP](#ch21-proxy) · [QUICKREF §21](../QUICKREF.md)
+> 按书节速记：[21.1 引言](21.1-introduction.md) · [21.2 arpinput/超时](21.2-arpinput-timeout.md) · [21.3 arpresolve/arprequest](21.3-arpresolve-arprequest.md) · [21.4 ARP与路由表](21.4-arp-routing-table.md) · [21.5 ARP结构](21.5-arp-structures.md) · [21.6 arpwhohas](21.6-arpwhohas.md) · [21.7 arpintr](21.7-arpintr.md) · [21.9 arplookup](21.9-arplookup.md) · [21.10 代理ARP](21.10-proxy-arp.md) · [21.11 arp_rtrequest](21.11-arp-rtrequest.md) · [21.12 ARP与多播](21.12-arp-multicasting.md) · [21.13 小结](21.13-summary.md) · [QUICKREF §21](../QUICKREF.md)
+> 编号说明：本仓 21.2=原书21.8+21.9、21.3=原书21.6+21.10、21.4=原书21.2、21.5=原书21.3+21.4、21.6=原书21.5、21.7=原书21.7、21.9=原书21.11、21.10=原书21.12、21.11=原书21.13、21.12=原书21.14、21.13=原书21.15。
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/if_ether.c`、`net/if_ether.h`、`net/route.h`
