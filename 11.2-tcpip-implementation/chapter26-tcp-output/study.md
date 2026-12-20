@@ -1,6 +1,6 @@
 # 第 26 章：TCP 输出 —— tcp_output 与选项的发送路径
 
-> 按书节速记：[26.2 tcp_output 概述与发送判断](26.2-tcp-output.md) · [26.6 时间戳选项](26.6-timestamp-option.md) · 章内速记：26.1 概述 / 26.3 是否发送 / 26.4 TCP 选项 / 26.5 窗口缩放选项 / 26.7 发送报文段 / 26.8 tcp_template / 26.9 tcp_respond / 26.10 小结 · [QUICKREF §26](../QUICKREF.md)
+> 按书节速记：[26.1 引言](26.1-introduction.md) · [26.2 tcp_output](26.2-tcp-output.md) · [26.3 是否发送](26.3-should-segment-be-sent.md) · [26.4 TCP 选项](26.4-tcp-options.md) · [26.5 窗口缩放](26.5-window-scale.md) · [26.6 时间戳选项](26.6-timestamp-option.md) · [26.7 发送报文段](26.7-send-a-segment.md) · [26.8 tcp_template](26.8-tcp-template.md) · [26.9 tcp_respond](26.9-tcp-respond.md) · [26.10 小结](26.10-summary.md) · [QUICKREF §26](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_output.c`、`netinet/tcp_var.h`、`netinet/tcp.h`
