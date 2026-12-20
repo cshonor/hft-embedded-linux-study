@@ -1,6 +1,6 @@
 # 第 29 章：TCP 的输入（续）（TCP Input, Continued）
 
-> 按书节速记：[29.5 ACK 处理](29.5-ack-processing.md) · [29.10 FIN 处理](29.10-fin-processing.md) · 29.2 ACK 处理概述 · 29.3 完成被动打开和同时打开 · 29.4 快速重传和快速恢复 · 29.6 更新窗口信息 · 29.7 紧急方式处理 · 29.8 tcp_pulloutofband 函数 · 29.9 处理已接收的数据 · 29.11 最后的处理 · 29.12 实现求精 · 29.13 首部压缩 · [QUICKREF §29](../QUICKREF.md)
+> 按书节速记：[29.1 引言](29.1-introduction.md) · [29.2 ACK 概述](29.2-ack-processing-overview.md) · [29.3 完成建连](29.3-completion-passive-simultaneous.md) · [29.4 快速重传/恢复](29.4-fast-retransmit-recovery.md) · [29.5 ACK 处理](29.5-ack-processing.md) · [29.6 窗口更新](29.6-window-update.md) · [29.7 紧急模式](29.7-urgent-mode.md) · [29.8 tcp_pulloutofband](29.8-tcp-pulloutofband.md) · [29.9 接收数据](29.9-processing-received-data.md) · [29.10 FIN 处理](29.10-fin-processing.md) · [29.11 收尾处理](29.11-final-processing.md) · [29.12 实现改进](29.12-implementation-refinements.md) · [29.13 首部压缩](29.13-header-compression.md) · [29.14 小结](29.14-summary.md) · [QUICKREF §29](../QUICKREF.md)
 
 > 《TCP/IP 详解》卷2（Wright & Stevens, 1995）· 4.4BSD-Lite / Net/3 实现笔记
 > 源码：`netinet/tcp_input.c`、`netinet/tcp_subr.c`、`netinet/tcp_fsm.h`
