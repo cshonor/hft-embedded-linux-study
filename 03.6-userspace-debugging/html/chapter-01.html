@@ -995,11 +995,27 @@ $ gdb ./demo_g
 </code></pre>
 <p>一句话收束：<strong>两个二进制跑的是同一份机器码，gdb 的全部源码级能力——断点按行号下、bt 显示函数名、print 认出变量——都是从 <code class="c">-g</code> 多出来的那几张 <code class="c">.debug_*</code> 表里查出来的。</strong> 这就是"调试符号"这四个字指的全部东西。</p>
 <h2>这个知识点拆开看</h2>
+<h3>表里到底记了什么</h3>
+<p>三张表各管一件事，名字直接对应内容：</p>
 <ul>
-<li>表里核心是行号表（.debug_line）、函数/变量/类型描述（.debug_info）、以及 -g3 才有的宏信息（.debug_macro）；它们都是不带 SHF_ALLOC 的 section，不加载进内存运行——上面 <code class="c">readelf -S</code> 的输出里能看到它们与 .text/.data 并列，但运行时与它们无关。</li>
-<li><code class="c">-g</code> 是「生不生成」的开关：GCC 默认 <code class="c">-g</code> 等价于 <code class="c">-g2</code>；<code class="c">-g0</code> 关闭，<code class="c">-g1</code> 含函数与外部变量描述 + 行号表但无局部变量，<code class="c">-g3</code> 在 <code class="c">-g2</code> 之上再加宏定义。</li>
-<li><code class="c">-gdwarf-N</code> 是「用哪版格式写」的维度，N 是 DWARF 版本号（2/3/4/5），不要写成 <code class="c">-gdwarf3</code> 来表示 level 3；多个 <code class="c">-g*</code> 选项不是叠加，最后一个生效，<code class="c">-ggdb3</code> 才是「GDB 格式 + level 3」。</li>
+<li><strong><code class="c">.debug_line</code>——行号表</strong>：一条条「地址 → 源文件:行号」的映射。<code class="c">break demo.c:4</code> 能下成功，靠的就是它。</li>
+<li><strong><code class="c">.debug_info</code>——描述表</strong>：每个函数/变量/类型「叫什么、什么类型、在哪个地址范围有效」。<code class="c">print total</code> 认得 <code class="c">total</code>，靠的是它。</li>
+<li><strong><code class="c">.debug_macro</code>——宏表</strong>（只有 <code class="c">-g3</code> 才生成）：宏定义的原文。有了它，gdb 里才能 <code class="c">macro expand</code> 看宏展开。</li>
 </ul>
+<p>这些 section 有个关键属性：<strong>不带 <code class="c">SHF_ALLOC</code> 标志，运行时不加载进内存</strong>。它们只是"附在文件里的说明书"，CPU 从头到尾不看它们一眼——所以加 <code class="c">-g</code> 不影响运行速度和内存占用，只让 <code class="c">.elf</code> 文件变大。</p>
+<h3><code class="c">-g</code> 的等级：信息从少到多</h3>
+<pre class="code" data-label="shell"><code class="c">gcc -g0 ...   # 完全不生成（= 不加 -g）
+gcc -g1 ...   # 函数/外部变量描述 + 行号表：够 bt，不够看局部变量
+gcc -g2 ...   # 默认级别：再加局部变量、typedef（-g 不带数字 = -g2）
+gcc -g3 ...   # 再加宏定义表（.debug_macro）
+</code></pre>
+<p>选哪级看你要干什么：只要能 backtrace，<code class="c">-g1</code> 就够；要 <code class="c">print</code> 局部变量，至少 <code class="c">-g2</code>；要 <code class="c">macro expand</code>，必须 <code class="c">-g3</code>。</p>
+<h3>别混淆：<code class="c">-g3</code> 和 <code class="c">-gdwarf-3</code> 是两个维度</h3>
+<ul>
+<li><code class="c">-g3</code> 的 3 是<strong>信息详细程度</strong>（level 3，含宏）；</li>
+<li><code class="c">-gdwarf-3</code> 的 3 是 <strong>DWARF 格式版本号</strong>（第 3 版编码标准）。</li>
+</ul>
+<p>正确写法是 <code class="c">-gdwarf-4</code>（格式版本 4）、<code class="c">-g3</code>（等级 3）；写 <code class="c">-gdwarf3</code> 想表示"等级 3"是错的。另外多个 <code class="c">-g*</code> 选项不叠加，<strong>最后一个生效</strong>——<code class="c">-g2 -g3</code> 结果是 <code class="c">-g3</code>。</p>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1085,11 +1101,26 @@ int main(void) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>类型在调试语境里是「内存的解释器」：同一个 4 字节，按 <code class="c">int</code> / <code class="c">float</code> / 位域解读结果完全不同，符号表记录错了就会稳定地显示错值而非乱码。</li>
-<li>常见成因：头文件版本与二进制不匹配、跨编译单元用了不同的结构体定义（<code class="c">-fpack-struct</code> / <code class="c">#pragma pack</code> 不一致）、或用了与调试信息不匹配的第三方库。</li>
-<li>排查顺序：先 <code class="c">ptype var</code> / <code class="c">p sizeof(var)</code> 看 gdb 认为的类型，再用 <code class="c">x/4xb &amp;var</code> 看原始字节，最后核对编译时的头文件路径（<code class="c">-I</code> 顺序）与 build-id。</li>
-</ul>
+<h3>类型 = 内存的解释规则</h3>
+<p>gdb 打印一个变量时做的事，和上面例子里两个结构体指针做的事一模一样：拿到一个起始地址，再按<strong>类型</strong>决定"读几个字节、怎么解释"。同一个 4 字节 <code class="c">0x42 0xF6 0xE9 0xE0</code>：</p>
+<pre class="code" data-label="text"><code class="c">按 int   解释 → 是个很大的负数
+按 float 解释 → 约 123.45
+按 4 个 char 解释 → 4 个字符
+</code></pre>
+<p>字节一个没变，解释出来的东西天差地别。所以符号表里类型记错时，gdb 显示的不是乱码，而是<strong>稳定、合理、但错误的值</strong>——这比乱码危险得多，因为你不会怀疑它。</p>
+<h3>不一致从哪来：三种典型成因</h3>
+<ol>
+<li><strong>头文件版本与二进制不匹配</strong>——编译二进制时用的是 v1 头文件，调试时 gdb 加载的符号却来自 v2 重新编译的产物；</li>
+<li><strong>跨编译单元对齐规则不一致</strong>——一半文件带 <code class="c">-fpack-struct</code> 编译、另一半不带，两个编译单元对同一个 struct 的偏移理解不同（上面例子的 pack(1) vs 默认就是）；</li>
+<li><strong>第三方库与主程序的调试信息不配套</strong>——库是别处编来的，类型定义版本对不上主程序看到的头文件。</li>
+</ol>
+<p>共同特征：都是"两份定义同时存在"，而不是谁写错了代码。</p>
+<h3>排查顺序：先字节，后解释</h3>
+<pre class="code" data-label="text"><code class="c">(gdb) ptype n           → gdb 认为的类型和偏移是什么
+(gdb) p sizeof(*n)      → 它认为这个结构体多大
+(gdb) x/8xb n           → 内存里原始字节长什么样
+</code></pre>
+<p>字节合理而解释离谱 → 类型/符号不匹配，去查 <code class="c">-I</code> 头文件顺序和 build-id；字节本身就是 <code class="c">0xCC</code>/<code class="c">0x00</code> 填充或明显越界模式 → 那才是内存损坏，走 Ch3。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1151,26 +1182,25 @@ ptrace(PTRACE_POKETEXT, 4201, 0x555555555139, 0x...原字节) = 0
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>用户界面层把 <code class="c">break</code>/<code class="c">print</code>/<code class="c">next</code> 解析成内部动作；<code class="c">-batch -ex</code> 与 <code class="c">.gdbinit</code> 本质都是给这一层喂命令。</li>
-<li>符号管理层查 DWARF：<code class="c">break main</code> 要先由符号表把名字换成地址；函数被内联、被优化改名、或二进制被 strip 时，这一层就查不到。</li>
-<li>目标管理层靠 <code class="c">ptrace</code>（Linux）或 JTAG/SWD + OpenOCD（裸机）真正读写被调试进程；在 x86 上软件断点就是把目标地址首字节换成 <code class="c">int3</code>(0xCC)，命中后换回原字节并单步一次。</li>
-</ul>
-<h3>1.3.1 用户界面</h3>
-<ul>
-<li>官方目录给的定位：你敲 <code class="c">break</code> / <code class="c">print</code> 时发生了什么。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.3 调试器的内部结构</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.3.2 符号管理模块</h3>
-<ul>
-<li>官方目录给的定位：谁负责查「<code class="c">main</code> 在哪一行」。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.3 调试器的内部结构</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.3.3 目标管理模块</h3>
-<ul>
-<li>官方目录给的定位：谁负责真的去暂停进程、改寄存器。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.3 调试器的内部结构</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p>三层各管一件事（即原书 1.3.1 用户界面 / 1.3.2 符号管理 / 1.3.3 目标管理），用 <code class="c">break main</code> 串一遍就全懂了：</p>
+<h3>用户界面层：把字符串解析成动作</h3>
+<p>你敲的 <code class="c">break main</code> 对 gdb 来说一开始只是一串字符。界面层负责词法解析：这是个断点命令、参数是符号 <code class="c">main</code>、应该派发给断点子系统。你写的 <code class="c">.gdbinit</code>、<code class="c">-batch -ex 'break main'</code>，本质都是绕过交互、直接给这一层喂命令流——所以脚本化调试和手动敲命令没有任何机制差别。</p>
+<h3>符号管理层：把名字翻译成地址</h3>
+<p>界面层只知道"main 是个符号"，它不知道 main 在哪。符号层翻开 DWARF（1.1 那几张表）查：</p>
+<pre class="code" data-label="text"><code class="c">输入：字符串 &quot;main&quot;
+查表：.debug_info 里找名为 main 的子程序条目
+输出：地址 0x555555555139，以及它对应 demo.c 第 7 行
+</code></pre>
+<p><strong>这一层查不到的时候，症状各不相同</strong>：函数被内联（5.3）→ 名字存在但没有独立地址；二进制被 strip → 连名字都没了，只剩动态符号表里的导出符号。<code class="c">break</code> 报 "Function not defined" 时，问题出在这一层。</p>
+<h3>目标管理层：真的去动那个进程</h3>
+<p>拿到地址 <code class="c">0x555555555139</code> 之后，目标层通过 <code class="c">ptrace</code> 执行物理操作（上面 strace 日志已演示）：</p>
+<ol>
+<li><code class="c">PTRACE_PEEKTEXT</code> 读出该地址的原字节，存起来；</li>
+<li><code class="c">PTRACE_POKETEXT</code> 写入 <code class="c">0xCC</code>（x86 的 <code class="c">int3</code> 指令）——<strong>软件断点就是一个字节</strong>；</li>
+<li><code class="c">PTRACE_CONT</code> 放行，CPU 执行到 int3 触发异常，内核给 gdb 发 SIGTRAP；</li>
+<li>命中后把原字节写回去、指令指针回退一格，恢复现场。</li>
+</ol>
+<p>裸机没有 ptrace，这一层换成 JTAG/SWD 探针 + OpenOCD + gdbserver（Ch16）——角色不变，换的只是"用什么物理手段读写目标"。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1236,41 +1266,56 @@ r = 200                      ← 程序日志/输出里现在写的是 200
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li><code class="c">set var x=0</code> / <code class="c">jump</code> / <code class="c">return</code> 会改变执行路径，之后的栈、变量、日志已经不是原始 bug 的现场；要复现必须重跑，别把污染后的输出写进结论。</li>
-<li>后期分析（1.4.4）指进程已死时靠 core + 单独保存的 debug 文件做事后查，常用 <code class="c">objcopy --only-keep-debug</code> + <code class="c">.gnu_debuglink</code>；这正是线上剥离符号二进制的标准做法。</li>
-<li>断点不工作（1.4.6）的高频原因：优化后函数被内联/删除、断点落在未加载的共享库、地址在只读段、ASLR 导致地址变化（应先 <code class="c">start</code> 再下断）、以及多线程下断点命中的是别的线程。</li>
-</ul>
-<h3>1.4.1 特殊的调试符号</h3>
-<ul>
-<li>官方目录给的定位：有些符号不是普通函数/变量（如内联、模板实例化）。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.4 技巧和注意事项</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.4.2 改变执行及其副作用</h3>
-<ul>
-<li>官方目录给的定位：在 gdb 里「改变量 / 强行跳转」会污染程序状态。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.4 技巧和注意事项</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.4.3 符号匹配的自动化</h3>
-<ul>
-<li>官方目录给的定位：批量给同名符号下断点的技巧。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.4 技巧和注意事项</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.4.4 后期分析</h3>
-<ul>
-<li>官方目录给的定位：进程已经死了，靠留下的 core + 符号事后查。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.4 技巧和注意事项</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.4.5 内存保护</h3>
-<ul>
-<li>官方目录给的定位：调试器写内存时的权限边界。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.4 技巧和注意事项</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>1.4.6 断点不工作</h3>
-<ul>
-<li>官方目录给的定位：最常见的一类「gdb 不停」的原因清单。</li>
-<li>放进本篇的位置：它服务于 <code class="c">1.4 技巧和注意事项</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p>六个坑逐个说（对应原书 1.4.1–1.4.6）：</p>
+<h3>特殊符号：不是每个名字都能 break</h3>
+<p>内联函数、模板实例化、编译器生成的合成函数，在符号表里的存在形式和普通函数不同。内联函数没有独立地址（5.3），<code class="c">break</code> 上去 gdb 会把它解析到<strong>所有内联展开点</strong>；模板函数的真实名字是实例化后的（<code class="c">foo&lt;int&gt;</code>），敲短名要靠 gdb 的符号补全。<strong>查不到名字时先别怀疑 gdb，用 <code class="c">info functions 关键词</code> 看符号表里到底有什么。</strong></p>
+<h3>改变执行的副作用（上面例子已演示）</h3>
+<p><code class="c">set var</code> / <code class="c">jump</code> / <code class="c">return</code> 都会改写程序状态。纪律一句话：<strong>这些命令只用于验证假设，验证完必须重跑</strong>；污染后的输出永远不许进 issue。</p>
+<h3>批量符号匹配：rbreak</h3>
+<p>给一大批同名/同前缀函数下断点不用逐个敲：</p>
+<pre class="code" data-label="text"><code class="c">(gdb) rbreak ring_.*        ← 正则匹配，一次给 ring_push/ring_pop/... 全下上
+</code></pre>
+<p>跑抓竞态或想确认"这批回调里到底谁被调了"时特别好用。</p>
+<h3>后期分析：人死了照样验尸</h3>
+<p>进程已经退出、手里只有 core——<code class="c">gdb ./app core.1234</code> 照样能看栈、看变量，前提是符号还在。线上二进制通常 strip 过，配套做法是构建时把符号单独存档：</p>
+<pre class="code" data-label="shell"><code class="c">objcopy --only-keep-debug app app.debug   # 符号单独存一份
+objcopy --strip-debug app
+objcopy --add-gnu-debuglink=app.debug app # 二进制里留个&quot;书签&quot;指过去
+</code></pre>
+<p>出事后 <code class="c">gdb ./app core</code> 会自动顺着 debuglink 找到符号——build-id 必须和出事那份二进制一致（6.1）。</p>
+<h3>内存保护：gdb 写内存也会吃 mprotect 的亏</h3>
+<p>代码段是只读映射（<code class="c">r-xp</code>），gdb 下软件断点时要往里面写 <code class="c">0xCC</code>——内核为 ptrace 开了特例才写得进去。但如果目标区域连这个特例都不适用（比如代码在 ROM/Flash 上），软件断点根本落不下去，只能换硬件断点（<code class="c">hbreak</code>，用 CPU 调试寄存器，不修改内存）。</p>
+<h3>断点不工作：按这张清单分诊</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>最可能的原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">Function not defined</code></td>
+<td>函数被内联/被 strip，符号层查不到（1.3）</td>
+</tr>
+<tr>
+<td>断点显示 <code class="c">pending</code></td>
+<td>符号在还没加载的共享库里，库加载后才会落</td>
+</tr>
+<tr>
+<td>断点设了但从不命中</td>
+<td>ASLR 让地址漂移——先 <code class="c">start</code> 让程序加载好再下断</td>
+</tr>
+<tr>
+<td>命中了但"不是我那路数据"</td>
+<td>多线程：别的线程先撞上，用 <code class="c">break ... thread N</code> 限定</td>
+</tr>
+<tr>
+<td>写断点报只读</td>
+<td>落点在被 mprotect 的区域或 ROM，换 <code class="c">hbreak</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="4">
 <li>
@@ -1337,11 +1382,20 @@ r = 200                      ← 程序日志/输出里现在写的是 200
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>一条完整链路：源码 → 编译生成 .debug_* → gdb 符号层查表 → 目标层用 ptrace/int3 暂停 → 用户界面把结果翻译成源码行。</li>
-<li>与之配套的两条纪律：调试信息不进固件 .bin；线上二进制与 debug 文件必须 build-id 一致。</li>
-<li>章内 1.4.6「断点不工作」是后续 Ch5（优化）、Ch16（远程）、Ch17（容器）三章共同的引子。</li>
-</ul>
+<h3>一条链：从源码到你眼睛</h3>
+<p>本章全部内容其实是一条链上的五节，任何一节断了，症状都不同：</p>
+<pre class="code" data-label="text"><code class="c">源码 ──编译(-g)──&gt; .debug_* 表 ──gdb 符号层查表──&gt; 目标层 int3/ptrace ──&gt; 界面翻译成 demo.c:4
+        ↑1.1             ↑1.2 说明书和                ↑1.3.3               ↑1.3.1
+        表怎么生成        内存对不上就显示错值           断点的物理本质        你看到的一切
+</code></pre>
+<p>上面"四站"演练就是按这条链排的。<strong>以后遇到任何调试怪象，先问"断在哪一节"</strong>——这比"换个 gdb 版本试试"高到不知道哪里去了。</p>
+<h3>两条配套纪律</h3>
+<ol>
+<li><strong>调试信息不进固件 .bin</strong>：<code class="c">.debug_*</code> 不带 SHF_ALLOC，<code class="c">objcopy -O binary</code> 时自动丢掉——嵌入式侧放心开 <code class="c">-g</code>，烧进片子的东西一个字节都不会多；</li>
+<li><strong>线上二进制与 debug 文件 build-id 必须一致</strong>：符号是"配套说明书"，版本对不上时 gdb 会给你看一本正经的错值（1.2），比没有符号更害人。</li>
+</ol>
+<h3>这一章往外辐射的线</h3>
+<p>1.4.6「断点不工作」是后面三章共同的引子：优化让函数消失（Ch5）、远程调试的架构匹配（Ch16）、容器里 ptrace 被拦（Ch17）——到时候看到同样的症状，回这里按三层分诊即可。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1408,26 +1462,22 @@ munmap(0x7f..., 204800) = 0             ← free(big)：立刻 munmap 还给 OS
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>ptmalloc 的三级结构（原书 2.1.1）</h3>
+<p>glibc 的分配器把堆组织成三层，从大到小：</p>
+<pre class="code" data-label="text"><code class="c">arena（批发区，一次 brk/mmap 拿一大块）
+  └─ chunk（零售单位，你拿到的每一块）
+       └─ bin（回收站：free 的 chunk 按大小分类挂着等复用）
+</code></pre>
 <ul>
-<li>glibc ptmalloc 用 <code class="c">arena</code> 管理一个或多个堆，<code class="c">chunk</code> 是分配单位，头部含 <code class="c">prev_size</code>/<code class="c">size</code> 与标志位；释放的小块进 <code class="c">bin</code>（fastbin/unsorted/small/large）以便复用。</li>
-<li><code class="c">malloc_usable_size(p)</code> 常大于请求的 32 字节，因为要对齐（64 位通常 16 字节）并容纳 chunk 头；越界写 1 字节往往先踩到的是元数据而不是别人数据。</li>
-<li>超过 <code class="c">M_MMAP_THRESHOLD</code>（默认 128 KiB，可动态调整）的分配直接走 <code class="c">mmap</code>，<code class="c">free</code> 时 <code class="c">munmap</code> 还给 OS；小块释放后 RSS 不会立刻下降，这是「水位」不是「泄漏」。</li>
+<li><strong>chunk 头</strong>：每个 chunk 开头有 <code class="c">prev_size</code> 和 <code class="c">size</code> 两个字段（各 8 字节），<code class="c">size</code> 的低 3 位还兼职当标志位（比如"前一个 chunk 是否空闲"）。这就是为什么 <code class="c">malloc(32)</code> 实际给你 40 字节——16 字节对齐 + 头部开销。<strong>调试意义：你越界写 1 字节，踩到的往往先是下一个 chunk 的头，所以崩溃经常推迟到某次 free 检查账本时才爆</strong>（<code class="c">malloc(): corrupted top size</code>）。</li>
+<li><strong>bin 按大小分档</strong>：fastbin（小块，快速复用）→ unsorted（中转站）→ small/large bin。free 不是"还给内核"，是把 chunk 挂进对应 bin——上面 strace 里 <code class="c">free(a)</code> 没有任何 syscall 就是这个原因。</li>
 </ul>
-<h3>2.1.1 ptmalloc</h3>
-<ul>
-<li>官方目录给的定位：glibc 的实现：arena、chunk、bin 怎么组织。</li>
-<li>放进本篇的位置：它服务于 <code class="c">2.1 理解内存管理器</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>2.1.2 TCMalloc</h3>
-<ul>
-<li>官方目录给的定位：另一种分配器（线程缓存），思路差异。</li>
-<li>放进本篇的位置：它服务于 <code class="c">2.1 理解内存管理器</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>2.1.3 多个堆</h3>
-<ul>
-<li>官方目录给的定位：为什么一个进程里可能有好几个堆。</li>
-<li>放进本篇的位置：它服务于 <code class="c">2.1 理解内存管理器</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<h3>TCMalloc 的另一种思路（原书 2.1.2）</h3>
+<p>ptmalloc 的 arena 有锁，多线程抢同一个 arena 要排队。TCMalloc/jemalloc 的解法是<strong>每个线程发一个私有小仓库</strong>（thread cache）：线程自己的小块分配根本不碰锁，只有私有仓库空了才去中央仓库补货。低延迟系统换分配器，买的就是这个"不排队"。</p>
+<h3>为什么一个进程有好几个堆（原书 2.1.3）</h3>
+<p>ptmalloc 自己也知道锁竞争是问题，所以线程多了会自动开新 arena（最多 8×核数个），每个 arena 是一段独立的堆。<strong>调试推论</strong>：core 文件里堆不再是一段连续内存，做"水平搜索"（Ch11）时要遍历 <code class="c">maps</code> 里所有可写匿名映射，只搜 <code class="c">[heap]</code> 那一段会漏掉大半。</p>
+<h3>大块走 mmap，小块走 arena</h3>
+<p><code class="c">M_MMAP_THRESHOLD</code>（默认 128 KiB）是分水岭：超过它的分配直接 <code class="c">mmap</code> 向内核要独立的一块，<code class="c">free</code> 时立刻 <code class="c">munmap</code> 还掉；不到阈值的走 arena/bin 复用。所以<strong>"free 后 RSS 不降"只发生在小块上</strong>——大块是即借即还的。这是 14.2 判断"缓存还是泄漏"的物理基础。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1494,11 +1544,25 @@ Aborted (core dumped)
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>chunk 头怎么读</h3>
+<p>上面例子的 <code class="c">x/2gx p-16</code> 已经演示了读法，把细节钉死：</p>
 <ul>
-<li>典型动作：从 <code class="c">p</code> 往回退 16 字节读 chunk 的 <code class="c">size</code> 字段（低 3 位是 PREV_INUSE/IS_MMAPPED/NON_MAIN_ARENA 标志），判断块大小与是否在用。</li>
-<li>gdb 里可 <code class="c">x/4gx p-16</code> 看头部、<code class="c">main_arena</code> 看 bin 链；glibc 带 <code class="c">libc6-dbg</code> 时还能 <code class="c">p *(struct malloc_chunk*)(p-16)</code>。</li>
-<li>元数据被写坏时别只信账本：用 ASan 的 redzone / valgrind memcheck 在踩坏当场拦截，比事后读账本可靠得多。</li>
+<li><strong>为什么是 p-16</strong>：64 位下 chunk 头是两个 8 字节字段（<code class="c">prev_size</code> + <code class="c">size</code>），共 16 字节，就排在用户数据正前方；</li>
+<li><strong>size 的低 3 位是标志，不是大小</strong>：<code class="c">PREV_INUSE</code>（前一块在用）、<code class="c">IS_MMAPPED</code>（这块是 mmap 来的）、<code class="c">NON_MAIN_ARENA</code>（属于非主 arena）。上面读到的 <code class="c">0x21</code> 要拆开看：<code class="c">0x21 &amp; ~7 = 0x20</code>（真实大小 32 字节）+ <code class="c">0x1</code>（PREV_INUSE）。<strong>忘了 <code class="c">&amp; ~7</code>，块大小会读大 1–7 字节</strong>；</li>
+<li>装了 <code class="c">libc6-dbg</code> 后还能让 gdb 直接按结构体解释：<code class="c">p *(struct malloc_chunk *)(p-16)</code>，字段名都有了，不用手算。</li>
 </ul>
+<h3>bin 链：空闲块的花名册</h3>
+<p>free 掉的 chunk 不会消失，而是被链进 bin 的双向链表。gdb 里看主 arena 的账本：</p>
+<pre class="code" data-label="text"><code class="c">(gdb) p main_arena.bins        ← 需要 libc6-dbg
+</code></pre>
+<p>顺着 bin 链能数出"当前有多少空闲块、各多大"。<strong>侦查价值</strong>：如果一块内存在 bin 链里出现了两次（double free）或链指针被写成乱码（越界踩的），账本自己就喊救命了。</p>
+<h3>账本的边界：它只能告诉你"事后"</h3>
+<p>元数据是被动的——它记录结果，不记录过程。谁踩的、什么时候踩的，账本一个字都不会说。所以元数据侦查的定位是<strong>线索</strong>：告诉你"哪块被踩了、踩成了什么样"，然后换主动工具抓现行：</p>
+<ul>
+<li><strong>ASan</strong>：给每块内存围上 redzone，越界写发生的那条指令就炸，并附上分配栈/释放栈/越界栈三份；</li>
+<li><strong>valgrind memcheck</strong>：每条访存指令都查影子内存，慢 10–30 倍但同样当场拦截。</li>
+</ul>
+<p>一句话：<strong>账本用来还原现场，ASan 用来抓现行</strong>——10.5 的实战故事就是两者配合的完整流程。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="2">
 <li><strong>越界写不一定马上崩</strong>。写穿用户区首先破坏的是相邻 chunk 的元数据，要等下一次 <code class="c">malloc</code> / <code class="c">free</code> 走到那段元数据时才炸——所以「崩溃点」常常离「真正的 bug 点」很远。书 <code class="c">2.2 利用堆元数据</code>教的就是从被破坏的元数据反推谁写的。</li>
@@ -1575,11 +1639,40 @@ All heap blocks were freed -- no leaks are possible   ← ……零泄漏
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>三章依赖：Ch3 内存损坏（谁被写坏）、Ch10 内存调试工具（谁去拦）、Ch14 内存泄漏（谁没还）。</li>
-<li>一条实用判据：先看 RSS 曲线与 OOM 记录，再用 valgrind/LSan 区分「真泄漏」与「分配器缓存」，最后才翻 chunk 头。</li>
-<li>书里没覆盖的现代工具：ASan/LSan/UBSan 的报告格式以 LLVM 官方文档为准，见 symptom/Ch3。</li>
-</ul>
+<h3>这章是后面三章的地基</h3>
+<p>同一个"堆"，后面三章各从它身上问一个问题：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>拿本章的什么去用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ch3 内存损坏</td>
+<td>chunk 头/bin 链是"案发现场"——越界写先踩账本（2.2 的例子）</td>
+</tr>
+<tr>
+<td>Ch10 内存调试工具</td>
+<td>ASan redzone、MALLOC_CHECK_ 检查的都是这套元数据</td>
+</tr>
+<tr>
+<td>Ch14 内存泄漏</td>
+<td>"RSS 是水位不是泄漏"（2.1 mmap 阈值 + 上面的例子）</td>
+</tr>
+</tbody>
+</table></div>
+<p>跳过这章直接背 ASan 报告字段，会分不清 <code class="c">heap-buffer-overflow</code> 和 <code class="c">use-after-free</code> 的定位逻辑——一个指"踩出红线"，一个指"摸进已回收的 chunk"。</p>
+<h3>一条实用排查顺序</h3>
+<p>遇到"内存不对劲"，按这个顺序走，别一上来翻 chunk 头：</p>
+<pre class="code" data-label="text"><code class="c">1. RSS 曲线 / OOMKill 记录        → 现象归类：涨不停？崩在 free？
+2. valgrind / LSan                → 判定：真泄漏？越界？UAF？
+3. （工具指到具体块后）x/2gx p-16 → 取证：那块内存的账本长什么样
+</code></pre>
+<p>工具在前、账本在后——2.2 说过，账本只记录结果不记录过程。</p>
+<h3>一个容易误判的正常现象</h3>
+<p>core 或 maps 里看到<strong>多段</strong> heap/匿名映射不是异常：多 arena（2.1.3）+ mmap 大块（&gt;128 KiB）+ 每个线程自己的栈，都会各占一段。做水平搜索（Ch11）时漏掉任何一段，结论就可能错。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1655,26 +1748,21 @@ allocated by thread T0 here:
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>四类损坏各有各的"作案手法"（对应原书 3.1.1–3.1.3）：</p>
+<h3>越界写（上溢/下溢）</h3>
+<p>写过了数组边界，踩到的是"邻居"。邻居是谁取决于在哪：</p>
 <ul>
-<li>溢出/下溢：<code class="c">buf[8]='X'</code> 踩到相邻变量或 chunk 头；栈上常改到返回地址/保存的寄存器，堆上常改到下一个 chunk 的 <code class="c">size</code>。</li>
-<li>UAF（use-after-free）：<code class="c">free(p)</code> 后继续读写，内容可能已被分配器复用给别的对象，表现为「值莫名其妙变了」而非必崩。</li>
-<li>未初始化读：栈/堆内容是上次留下的随机值，Debug 下常「恰好是 0」所以测不出来，Release 或换输入就变。</li>
+<li><strong>栈上</strong>：数组旁边是保存的寄存器、返回地址——踩到返回地址就是经典的栈溢出利用面（3.4 的金丝雀就是防它的）；</li>
+<li><strong>堆上</strong>：数组旁边是下一个 chunk 的头（2.2）——踩到 <code class="c">size</code> 字段，崩溃推迟到某次 free 检查账本时才爆。</li>
 </ul>
-<h3>3.1.1 内存溢出与下溢</h3>
-<ul>
-<li>官方目录给的定位：数组 / <code class="c">memcpy</code> 写越界。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.1 内存是怎么损坏的</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>3.1.2 访问释放的内存</h3>
-<ul>
-<li>官方目录给的定位：UAF。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.1 内存是怎么损坏的</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>3.1.3 使用未初始化的值</h3>
-<ul>
-<li>官方目录给的定位：拿垃圾值当真值用。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.1 内存是怎么损坏的</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p><strong>关键特征：作案（越界写）和案发（崩）不在同一行代码，甚至不在同一天。</strong></p>
+<h3>释放后使用 UAF</h3>
+<p><code class="c">free(p)</code> 只把内存还给分配器，<strong>不擦内容、不解除映射</strong>（2.1）。所以 <code class="c">p</code> 之后还能读写——只是那块内存随时会被下一次 <code class="c">malloc</code> 领走改作他用（上面的例子里订单价格变成了 "CANCEL ALL" 的字节）。</p>
+<p>UAF 最阴险的形式是<strong>静默错误</strong>：程序不崩，只是值悄悄变了。交易场景里这就是"价格/数量变成垃圾数但进程活着"的来源。</p>
+<h3>重复释放 double free</h3>
+<p>同一块内存 free 两次，第二次 free 会让它同时出现在 bin 链的两个位置（2.2 的花名册记了重名），之后的两次 malloc 会返回<strong>同一个地址</strong>给两个不同用途——和 UAF 殊途同归。glibc 对"连续 double free 同一块"有检测（<code class="c">double free or corruption</code>），但中间隔一次分配再 free 就查不出了。</p>
+<h3>未初始化读</h3>
+<p>栈变量和 malloc 来的堆内存，内容是"上一位房客留下的"。麻烦在于 <strong>Debug 下这个垃圾值常常是 0</strong>（新栈页被内核清零、调试运行栈用得浅），<code class="c">if (flag)</code> 恰好走对分支，测试全绿；Release 下栈布局变了，垃圾值不是 0 了，行为立刻分叉。这就是"Debug 能跑、Release 崩"的最高频根因（Ch5 详谈）。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1761,31 +1849,59 @@ valgrind ./m                                                   # 不换二进制
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>四步流程（对应原书 3.2.1–3.2.4）：</p>
+<h3>初始调查：core 里先归类（3.2.1 + 3.2.3）</h3>
+<p>上面例子的最低配三条命令干的就是这件事。<strong>归类看两个信号</strong>：</p>
 <ul>
-<li>选型速记：ASan 拦越界 + UAF（编译期插桩，快，需重编）；valgrind memcheck 不重编但慢 10–30×；UBSan 抓未定义行为（移位、对齐、有符号溢出）；LSan 专管泄漏。</li>
-<li>core 里先看 <code class="c">bt</code>、故障地址、<code class="c">info proc mappings</code>，再用 <code class="c">x/</code> 看故障地址附近字节模式（0xCC/0x00/重复 ASCII 常提示填充或越界）。</li>
-<li>分治缩小范围：<code class="c">git bisect</code> 找引入提交、最小复现、把可疑模块单独跑 ASan，见 Ch8。</li>
+<li><strong>崩在哪类内存</strong>：<code class="c">info proc mappings</code> 告诉你故障地址落在栈、堆还是只读段；</li>
+<li><strong>崩的形态</strong>：<code class="c">bt</code> 一片乱码/<code class="c">Cannot access memory</code> → 返回地址被踩，<strong>栈</strong>方向；<code class="c">bt</code> 干净、崩在 <code class="c">malloc</code>/<code class="c">free</code> 内部 → 账本被踩，<strong>堆</strong>方向（3.2.3 的判别口诀：栈炸当场炸，堆炸延迟炸）。</li>
 </ul>
-<h3>3.2.1 初始调查</h3>
-<ul>
-<li>官方目录给的定位：先看什么：崩溃类型、地址、附近内存。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.2 调试内存损坏</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>3.2.2 内存调试工具</h3>
-<ul>
-<li>官方目录给的定位：工具选型。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.2 调试内存损坏</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>3.2.3 堆与栈内存损坏对比</h3>
-<ul>
-<li>官方目录给的定位：两类现场的判别特征。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.2 调试内存损坏</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>3.2.4 工具箱</h3>
-<ul>
-<li>官方目录给的定位：常用手法清单。</li>
-<li>放进本篇的位置：它服务于 <code class="c">3.2 调试内存损坏</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p>字节模式也是证词：<code class="c">0x41</code>（'A'）、<code class="c">0x00</code>、重复 ASCII → 多半被 memset/strcpy 踩；<code class="c">0xCC</code> → 调试填充。</p>
+<h3>工具选型：各管一类（3.2.2）</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>抓什么</th>
+<th>代价</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ASan</strong></td>
+<td>越界 + UAF</td>
+<td>重编，~2× 慢，内存 2–3×</td>
+<td>开发期/盘前回放常开</td>
+</tr>
+<tr>
+<td><strong>valgrind memcheck</strong></td>
+<td>越界 + UAF + <strong>未初始化读</strong></td>
+<td>不换二进制，慢 10–30×</td>
+<td>定点深挖</td>
+</tr>
+<tr>
+<td><strong>UBSan</strong></td>
+<td>未定义行为（移位、对齐、有符号溢出）</td>
+<td>重编，开销小</td>
+<td>和 ASan 一起挂</td>
+</tr>
+<tr>
+<td><strong>LSan</strong></td>
+<td>泄漏</td>
+<td>几乎零额外开销（随 ASan）</td>
+<td>退出时自动跑</td>
+</tr>
+</tbody>
+</table></div>
+<p>一个常被忽略的分工：<strong>只有 valgrind 能抓"未初始化读"</strong>（3.1.3），ASan 管不了这个——它不是越界也不是 UAF，内存本身是合法的。</p>
+<h3>工具箱：缩小范围的三个动作（3.2.4）</h3>
+<p>工具报完"案发点"之后，找"引入点"用这三招（Ch8 详解）：</p>
+<ol>
+<li><strong><code class="c">git bisect</code></strong>：能复现的话，二分历史提交找到引入 bug 的那一次；</li>
+<li><strong>最小复现</strong>：把崩的输入不断删字节，删到"再删就不崩"为止——剩下的就是触发条件；</li>
+<li><strong>隔离跑</strong>：把可疑模块单独抽出来挂 ASan 跑，排除其他代码的干扰（18.2 的实验代码思路）。</li>
+</ol>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="2">
 <li><strong><code class="c">3.2.3 堆与栈损坏对比</code>是分诊关键</strong>：栈损坏常当场把返回地址踩掉，<code class="c">bt</code> 一片乱码或 <code class="c">Cannot access memory</code>；堆损坏常延迟到下次 <code class="c">malloc/free</code> 才炸，栈看起来是干净的。</li>
@@ -1871,11 +1987,22 @@ ntohl 之后:  0x12345678
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>大小端决定多字节值在内存里的排列：<code class="c">0x12345678</code> 在小端机上是 <code class="c">78 56 34 12</code>；用错类型或跨主机传结构体就会读成 <code class="c">0x78563412</code>。</li>
-<li>排查手法：<code class="c">x/4xb &amp;v</code> 看原始字节，再手算大小端，与 <code class="c">p v</code> 的值对比；网络字节序要显式 <code class="c">ntohl</code>/<code class="c">htonl</code>，不要靠结构体内存布局直传。</li>
-<li>与 1.2「数据类型不一致」同源：都是「类型/布局是内存的解释器」这条主线的实战版。</li>
-</ul>
+<h3>大小端：同一个数，两种摆法</h3>
+<p><code class="c">0x12345678</code> 这个 4 字节的数，两种 CPU 在内存里的摆法：</p>
+<pre class="code" data-label="text"><code class="c">大端（网络字节序）：  12 34 56 78     ← 高位在前，和人书写一致
+小端（x86/ARM 默认）：78 56 34 12     ← 低位在前
+</code></pre>
+<p><code class="c">memcpy(&amp;v, pkt, 4)</code> 是把线上字节<strong>按内存顺序原样搬进 <code class="c">uint32_t</code></strong>——在小端机上，第一个字节 <code class="c">0x12</code> 被当成了最低位，于是值变成了 <code class="c">0x78563412</code>。一个比特都没丢，只是"读的人"用了错的规则。这就是上面的例子和 1.2「类型不一致」同出一门：<strong>字节是事实，类型/字节序是解释</strong>。</p>
+<h3>排查手法：先字节，后值</h3>
+<pre class="code" data-label="text"><code class="c">(gdb) x/4xb pkt     → 12 34 56 78      ← 字节层：和网络抓包一致，没坏
+(gdb) p/x v         → 0x78563412        ← 解释层：反了
+</code></pre>
+<p>字节对、值反 → 解释规则错；字节本身就反 → 上游写错了。<strong>这个顺序不能反</strong>——先改业务逻辑"补偿"之前，必须确认坏在哪一层，否则等于把 bug 固化进代码。</p>
+<h3>正确做法：显式转换，不赌布局</h3>
+<pre class="code" data-label="C"><code class="c">v = ntohl(v);      /* 网络序 → 主机序，收发两侧成对使用 */
+s = htons(s);      /* 主机序 → 网络序 */
+</code></pre>
+<p><code class="c">ntohl/htonl</code> 在大端机上是空操作、小端机上是字节交换——写一次，两端都对。<strong>永远不要靠结构体内存布局直接 send/recv</strong>：对齐、pack、位域、64 位 <code class="c">long</code> 的平台差异都会让"同一份定义"在两边摆出不同的字节（坑点表里的结构体直传就是这条）。</p>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1975,11 +2102,27 @@ int main(void) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>栈帧里都有谁：越界后能踩到的名单</h3>
+<p>一个典型栈帧从高地址到低地址大致是：</p>
+<pre class="code" data-label="text"><code class="c">返回地址          ← 踩到它：SIGSEGV / SIGILL，或干脆&quot;跳去执行奇怪的地方&quot;
+保存的 rbp
+canary（开了 -fstack-protector 才有）  ← 踩到它：返回前校验失败，当场 abort
+局部变量（max_orders、buf…）
+</code></pre>
+<p><code class="c">buf[8] = 'X'</code> 具体踩中谁，<strong>取决于编译器的排布</strong>：变量声明顺序不一定等于内存顺序（编译器可重排），变量之间还可能有对齐 padding。所以同一个越界写：</p>
 <ul>
-<li>栈帧里相邻的是局部变量、canary（若开 <code class="c">-fstack-protector</code>）、保存的 <code class="c">rbp</code> 与返回地址；<code class="c">char buf[8]; buf[8]='X'</code> 具体踩到谁取决于编译器的排布。</li>
-<li>现象分两类：值被悄悄改（业务逻辑错）与返回地址被改（SIGSEGV/SIGILL，或 <code class="c">*** stack smashing detected ***</code>）。</li>
-<li>定位：<code class="c">-fstack-protector-all</code> 让破坏当场报；gdb 里 <code class="c">info frame</code> + <code class="c">x/16gx $sp</code> 对照源码变量地址；ASan 的 stack-buffer-overflow 直接给偏移。</li>
+<li>落进 padding → 毫无现象（最危险：bug 潜伏着）；</li>
+<li>踩到相邻变量 → 值被悄悄改（上面的 <code class="c">max_orders</code>）；</li>
+<li>踩到 canary → <code class="c">*** stack smashing detected ***</code>，当场死给你看（最好的结局）；</li>
+<li>踩到返回地址 → 崩在八竿子打不着的地址。</li>
 </ul>
+<h3>两类现象对应两条排查路</h3>
+<ol>
+<li><strong>值被悄悄改</strong>（业务逻辑错）：程序不崩，只是某个变量"自己变了"。用 gdb 的 <code class="c">watch max_orders</code> 下硬件观察点——<strong>谁改它，CPU 就停在哪行</strong>，这是抓"鬼改值"的标准动作；</li>
+<li><strong>返回地址被改</strong>（崩溃）：先别怀疑被攻击，90% 是本地数组越界或 <code class="c">memcpy</code> 长度算错（<code class="c">sizeof</code> 用了指针而不是数组是经典写法）。</li>
+</ol>
+<h3>防线的取舍</h3>
+<p><code class="c">-fstack-protector-strong</code>（发行版默认）把"事后随机崩"提前成"当场明确报错"，代价只是每个函数几条指令——<strong>这是用几个纳秒买"崩溃点=作案点"的划算买卖</strong>。<code class="c">-fstack-protector-all</code> 覆盖更全（所有带数组的函数），开发期值得开；ASan 则直接给出越界偏移，是定位阶段的最强工具。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2055,11 +2198,49 @@ int main(void) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>四类现象 → 四类工具：越界/UAF → ASan；未初始化 → valgrind/UBSan 与 <code class="c">-Wmaybe-uninitialized</code>；泄漏 → LSan/valgrind；类型解释错 → 1.2/3.3 的手算字节。</li>
-<li>一条纪律：先在作案现场拦（插桩/canary），再谈事后 core 分析；长跑进程尤其如此。</li>
-<li>本章与 symptom/Ch3 的 <code class="c">0.x′ 零起点 ASan 报告解剖课</code> 配套，书给分类，笔记给真实报告逐行读法。</li>
-</ul>
+<h3>四类现象 → 四类工具的对照表</h3>
+<p>上面的分流表给出"现象→归类"，这里补上"归类→工具"这最后一环：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>归类</th>
+<th>首选工具</th>
+<th>为什么是它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>越界 / UAF</td>
+<td>ASan</td>
+<td>redzone 当场拦，三段栈给全时间线（3.1）</td>
+</tr>
+<tr>
+<td>未初始化读</td>
+<td>valgrind memcheck</td>
+<td>只有它跟踪"每个字节是否被初始化过"（3.2）</td>
+</tr>
+<tr>
+<td>泄漏</td>
+<td>LSan / valgrind</td>
+<td>退出时数"没人指向的块"（Ch14）</td>
+</tr>
+<tr>
+<td>类型/字节序解释错</td>
+<td><code class="c">x/</code> + 手算</td>
+<td>数据没坏，工具不会报（3.3）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>选错工具的代价</strong>：拿 ASan 去查未初始化读，跑一天也不会报——那不是它的管辖范围。所以归类反射不是仪式，是省钱。</p>
+<h3>一条纪律：先当场拦，再事后查</h3>
+<p>内存损坏的作案点和案发点常常分离（3.1 开篇那句），所以优先级永远是：</p>
+<pre class="code" data-label="text"><code class="c">插桩/canary 当场拦截（作案=案发，有栈可查）
+      ↓ 抓不到才退到
+core + 符号事后反推（案发晚于作案，现场可能已灭失）
+</code></pre>
+<p>长跑进程尤其依赖第一条——跑三天才崩一次的服务，core 里能剩下的线索通常不够定案。</p>
+<h3>配套实练</h3>
+<p>分类记住了不等于会查。symptom/Ch3 有一节"ASan 报告解剖课"，拿真实报告逐行读（redzone、shadow memory、三段栈各在哪一行）——书给分类，那节给手感，两个都要过一遍。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2132,21 +2313,19 @@ v 的内存字节: 78 56 34 12   ← 小端：最低有效字节住最低地址
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>对齐（原书 4.1.1）：编译器为什么塞空隙</h3>
+<p>CPU 读内存喜欢"按格子取数"：4 字节的 <code class="c">uint32_t</code> 从 4 的倍数地址开始读最快。编译器为了迁就这个脾气，会给每个成员安排<strong>自身对齐值的整数倍</strong>偏移——<code class="c">uint32_t</code> 必须落在 4 的倍数上，于是 <code class="c">char</code> 后面硬补 3 字节（上面例子的排布图）。结构体尾巴也要补到"最大成员对齐"的倍数，保证数组里下一个元素的开头仍然对齐。</p>
+<p>两条实用结论：</p>
 <ul>
-<li>对齐规则：成员偏移通常取 <code class="c">min(自身大小, 最大对齐)</code> 的整数倍；<code class="c">struct {char tag; uint32_t seq; uint16_t len;}</code> 在 64 位上 sizeof 常为 12（1 + 3 padding + 4 + 2 + 2 尾部 padding）。</li>
-<li><code class="c">offsetof(struct pkt, seq)</code> 与 <code class="c">sizeof</code> 实测比手推可靠；<code class="c">#pragma pack(1)</code> 能压掉 padding 但会引发非对齐访问，在 ARM 上可能触发对齐异常或性能骤降。</li>
-<li>大小端：<code class="c">uint32_t v=0x12345678</code>，小端内存是 <code class="c">78 56 34 12</code>；x86 / AArch64 默认小端，网络字节序是大端，跨主机传二进制必须显式转换。</li>
+<li><strong>手推不如实测</strong>：<code class="c">sizeof</code> 和 <code class="c">offsetof</code> 打印出来和排布图对一遍，比背规则可靠；</li>
+<li><strong><code class="c">#pragma pack(1)</code> 是把双刃剑</strong>：压掉 padding 让布局变紧凑（网络协议、硬件寄存器映射常用），但成员变成非对齐访问——x86 上只是略慢，ARM 上可能直接对齐异常或被内核模拟（慢几个数量级）。</li>
 </ul>
-<h3>4.1.1 对齐</h3>
-<ul>
-<li>官方目录给的定位：为什么 <code class="c">char</code> 后面会空 3 字节。</li>
-<li>放进本篇的位置：它服务于 <code class="c">4.1 对齐和大小端</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>4.1.2 大小端</h3>
-<ul>
-<li>官方目录给的定位：多字节整数的高位存在低地址还是高地址。</li>
-<li>放进本篇的位置：它服务于 <code class="c">4.1 对齐和大小端</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<h3>大小端（原书 4.1.2）：字节怎么排队</h3>
+<p><code class="c">0x12345678</code> 放进内存，两种排法（3.3 已出过故障现场，这里是规则本体）：</p>
+<pre class="code" data-label="text"><code class="c">大端：12 34 56 78   ← 高位在前，网络字节序
+小端：78 56 34 12   ← 低位在前，x86 / AArch64 默认
+</code></pre>
+<p><strong>为什么调试必须懂这个</strong>：<code class="c">x/4xb &amp;v</code> 打出 <code class="c">78 56 34 12</code> 时，你得能立刻翻译回 <code class="c">0x12345678</code>——读 core、看网络抓包、对硬件寄存器值，天天都在做这个小翻译。跨主机传二进制必须 <code class="c">htonl/ntohl</code> 显式转换，赌"两边都是小端"迟早遇到大端设备（部分网络设备、PowerPC、老 ARM）。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2218,11 +2397,23 @@ Base:   [ vptr ][   x    ]      ← &amp;obj 指向 vptr；&amp;x = &amp;obj + 8
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>单继承带虚函数时，对象头部通常是 vptr（8 字节）再跟成员；多重继承下不同基类指针可能指向对象内不同偏移，<code class="c">(void*)p</code> 与 <code class="c">dynamic_cast</code> 结果不同。</li>
-<li>调试时 <code class="c">ptype /o T</code> 能打印布局；gdb 的 pretty printer（Ch9）正是用来把这种布局翻译成可读字段。</li>
-<li>纯 C 主线可用「结构体 + 函数指针表」类比理解 vptr，但不要照搬 RTTI/虚继承的复杂度。</li>
-</ul>
+<h3>vptr：虚函数让对象头多出一个指针</h3>
+<p>上面例子的结论先钉死：<strong>类里只要有一个虚函数，每个对象就胖 8 字节</strong>（64 位下）——编译器在对象最前面塞一个 vptr，指向只读段里一张"函数地址表"（虚表）。调虚函数就是"查这张表再跳"，所以同一行 <code class="c">p-&gt;f()</code>，p 指向不同子类对象时跳去不同的代码。</p>
+<p><strong>core 侦查价值</strong>：<code class="c">x/2gx obj</code> 看到第一个值是指向 <code class="c">.rodata</code>/<code class="c">.data.rel.ro</code> 区域的指针，基本就是 vptr——顺着它不仅能确认"这是多态对象"，还能从虚表内容认出对象的真实类型（子类表内容不同）。</p>
+<h3>多重继承：同一个对象，好几个"起始地址"</h3>
+<pre class="code" data-label="cpp"><code class="c">struct A { long a; };
+struct B { long b; };
+struct C : A, B { long c; };   /* C 的对象里，A 子对象在偏移 0，B 子对象在偏移 8 */
+</code></pre>
+<p><code class="c">C* pc</code> 转成 <code class="c">B*</code> 时，指针值会<strong>加 8</strong>——<code class="c">dynamic_cast</code> 和 <code class="c">(void*)</code> 的结果不一样。这就是为什么坑点表说"对象地址 ≠ 首成员地址"：调试时拿 <code class="c">this</code> 和成员地址对不上，先想是不是站在某个基类子对象的视角上。</p>
+<h3>纯 C 读者怎么理解这张表</h3>
+<p>C 里手写的"结构体第一个成员是函数指针表"就是 vptr 的手动版：</p>
+<pre class="code" data-label="C"><code class="c">struct animal {
+    const struct animal_vtbl *vptr;   /* ← 手动 vptr，和编译器塞的位置一样 */
+    int legs;
+};
+</code></pre>
+<p>区别只是 C++ 编译器替你维护这张表、还附赠继承链查表逻辑。理解到这一层就够用了——RTTI、虚继承那套复杂度等真写 C++ 再回来补（04-cpp 模块）。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2288,11 +2479,19 @@ int main(void) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>释放后内存常被立刻复用给同尺寸新对象，旧指针读到的是新对象内容；若分配器还没复用，则读到旧值，两种表现都不保证。</li>
-<li>与 Ch3 3.1 的 UAF 分类呼应：判定靠 ASan 的 <code class="c">heap-use-after-free</code>（带 allocated/freed/accessed 三段栈），不靠「值看起来对不对」。</li>
-<li>排查时把所有指向该对象的指针列出来（见 4.4 搜索引用树），确认释放后是否还有人持有。</li>
-</ul>
+<h3>"看起来像原来"的三个阶段</h3>
+<p>free 之后那块内存的生死分三段，每段读到的值都不同：</p>
+<pre class="code" data-label="text"><code class="c">阶段 1：刚 free，没人复用      → 读到旧值 42（&quot;完全正常&quot;，最坑人）
+阶段 2：分配器把块挂进 bin      → 读到 bin 链指针（一堆乱码地址）
+阶段 3：块被同尺寸 malloc 领走   → 读到新主人的值 999（&quot;被改了&quot;）
+</code></pre>
+<p>上面的例子演示了阶段 1→3 的跳变。<strong>"值没变"只能证明你恰好在阶段 1</strong>——这是时序问题，不是正确性证明。换台机器、换个分配时机，阶段 1 可能短到根本观察不到。</p>
+<h3>判定只能靠工具，不能靠眼睛</h3>
+<p>ASan 的做法是从根上消除"侥幸"：free 的块进隔离区（quarantine），一段时间内<strong>绝不复用</strong>，任何读写立刻报 <code class="c">heap-use-after-free</code>，并附上 allocated/freed/accessed 三段栈（3.1 的例子有完整报告）。有它把关，"阶段 1 的错觉"根本不会出现。</p>
+<h3>free 后置 NULL 为什么不够</h3>
+<pre class="code" data-label="C"><code class="c">free(p); p = NULL;      /* 只解决了 p 这一个别名 */
+</code></pre>
+<p>如果还有 <code class="c">q</code>、<code class="c">r</code> 也指着同一块（存进容器的、传给回调的），它们照样悬垂。所以根治不在指针卫生，而在<strong>所有权设计</strong>：谁申请谁释放、单一释放点（Ch14）、释放前列出所有持有者确认清账——后者就是下一节 4.4「搜索引用树」干的事。</p>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2377,11 +2576,47 @@ $2 = 0x555555558010
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>两个方向：水平扫值，垂直追链</h3>
 <ul>
-<li>水平搜索：在一段内存范围内找某个值（gdb <code class="c">find /g start, end, addr</code>），用来找指向对象的指针；垂直搜索：沿对象成员一层层往里走，找引用链。</li>
-<li>全局/静态区、堆、各线程栈、寄存器都要扫；多线程与多 arena 下范围来自 <code class="c">info proc mappings</code>（见 Ch2 2.1）。</li>
-<li>作者自研 Core Analyzer 把这件事自动化（Ch11）；本模块用 gdb <code class="c">find</code> + <code class="c">x/</code> + <code class="c">bt full</code> 达成同类目的。</li>
+<li><strong>水平搜索</strong>（上面例子用的）：在一段内存范围里找"值等于这个地址"的位置——回答"<strong>谁</strong>指着它"。gdb 命令就是 <code class="c">find /g &lt;起始&gt;, &lt;结束&gt;, &lt;地址&gt;</code>（<code class="c">/g</code> = 按 8 字节 giant 粒度匹配）；</li>
+<li><strong>垂直搜索</strong>：命中之后，从命中位置反推"这个指针存在哪个对象/哪个栈帧里"，再追"那个对象又被谁指着"——一层层向上追出<strong>引用链</strong>（g_head ← 某容器 ← main 的局部……）。Ch11 Core Analyzer 把这两个动作自动化了。</li>
 </ul>
+<h3>搜索范围：四个区域一个都不能漏</h3>
+<p>上面的例子搜了堆、栈、全局区三个范围，完整清单是四个：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>范围从哪拿</th>
+<th>漏搜的代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>堆（含所有 arena 的匿名映射）</td>
+<td><code class="c">info proc mappings</code></td>
+<td>容器里唯一的存活引用被漏掉</td>
+</tr>
+<tr>
+<td>各线程栈</td>
+<td><code class="c">info threads</code> 逐个 <code class="c">$sp</code></td>
+<td>线程局部指针被漏掉</td>
+</tr>
+<tr>
+<td>全局/静态区</td>
+<td>mappings 的 data/bss 段</td>
+<td>全局容器被漏掉</td>
+</tr>
+<tr>
+<td>寄存器</td>
+<td><code class="c">info registers</code></td>
+<td>正在使用的临时值被漏掉</td>
+</tr>
+</tbody>
+</table></div>
+<p>多 arena（2.1.3）意味着堆不止一段——只搜 <code class="c">[heap]</code> 那一段是最常见的漏判。</p>
+<h3>一个容易犯的反向错误</h3>
+<p>"找到引用 ≠ 对象活着"。命中的那个位置可能是<strong>悬垂指针</strong>（指向别人的旧地址）或已释放容器里的残留字节。所以结论要两面对照：引用清单说"有人指着它"，分配器状态说"这块还没被 free"——两个都成立才算活着，ASan/LSan 报告是裁判。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2447,11 +2682,41 @@ $2 = 0x555555558010
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>两节必取，各自的"欠账"在哪</h3>
 <ul>
-<li>必取：4.1 对齐与大小端（读 core / 寄存器的地基）、4.4 搜索引用树（Ch11 与 Ch14 泄漏排查要用）。</li>
-<li>C++ 专供：4.2 对象布局 → 04-cpp 模块；4.3 UAF 案例的原理部分已在 Ch3 覆盖。</li>
-<li>全书还有两章同类：Ch15 协程、Ch17 容器世界，索引里都标 ⚪ 跳读并给出去向。</li>
+<li><strong>4.1 对齐和大小端</strong>：这是读 <code class="c">x/</code> 输出和 core 的地基。跳过它，到 Ch6 看 maps、到 Ch11 读内存字节时，连"这 4 个字节是哪个数"都要现学；</li>
+<li><strong>4.4 搜索引用树</strong>：这是 Ch11（core 分析）和 Ch14（泄漏排查）的工具。跳过它，"谁还持有这块内存"这个问题就没有手段回答，泄漏排查只能靠猜。</li>
 </ul>
+<p>两节的验收标准在上面表格里——跑通那两个 demo 就算取到了。</p>
+<h3>跳掉的内容，各有着落</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>跳掉的</th>
+<th>去哪补</th>
+<th>什么时候补</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.2 C++ 对象布局</td>
+<td>04-cpp 模块</td>
+<td>真写/调 C++ 时</td>
+</tr>
+<tr>
+<td>4.3 UAF 原理</td>
+<td>已在 Ch3 覆盖</td>
+<td>不用补</td>
+</tr>
+<tr>
+<td>Ch15 协程、Ch17 容器（同类跳读章）</td>
+<td>各自 README 的 ⚪ 标记给了去向</td>
+<td>遇到再补</td>
+</tr>
+</tbody>
+</table></div>
+<h3>一个要划清的界限</h3>
+<p>C 结构体的布局规则到 4.1 为止——<strong>C 没有 vptr、没有基类子对象、没有 RTTI</strong>。把 C++ 对象模型的复杂度带进 C 代码的想象里（"结构体头部会不会也有隐藏指针"）是反向过度学习：C 的结构体第一个成员就在偏移 0（除非位域），这一点可以放心。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2545,11 +2810,16 @@ g_sent = 0                        ← Release：整个 assert 被预处理器删
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>四个维度：<code class="c">-g</code>（有没有调试信息）、<code class="c">-O</code>（优化级别）、<code class="c">-DNDEBUG</code>（assert 是否消失）、strip（符号表是否保留）；它们可以任意组合，线上常见 <code class="c">-O2 -g -DNDEBUG</code> 再 strip 并另存 debug 文件。</li>
-<li><code class="c">-DNDEBUG</code> 让整个 <code class="c">assert(expr)</code> 被预处理器删掉，<strong>里面的表达式也不求值</strong>；<code class="c">assert(write(fd,...) &gt; 0)</code> 在 Release 里真没写。</li>
-<li><code class="c">-Og</code> 是 GCC 官方为调试体验设计的优化档：保留大部分 <code class="c">-O0</code> 的可调试性，只做不影响观察的优化，比硬切 <code class="c">-O0</code> 更接近线上行为。</li>
-</ul>
+<h3>四个开关各占一个维度，可以任意组合</h3>
+<p>上面表格已经列了四个维度，这里把<strong>组合</strong>说透——"Debug/Release"只是两种常见打包方式，不是开关本身：</p>
+<pre class="code" data-label="text"><code class="c">典型 Debug：  -O0 -g                （不优化 + 带符号）
+典型 Release：-O2 -g -DNDEBUG → strip（优化 + 带符号 + 删 assert + 剥符号表另存）
+</code></pre>
+<p>注意典型 Release 里 <code class="c">-O2</code> 和 <code class="c">-g</code> 是<strong>同时开</strong>的——线上二进制照样带调试信息，只是构建后用 <code class="c">objcopy --only-keep-debug</code> 把 <code class="c">.debug_*</code> 抽出来单独存档（build-id 关联，1.4.4），再 strip。所以"线上没符号"不是编译时没生成，是部署时分开了。</p>
+<h3><code class="c">-DNDEBUG</code> 的真正语义：整条删除</h3>
+<p><code class="c">assert(expr)</code> 在 NDEBUG 下被预处理器展开为 <code class="c">((void)0)</code>——<strong>连 <code class="c">expr</code> 一起消失，根本不会求值</strong>。这就是上面例子里 <code class="c">send_order()</code> 没被调用的原因。规则一句话：<strong>assert 里只放"检查"，永远不放"动作"</strong>——动作放外面，断言只判断结果（18.4 有完整翻车现场）。</p>
+<h3><code class="c">-Og</code>：给调试者准备的优化档</h3>
+<p>"Release 崩、<code class="c">-O0</code> 不崩"时，直接切 <code class="c">-O0</code> 会把时序和栈布局全改掉，bug 可能原地消失（坑点表第一条）。<code class="c">-Og</code> 是 GCC 专门为这个两难设计的：<strong>只保留不影响调试观察的优化</strong>（不内联、不重排指令，但做常量折叠这类无害优化），生成的代码比 <code class="c">-O0</code> 更接近线上行为，又保留了逐行单步的能力。复现优化相关 bug 时，先试 <code class="c">-Og</code> 再试 <code class="c">-O0</code>。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2637,11 +2907,49 @@ $1 = &lt;optimized out&gt;            ← total 被常量折叠成 101，从未�
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3><code class="c">&lt;optimized out&gt;</code>：变量为什么会"消失"</h3>
+<p>这不是 gdb 读不到，而是<strong>变量在那一刻根本没有可观察的存储位置</strong>。两个常见成因：</p>
+<ol>
+<li><strong>常量折叠</strong>：<code class="c">fee(100)</code> 在编译期就被算成了 <code class="c">101</code>，<code class="c">total</code> 从未被计算过，自然无处可看；</li>
+<li><strong>寄存器分配</strong>：变量活着但存在寄存器里，且此刻它的"生命期"已结束，寄存器被挪作他用——DWARF 记录了它的位置，gdb 如实告诉你"过了这个村没这个店"。</li>
+</ol>
+<p><strong>应对</strong>：<code class="c">disassemble /m</code>（源码和指令交错显示）找到变量实际流向，<code class="c">info registers</code> 看候选寄存器，必要时就地 <code class="c">x/</code> 看内存。</p>
+<h3><code class="c">bt</code> 帧数为什么变少</h3>
+<p><code class="c">-O0</code> 下 10 帧的调用链，<code class="c">-O2</code> 可能只剩 6 帧。三种机器层面的压缩：</p>
 <ul>
-<li><code class="c">&lt;optimized out&gt;</code> 表示变量只存在于寄存器且生命周期已结束，或已被常量折叠；<code class="c">-O2</code> 下 <code class="c">bt</code> 帧数常少于 <code class="c">-O0</code>（实测 10 帧 → 6 帧）。</li>
-<li>局部变量查看要靠 <code class="c">info registers</code>、<code class="c">x/</code> 与反汇编定位；对关键变量临时加 <code class="c">volatile</code> 或 <code class="c">__attribute__((noinline))</code> 是「验证假设」的手段，不要留在生产代码。</li>
-<li>优化后断点下不到被内联的函数里，改用 <code class="c">break *addr</code>、对函数加 noinline、或用 <code class="c">-Og</code> 做局部复现。</li>
+<li><strong>内联</strong>：小函数被展开进调用点，那一帧"融进"了调用者；</li>
+<li><strong>尾调用</strong>：<code class="c">return f(x)</code> 这种形式，复用当前栈帧直接跳转，不占新帧；</li>
+<li><strong>帧指针省略</strong>（-fomit-frame-pointer，-O2 默认）：rbp 不再保存调用链，gdb 要靠 DWARF 的 CFI 数据反推，链可能更短甚至断掉。</li>
 </ul>
+<p>所以<strong>帧数对不上不是栈坏了</strong>（别去 Ch3 查栈损坏），是调用链在机器层面被压平了。</p>
+<h3>精准打击的三个手段</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>用法</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">break *0x地址</code></td>
+<td>反汇编找到展开后的指令位置直接下断</td>
+<td>函数被内联</td>
+</tr>
+<tr>
+<td><code class="c">__attribute__((noinline))</code></td>
+<td>临时给关键函数加上</td>
+<td>验证"是不是内联导致的"</td>
+</tr>
+<tr>
+<td><code class="c">-Og</code> 局部重编</td>
+<td>只重编可疑模块</td>
+<td>需要逐行观察时</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意第二、三条的纪律：<strong>这些都是"验证假设"的手段，验证完恢复原样</strong>——noinline 留在生产代码里会改变性能特征，-O0 全量重编会掩盖竞态。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2703,31 +3011,63 @@ int main(void) { return (int)add3(1, 2, 3); }
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>四小节（原书 5.3.1–5.3.4）按"读 core 的用途"重新排序讲：</p>
+<h3>函数调用约定（5.3.4，最实用）</h3>
+<p>这是读崩溃栈的钥匙，上面的例子已经演示了 x86-64 SysV 的核心：<strong>前 6 个整型/指针参数依次进 <code class="c">rdi/rsi/rdx/rcx/r8/r9</code>，返回值在 <code class="c">rax</code></strong>。AArch64（Pi 5）对应 <code class="c">x0–x7</code> 装参、<code class="c">x0</code> 返回。</p>
+<p><strong>core 里的直接用法</strong>：<code class="c">info registers</code> 打出 <code class="c">rdi = 0x7fffffffe240</code> → "崩的时候第一个参数是这个地址"→ <code class="c">x/s 0x7fffffffe240</code> 看它指向什么。参数是谁、从哪来，一大半问题到这就回答了。</p>
+<h3>寄存器（5.3.1）：要认的就几类</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>x86-64</th>
+<th>AArch64</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数/返回值</td>
+<td>rdi/rsi/rdx…、rax</td>
+<td>x0–x7、x0</td>
+<td>调用约定（上面）</td>
+</tr>
+<tr>
+<td>栈指针</td>
+<td>rsp</td>
+<td>sp</td>
+<td><code class="c">x/16gx $sp</code> 看栈</td>
+</tr>
+<tr>
+<td>帧指针</td>
+<td>rbp（-O2 常省略）</td>
+<td>x29</td>
+<td>串调用链</td>
+</tr>
+<tr>
+<td>返回地址</td>
+<td>栈顶（call 压入）</td>
+<td>x30（lr）</td>
+<td>谁调的我</td>
+</tr>
+<tr>
+<td>程序计数器</td>
+<td>rip</td>
+<td>pc</td>
+<td>崩在哪条指令</td>
+</tr>
+</tbody>
+</table></div>
+<p>其它的看到再查，不用提前背。</p>
+<h3>指令集（5.3.2）：认四组就够</h3>
+<p>不用学写汇编，只认四组动词：<strong>数据搬运</strong>（mov/ldr/str）、<strong>算术</strong>（add/sub/cmp）、<strong>跳转</strong>（jmp/b.cond/call/bl/ret）、<strong>访存</strong>（[rbp-8]、[x0,#16] 这种方括号寻址）。优化后的代码再花哨，也都是这四组的组合。</p>
+<h3>程序结构（5.3.3）：认三个模式</h3>
 <ul>
-<li>x86-64 System V：参数依次 <code class="c">rdi/rsi/rdx/rcx/r8/r9</code>，返回值 <code class="c">rax</code>，栈 16 字节对齐；AArch64：参数 <code class="c">x0–x7</code>，返回 <code class="c">x0</code>，链接寄存器 <code class="c">x30</code>，栈指针 <code class="c">sp</code>。</li>
-<li>gdb 常用：<code class="c">disassemble /m</code>、<code class="c">info registers</code>、<code class="c">x/i $pc</code>、<code class="c">si</code>/<code class="c">ni</code>；<code class="c">objdump -d -S</code> 可在无 gdb 的板子上静态看。</li>
-<li>嵌入式 AArch64（Pi 5）与 x86 的寄存器名、调用约定不同，远程调试时 gdb 架构必须匹配（<code class="c">set architecture aarch64</code> / <code class="c">gdb-multiarch</code>），见 Ch16。</li>
+<li><strong>函数序言/尾声</strong>：<code class="c">push rbp; mov rbp,rsp</code> 开头，<code class="c">pop rbp; ret</code> 结尾（-O0 典型）；</li>
+<li><strong>循环</strong>：一个向后的跳转（跳回前面的地址）就是循环；</li>
+<li><strong>分支</strong>：<code class="c">cmp</code> + 条件跳转就是 if。</li>
 </ul>
-<h3>5.3.1 寄存器</h3>
-<ul>
-<li>官方目录给的定位：有哪些寄存器、各干什么。</li>
-<li>放进本篇的位置：它服务于 <code class="c">5.3 汇编代码介绍</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>5.3.2 指令集</h3>
-<ul>
-<li>官方目录给的定位：常见指令怎么读。</li>
-<li>放进本篇的位置：它服务于 <code class="c">5.3 汇编代码介绍</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>5.3.3 程序汇编的结构</h3>
-<ul>
-<li>官方目录给的定位：函数 / 循环 / 分支在汇编里长什么样。</li>
-<li>放进本篇的位置：它服务于 <code class="c">5.3 汇编代码介绍</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>5.3.4 函数调用习惯</h3>
-<ul>
-<li>官方目录给的定位：<strong>最实用</strong>：参数传递、栈帧、返回地址。</li>
-<li>放进本篇的位置：它服务于 <code class="c">5.3 汇编代码介绍</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p><code class="c">disassemble /m</code> 把源码行和指令交错打印，有 -g 时是对照阅读的最快方式；板子上没 gdb 时用 <code class="c">objdump -d -S</code> 静态看，效果一样。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="3">
 <li><strong><code class="c">5.3.4 函数调用习惯</code>是读崩溃栈的钥匙</strong>：知道参数在 <code class="c">rdi/rsi/...</code>（x86-64 SysV）或 <code class="c">x0/x1/...</code>（AArch64），才能在 core 里从寄存器复原「崩的时候传了什么」。</li>
@@ -2800,11 +3140,42 @@ check(INT_MAX) = 1        ← 优化版：恒为 1，检查消失了
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>实用流程：<code class="c">bt</code> 拿帧 → <code class="c">frame N</code> → <code class="c">disassemble /m</code> → <code class="c">info registers</code> → 用 <code class="c">x/</code> 验证指针/长度 → 回源码核对优化前提（是否有 UB 让编译器合法地删分支）。</li>
-<li>编译器会利用 UB 做激进优化：有符号溢出、越界索引、空指针解引用都可能让它删掉「看起来该走」的检查，这类"消失的分支"正是 Release 专属 bug 的高频来源。</li>
-<li><code class="c">-fno-strict-aliasing</code> / <code class="c">-fwrapv</code> / <code class="c">-fno-delete-null-pointer-checks</code> 在嵌入式与内核代码里常作为「别利用这些 UB」的显式约束。</li>
-</ul>
+<h3>分析流程：从指令回源码，不是反过来</h3>
+<p>拿到优化版 core 的正确顺序（上面的例子走的就是这条）：</p>
+<pre class="code" data-label="text"><code class="c">1. bt + frame N          → 崩在哪条调用链
+2. disassemble /m        → 那帧实际执行的是什么指令（不是源码&quot;应该&quot;是什么）
+3. info registers        → 参数/局部量的实际值（5.3 的调用约定在这里变现）
+4. x/ 验证关键地址        → 指针指向什么、长度是几
+5. 回源码问：编译器为什么敢这么生成？  ← 最后一步才看源码
+</code></pre>
+<p><strong>顺序的要点</strong>：前四步全部在机器层面取证，源码只在最后用来回答"编译器的依据是什么"。一上来就对着行号推理，会被"行号跳跃、多段源码共用一段指令"带沟里。</p>
+<h3>UB：编译器激进优化的"许可证"</h3>
+<p><code class="c">if (x + 1 &gt; x)</code> 被删的原理：C 标准说<strong>有符号溢出是未定义行为</strong>——编译器有权假设它永远不发生，于是 <code class="c">x+1 &gt; x</code> 被恒等地简化成真，检查整个消失。能当许可证的 UB 还有：越界索引、空指针解引用（编译器可删掉后面的 NULL 检查）、strict-aliasing 违规。<strong>"Release 下检查神秘消失"类 bug，九成根子是源码里有 UB，不是编译器疯了。</strong></p>
+<h3>三个"别利用 UB"的显式开关</h3>
+<p>嵌入式和内核代码里常见的防御性编译选项，各自废掉一类许可证：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>开关</th>
+<th>废掉的假设</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">-fwrapv</code></td>
+<td>"有符号溢出永不发生" → 明确定义为回绕</td>
+</tr>
+<tr>
+<td><code class="c">-fno-strict-aliasing</code></td>
+<td>"不同类型的指针永不指向同一内存"</td>
+</tr>
+<tr>
+<td><code class="c">-fno-delete-null-pointer-checks</code></td>
+<td>"解引用过的指针必非 NULL"</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意这些开关是<strong>约束编译器</strong>，不是修复源码——能改源码消除 UB 时优先改源码（<code class="c">(unsigned)x + 1 &gt; (unsigned)x</code>），开关是给改不了的历史代码和内核风格代码兜底的。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2874,11 +3245,25 @@ rdi  0x7f12a040                     ← 第一个参数正常
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>顺序纪律：先用原优化版 + core 定位到函数/指令 → 再做最小复现 → 最后才考虑重编 <code class="c">-O0</code> 验证假设；反过来会让 bug 消失。</li>
-<li>最小复现要保留触发条件（输入数据、线程时序、编译选项），只删无关代码；<code class="c">git bisect</code> 负责找引入提交（Ch8）。</li>
-<li>复现出来后用 ASan/UBSan 在 <code class="c">-O1</code>/<code class="c">-Og</code> 下跑一遍，常能直接报出 UB 类型，比读汇编快。</li>
-</ul>
+<h3>顺序纪律：为什么重编永远在最后</h3>
+<p>上面演练的 ①②③④ 不是随意排的，每步都有"如果跳过会怎样"：</p>
+<pre class="code" data-label="text"><code class="c">① 原优化版 + core   → 跳过它：线上真实现场永久丢失，无替代
+② 反汇编看指令       → 跳过它：被行号跳跃带偏（5.2），疑错源码行
+③ 回源码核对优化前提  → 跳过它：把&quot;UB 合法优化&quot;误报成编译器 bug（5.4）
+④ 最小复现 + 重编验证 → 提前做：时序变了，bug 消失（坑点表第一条）
+</code></pre>
+<p>一句话：<strong>前三个动作都不产生新现场，第四个才动编译器</strong>——现场只有一次，用完了就没了。</p>
+<h3>最小复现的两条保留线</h3>
+<p>做减法时有两样东西一行都不能删：</p>
+<ol>
+<li><strong>触发条件</strong>：输入数据、线程时序、编译选项——上面例子里"行情断线后的空 tick"就是触发条件，把它简化掉，代码再短也没有意义；</li>
+<li><strong>验证动作</strong>：每删一轮必须重跑一次确认<strong>仍然崩</strong>。最小复现的终点不是"代码最短"，是"再删一行就不崩"。</li>
+</ol>
+<h3>复现之后的工具组合</h3>
+<p>复现稳定后，别急着读汇编——先让工具说话：</p>
+<pre class="code" data-label="shell"><code class="c">gcc -Og -fsanitize=undefined,address repro.c -o repro &amp;&amp; ./repro
+</code></pre>
+<p><code class="c">-Og</code> 保留可调试性（5.1），UBSan 报 UB 类型（<code class="c">load of null pointer</code>）、ASan 报越界/UAF。工具一句话能定的事，比人读一小时反汇编便宜得多——读汇编是工具沉默之后的兜底手段。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -2953,11 +3338,34 @@ rdi  0x7f12a040                     ← 第一个参数正常
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>四个独立维度：-g / -O / -DNDEBUG / strip，线上组合是 <code class="c">-O2 -g -DNDEBUG</code> + 单独 debug 文件。</li>
-<li>三种典型现象：<code class="c">&lt;optimized out&gt;</code>（变量没存储位置）、bt 帧变少（内联/尾调用）、行号跳（指令与源码多对一）。</li>
-<li>一条顺序：原优化版 core → 反汇编定位 → 最小复现 → 局部 -Og/noinline 验证 → 修源码 UB。</li>
-</ul>
+<h3>四个维度，一张速查</h3>
+<p><code class="c">-g</code> / <code class="c">-O</code> / <code class="c">-DNDEBUG</code> / strip 各管什么、线上怎么组合，5.1 的表已列全。小结要补的是<strong>组合逻辑</strong>：线上 = <code class="c">-O2 -g -DNDEBUG</code> 编译 → <code class="c">objcopy --only-keep-debug</code> 抽出符号 → strip 部署。这个组合让每个维度各司其职：跑得快（-O2）、查得了（-g 存档）、不发胖（strip）、assert 不占指令（NDEBUG）。</p>
+<h3>三种现象，各回各家</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>去哪篇</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">&lt;optimized out&gt;</code>（变量没存储位置）</td>
+<td>5.2：常量折叠/寄存器分配</td>
+</tr>
+<tr>
+<td><code class="c">bt</code> 帧变少、行号跳</td>
+<td>5.2/5.3：内联、尾调用、帧指针省略</td>
+</tr>
+<tr>
+<td>检查/分支"消失"</td>
+<td>5.4：UB 给编译器发了许可证</td>
+</tr>
+</tbody>
+</table></div>
+<p>遇到任何一个，先按表归类，再翻对应篇——<strong>不要用"编译器不稳定"一言蔽之</strong>（坑点表第一条），玄学化是排查的最大敌人。</p>
+<h3>一条顺序，五个动作</h3>
+<p>原优化版 core → 反汇编定位 → 最小复现 → 局部 <code class="c">-Og</code>/noinline 验证 → 修源码 UB。5.5 的演练把每个动作的"跳过会怎样"都列了——这条链是本章唯一必须背下来的东西。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3018,11 +3426,55 @@ $ readelf -S demo_g                ← 链接/调试目录（section header）
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>program header：给加载器的"搬运清单"</h3>
+<p><code class="c">readelf -l</code> 列出的每一条 <code class="c">LOAD</code> 是一个"把文件的这一段映射到内存那个地址、给这些权限"的指令。除了 LOAD，还有三种常见的：</p>
 <ul>
-<li><code class="c">readelf -l</code> 看 program header（PT_LOAD / PT_INTERP / PT_DYNAMIC / PT_NOTE），<code class="c">readelf -S</code> 看 section（<code class="c">.text</code> <code class="c">.data</code> <code class="c">.bss</code> <code class="c">.dynsym</code> <code class="c">.debug_*</code>）；只有 PT_LOAD 段进内存。</li>
-<li><code class="c">.debug_*</code> 不带 SHF_ALLOC，所以 <code class="c">objcopy -O binary</code> 产出的固件 .bin 不含调试信息——这是 Ch1 1.1 结论的格式层依据。</li>
-<li><code class="c">build-id</code>（<code class="c">.note.gnu.build-id</code>）是把线上剥离二进制与单独 debug 文件配对的唯一可靠键，<code class="c">addr2line -e</code> / <code class="c">llvm-symbolizer</code> 都靠它对应的符号文件。</li>
+<li><code class="c">PT_INTERP</code>：写着动态链接器的路径（<code class="c">/lib64/ld-linux-x86-64.so.2</code>）——内核先把它加载起来，再由它搬共享库（6.2）；</li>
+<li><code class="c">PT_DYNAMIC</code>：动态链接信息（依赖哪些 .so、重定位表在哪）；</li>
+<li><code class="c">PT_NOTE</code>：元信息，build-id 就藏在这里。</li>
 </ul>
+<p><strong>关键规则：只有 PT_LOAD 段会进内存。</strong> section 能不能进 LOAD 段，看它带不带 <code class="c">A</code>（SHF_ALLOC）标志——<code class="c">.debug_*</code> 不带，所以调试信息永远不会被加载，也不会进固件 .bin（1.1 结论的格式层依据）。</p>
+<h3>section header：给链接器和 gdb 的"零件目录"</h3>
+<p><code class="c">readelf -S</code> 是同一文件的另一套视图，按"零件类型"组织。上面输出里几个必认的：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>section</th>
+<th>内容</th>
+<th>标志</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">.text</code></td>
+<td>机器码</td>
+<td>AX（进内存，可执行）</td>
+</tr>
+<tr>
+<td><code class="c">.data</code></td>
+<td>已初始化全局变量</td>
+<td>WA（进内存，可写）</td>
+</tr>
+<tr>
+<td><code class="c">.bss</code></td>
+<td>未初始化全局变量</td>
+<td>WA + <strong>NOBITS</strong></td>
+</tr>
+<tr>
+<td><code class="c">.symtab</code></td>
+<td>符号表</td>
+<td>不进内存</td>
+</tr>
+<tr>
+<td><code class="c">.debug_*</code></td>
+<td>DWARF 调试表</td>
+<td>不进内存</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>NOBITS 值得单说</strong>：<code class="c">.bss</code> 在文件里不占一个字节（只记"需要多大"），加载时内核把那段内存清零。所以 <code class="c">char big[100&lt;&lt;20];</code> 不会让 .elf 胖 100MB——这就是为什么全局大数组"不要钱"，而初始化为非零就立刻变贵。</p>
+<h3>build-id：配对键</h3>
+<p><code class="c">.note.gnu.build-id</code> 是链接器给这次构建算的唯一哈希。它的用途一句话：<strong>线上 strip 过的二进制 + 单独存档的 debug 文件，靠 build-id 证明"我们是一家的"</strong>。<code class="c">addr2line -e</code>、<code class="c">llvm-symbolizer</code>、Ch13 的崩溃聚类全都靠它——文件可以改名，build-id 改不了。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3080,10 +3532,26 @@ binding file ./demo to libc.so.6: symbol 'printf'    ← 第一次调用 printf 
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>main 之前发生了什么</h3>
+<p>你写的 <code class="c">main</code> 不是第一个跑的用户代码。启动顺序：</p>
+<pre class="code" data-label="text"><code class="c">内核：映射 PT_LOAD 段 → 读 PT_INTERP → 把控制权交给 ld-linux（动态链接器）
+ld.so：映射 libc 等共享库 → 跑各库的构造器（.init_array）→ 跳到 main
+</code></pre>
+<p><strong>调试推论</strong>：如果崩溃发生在全局对象的构造/静态初始化里，<code class="c">bt</code> 里<strong>没有 main</strong>——别惊讶，按启动顺序往上找才对。<code class="c">LD_DEBUG=libs,bindings</code>（上面的例子）能把 ld.so 的每个动作放出来：找哪个库、从哪个路径加载、绑定了哪些符号。</p>
+<h3>PLT/GOT：库函数第一次调用为什么慢一拍</h3>
+<p>代码里写 <code class="c">printf(...)</code>，编译出的机器码跳的不是 printf 真身，而是一根<strong>桩</strong>（PLT）：</p>
+<pre class="code" data-label="text"><code class="c">call printf@plt  →  plt: jmp *GOT[n]
+                        ├─ 第一次：GOT[n] 里存的是&quot;回 ld.so 解析&quot;的地址
+                        │          → ld.so 找到 printf 真身，把地址填进 GOT[n]
+                        └─ 以后：直接跳到 printf 真身
+</code></pre>
+<p>这就是<strong>惰性绑定</strong>：解析推迟到第一次调用，启动快、没调过的函数永远不解析。<code class="c">LD_DEBUG=bindings</code> 里那条 <code class="c">binding ... symbol 'printf'</code> 就是惰性绑定被触发的那一刻。</p>
+<h3>结构决定可拦截性</h3>
+<p>理解了 PLT/GOT，三件"为什么"都有答案了：</p>
 <ul>
-<li>内核读 PT_INTERP 找到 <code class="c">ld-linux</code>，由它映射 <code class="c">libc</code> 等 .so 并重定位；<code class="c">LD_DEBUG=libs,bindings</code> 能看到全过程。</li>
-<li>首次调用库函数走 PLT → GOT 里还是解析桩 → 动态链接器填真实地址，之后直接跳；这就是 <code class="c">ltrace</code> 与 <code class="c">LD_PRELOAD</code> 能拦库函数的结构基础。</li>
-<li><code class="c">LD_PRELOAD=./probe.so</code> 里同名 <code class="c">write()</code> 用 <code class="c">dlsym(RTLD_NEXT,"write")</code> 拿真实函数即可做无侵入观测，见 symptom/Ch5 行为篇。</li>
+<li><strong><code class="c">ltrace</code> 为什么能拦库函数</strong>：它改的就是 GOT/PLT 这层（用户态符号解析）；</li>
+<li><strong><code class="c">LD_PRELOAD</code> 为什么能拦</strong>：它让自己的 .so 排在搜索顺序最前，同名符号先被绑到它——拦 malloc 做统计、拦 write 做观测都靠这个；</li>
+<li><strong>为什么这些拦截都有盲区</strong>：静态链接没有 PLT、被内联的函数没有符号、直接 <code class="c">syscall</code> 指令不走库——<strong>拦截只在"动态符号解析"这条路上有效</strong>（坑点表第二条）。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -3157,67 +3625,65 @@ $ cat /proc/&lt;pid&gt;/maps
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>内容分三块：地图怎么读、五种拦截法（原书 6.3.5–6.3.9）、core 里存了什么（原书 6.3.10–6.3.11）。</p>
+<h3>maps 每一行怎么读（6.3.1–6.3.4）</h3>
+<pre class="code" data-label="text"><code class="c">555555554000-555555555000 r-xp 00000000 08:01 524288 /path/app
+└─ 地址范围 ──┘           └权限┘ └偏移┘ └设备/inode┘ └路径┘
+</code></pre>
+<p>权限四字母：<code class="c">r</code>/<code class="c">w</code>/<code class="c">x</code> 之外，第四位 <code class="c">p</code>=私有（写时复制）、<code class="c">s</code>=共享。<strong>认几个特殊行</strong>：<code class="c">[heap]</code>（brk 堆，注意它只是堆的一部分——多 arena 和 mmap 大块是独立匿名行）、<code class="c">[stack]</code>（主线程栈）、<code class="c">---p</code>（guard page，线程栈之间的隔离带，踩到即 SIGSEGV）、以及每个 <code class="c">.so</code> 各自的代码/数据行（6.3.2）。</p>
+<p><strong>6.3.3 线程栈要单说</strong>：多线程程序的 maps 里有多条栈（每线程一条），core 里也各有一份寄存器。只看 <code class="c">bt</code> 默认那一帧可能漏掉真凶——<code class="c">thread apply all bt</code> 才是标准动作（Ch7 整章讲这个）。</p>
+<h3>拦截五法（6.3.5–6.3.9）</h3>
+<p>从"什么时候动手"排，一张表说清：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>动手时机</th>
+<th>能拦什么</th>
+<th>不能拦什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>链接时替换（6.3.6）</td>
+<td>编译/链接期</td>
+<td>同名函数换实现</td>
+<td>已编译好的二进制</td>
+</tr>
+<tr>
+<td>LD_PRELOAD（6.3.7）</td>
+<td>启动加载期</td>
+<td>动态库函数（走 PLT 的）</td>
+<td>静态链接/内联/直接 syscall</td>
+</tr>
+<tr>
+<td>改 PLT/GOT（6.3.8）</td>
+<td>运行期</td>
+<td>指定符号的跳转目标</td>
+<td>同上，且改的是本进程</td>
+</tr>
+<tr>
+<td>入口插桩（6.3.5）</td>
+<td>运行期</td>
+<td>函数入口（包括本程序内部函数）</td>
+<td>需要可写代码段+原子替换</td>
+</tr>
+<tr>
+<td>手术补丁（6.3.9）</td>
+<td>运行期</td>
+<td>任意指令</td>
+<td>风险最高，多线程下极易踩雷</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两种是<strong>无侵入观测</strong>的主力（ltrace、malloc 打点都靠 LD_PRELOAD）；后三种是二进制手术，日常排查用不上，但读破解/热补丁文章时要知道原理。共同盲区记住 6.2 那句：<strong>拦截只在动态符号解析这条路上有效</strong>。</p>
+<h3>core 文件里存了什么（6.3.10–6.3.11）</h3>
+<p>core 也是 ELF，就两类段：</p>
 <ul>
-<li>maps 每行是 <code class="c">起止地址 权限 偏移 设备 inode 路径</code>；权限 <code class="c">r-xp</code> 是代码、<code class="c">rw-p</code> 是数据/堆/匿名、<code class="c">---p</code> 常是 guard page；<code class="c">[stack]</code> <code class="c">[heap]</code> <code class="c">[vdso]</code> 是内核标注的特殊区。</li>
-<li>gdb 里 <code class="c">info proc mappings</code> 等价；<code class="c">find /g start,end,addr</code> 的水平搜索范围就来自这张表（Ch4 4.4、Ch11）。</li>
-<li>core（ELF core dump）按 PT_NOTE + PT_LOAD 保存崩溃时的内存与寄存器，但<strong>不含符号表</strong>；符号在 ELF/debug 文件里，两者配对才能翻译地址（Ch1 1.4.4）。</li>
-<li>配置：<code class="c">ulimit -c unlimited</code> + <code class="c">/proc/sys/kernel/core_pattern</code>（可接管道给 handler，见 Ch13）；容器里还受 cgroup 与 pid namespace 影响（Ch17）。</li>
+<li><strong>PT_NOTE</strong>：每个线程的寄存器状态（rip/rsp/通用寄存器）、信号信息、进程元数据——<code class="c">bt</code> 能"回到崩溃那一刻"靠的就是它；</li>
+<li><strong>PT_LOAD</strong>：崩溃瞬间各映射段的内存页快照——<code class="c">x/</code> 看到的一切来自它。</li>
 </ul>
-<h3>6.3.1 可执行文件</h3>
-<ul>
-<li>官方目录给的定位：主程序各段。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.2 共享库</h3>
-<ul>
-<li>官方目录给的定位：每个 <code class="c">.so</code> 的区域。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.3 线程栈</h3>
-<ul>
-<li>官方目录给的定位：每线程一条栈，别只看主线程。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.4 无名区域</h3>
-<ul>
-<li>官方目录给的定位：匿名 mmap / 堆外大块。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.5 拦截</h3>
-<ul>
-<li>官方目录给的定位：在函数入口插手。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.6 链接时替换</h3>
-<ul>
-<li>官方目录给的定位：链接期换实现。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.7 预先加载代理函数</h3>
-<ul>
-<li>官方目录给的定位：<strong><code class="c">LD_PRELOAD</code> 代理</strong>。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.8 修改导入和导出表</h3>
-<ul>
-<li>官方目录给的定位：改 PLT/GOT。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.9 对目标函数进行手术改变</h3>
-<ul>
-<li>官方目录给的定位：运行时打补丁。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.10 核心转储文件格式</h3>
-<ul>
-<li>官方目录给的定位：<strong>core 里到底存了什么</strong>。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>6.3.11 核心转储文件分析工具</h3>
-<ul>
-<li>官方目录给的定位：怎么读 core。</li>
-<li>放进本篇的位置：它服务于 <code class="c">6.3 进程映射表</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p><strong>core 里没有符号表</strong>——函数名、行号全在二进制和 debug 文件里（6.1 的 build-id 配对）。体积由 <code class="c">/proc/&lt;pid&gt;/coredump_filter</code> 位掩码控制（匿名页/文件映射/大页各自可裁剪，Ch13 上报链会用这个控体积）。读 core 的工具链：gdb（交互）、<code class="c">readelf -n</code>（看 NOTE 原文）、<code class="c">eu-stack</code>（快速出栈）、addr2line（批量地址翻译）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol>
 <li>
@@ -3300,11 +3766,41 @@ $ gdb ./orderd core.114514 -batch -ex 'info proc mappings' | head -8
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>一条链：ELF PT_LOAD 定义映射 → ld.so 补地址 → /proc/maps 描述运行期布局 → core 冻结现场 → debug 文件把地址翻回源码。</li>
-<li>三个工具：readelf（静态看 ELF）、info proc mappings（运行期看布局）、addr2line/llvm-symbolizer（地址翻译）。</li>
-<li>后续：Ch7 把 6.3.3 线程栈展开成整章；Ch13 用 core_pattern 把现场送到收集服务器；Ch16 把这套搬到 Pi 5 远程。</li>
-</ul>
+<h3>一条链：从文件到现场的五个环节</h3>
+<pre class="code" data-label="text"><code class="c">ELF PT_LOAD（定义映射） → ld.so 填地址（6.2） → /proc/maps（运行期布局，6.3）
+      → core 冻结现场（PT_NOTE+PT_LOAD） → debug 文件把地址翻回源码（build-id，6.1）
+</code></pre>
+<p>每一环都是下一环的前提：没有 PT_LOAD 就没有 maps；没有 maps 就不知道故障地址是哪个街区；没有 build-id 配对，地址就翻不回行号。<strong>拿到 core 的前三条命令（上面的例子）就是按这条链倒着走的。</strong></p>
+<h3>三个工具的分工</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>看什么</th>
+<th>时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">readelf</code></td>
+<td>ELF 静态结构（段/节/build-id）</td>
+<td>没跑起来也能看</td>
+</tr>
+<tr>
+<td><code class="c">info proc mappings</code></td>
+<td>运行期内存布局</td>
+<td>进程活着或 core 里</td>
+</tr>
+<tr>
+<td><code class="c">addr2line</code> / <code class="c">llvm-symbolizer</code></td>
+<td>地址 → 源码行</td>
+<td>有符号文件时</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意 maps <strong>不是</strong> ELF 段的拷贝：运行期多出来栈、堆、匿名 mmap、guard page、共享库——比文件里的段多得多（坑点表第一条）。</p>
+<h3>往外辐射的三条线</h3>
+<p>Ch7 把 6.3.3 的"每线程一条栈"展开成整章多线程调试；Ch13 用 <code class="c">core_pattern</code> 管道把 core 自动送去收集服务器；Ch16 把这套搬到 Pi 5 远程（gdbserver + sysroot）。到时候看到熟悉的概念，回来对这条链即可。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3376,11 +3872,43 @@ T2: store 6                                 ← 两次自增只加了 1
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>一行源码 ≠ 一条指令</h3>
+<p><code class="c">g_count++</code> 在机器层面是三条：<strong>load</strong>（把旧值读进寄存器）→ <strong>add</strong>（寄存器加 1）→ <strong>store</strong>（写回内存）。竞态就藏在这三条指令的缝隙里——上面的交错图演示了两个线程都"读旧值 5、各加各的、都写回 6"，两次自增只加了 1。<strong>丢更新的频率取决于缝隙被踩中的概率</strong>，所以"跑一百次错三次"——不是算错，是时序抽奖。</p>
+<h3>race condition 和 data race：两个层次</h3>
 <ul>
-<li>典型现场：<code class="c">counter++</code> 在机器层面是读-改-写三条指令，两个线程交错就会丢一次自增；本仓库 demo 里 <code class="c">2*N</code> 的期望值常得到偏小的随机数。</li>
-<li>竞争条件（race condition）是<strong>语义</strong>层面的顺序依赖；data race 是<strong>语言/内存模型</strong>层面的「无同步的并发读写同一内存」，后者是 UB，前者未必（比如用锁保护但业务逻辑仍依赖顺序）。</li>
-<li>共享的不只有全局变量：静态局部、堆上对象、文件描述符、以及被回调捕获的指针都算。</li>
+<li><strong>data race</strong>（语言层面）：两个线程无同步地并发访问同一内存，且至少一个是写——C/C++ 标准里这是<strong>未定义行为</strong>，编译器可以据此做任何优化（5.4 的许可证逻辑同样适用），TSan 专抓这个；</li>
+<li><strong>race condition</strong>（语义层面）：结果依赖"谁先谁后"。<strong>注意：消除了 data race 不等于消除 race condition</strong>——用锁保护每一步，业务上"先收到 A 再收到 B"的顺序依赖照样存在（坑点表第二条：加了锁也可能有竞争）。</li>
 </ul>
+<p>排查顺序也因此分两层：先 TSan 扫 data race（机械、可自动化），再人工审顺序依赖（要懂业务）。</p>
+<h3>共享状态比你想的多</h3>
+<p>"共享"不止全局变量，以下全是：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>为什么共享</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静态局部变量</td>
+<td>所有线程/所有调用点共一份</td>
+</tr>
+<tr>
+<td>堆上对象</td>
+<td>谁拿到指针谁就能摸</td>
+</tr>
+<tr>
+<td>文件描述符/socket</td>
+<td>内核对象，天然跨线程</td>
+</tr>
+<tr>
+<td>回调捕获的指针</td>
+<td>注册时看着安全，回调时对象可能已易主（Ch15 的切分点问题）</td>
+</tr>
+</tbody>
+</table></div>
+<p>TSan 只能看到前三种的内存访问，第四种（生命周期+回调）要靠日志和设计纪律。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3455,11 +3983,48 @@ for i in $(seq 100); do taskset -c 0 ./race_demo; done | sort | uniq -c
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>三条判据：单线程跑同一个输入是否稳定？故障是否与线程数 / CPU 核数 / 负载相关？把可疑共享状态改成线程局部后是否消失？</li>
-<li>干扰项要排除：未初始化变量（Ch3）、UAF（Ch3）、Release 优化（Ch5）、外部输入顺序、以及时间/随机数种子；它们都能制造「时对时错」。</li>
-<li>加压复现：<code class="c">while :; do ./app || break; done</code>、增加线程数、<code class="c">taskset -c 0</code> 与多核交替跑，观察错误率随并发度的变化。</li>
-</ul>
+<h3>三条判据：先坐实"是并发"</h3>
+<p>上面的表格已经把判据落成了命令，这里讲清每条背后的逻辑：</p>
+<ol>
+<li><strong>单线程/单核还错吗</strong>——并发 bug 的定义就是"需要并发才发生"。<code class="c">taskset -c 0</code> 绑单核（Linux 上当负载不超出一个核时基本串行化）跑 100 次零失误，竞态就坐实了。<strong>这是 30 秒出结论的最便宜实验</strong>；</li>
+<li><strong>错误率随并发度变吗</strong>——线程数 1→8 错误率单调上升，说明错因与交错窗口大小正相关，还是竞态；</li>
+<li><strong>错误值长什么样</strong>——"总是比期望少一截"是丢更新的指纹；"随机垃圾值"更像内存损坏（Ch3）。错的形状本身就是证词。</li>
+</ol>
+<h3>五个干扰项：先排除再下结论</h3>
+<p>"时对时错"的嫌疑人名单上不止竞态一个：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>干扰项</th>
+<th>快速否决法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未初始化读（3.1.3）</td>
+<td><strong>单线程也错</strong> → 直接否掉并发假设</td>
+</tr>
+<tr>
+<td>UAF / 堆损坏（Ch3）</td>
+<td>ASan 一跑就报</td>
+</tr>
+<tr>
+<td>Release 优化/UB（Ch5）</td>
+<td><code class="c">-O0</code> 与 <code class="c">-O2</code> 表现不同 → 先查 UB</td>
+</tr>
+<tr>
+<td>外部输入顺序</td>
+<td>固定输入重放还错吗</td>
+</tr>
+<tr>
+<td>时间/随机种子</td>
+<td>固定种子还错吗</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意第一条的杀伤力：<strong>"单线程也复现"一票否决并发</strong>——所以判据①既是坐实竞态的实验，也是排除干扰项的筛子。</p>
+<h3>观察者效应：printf 不是修复</h3>
+<p>加一行 <code class="c">printf</code> bug 就消失——因为 printf 内部有锁、还拖慢线程几百纳秒，交错窗口被挪走了。这本身就是竞态的判定信号，但<strong>绝不能用 sleep/printf 当修复</strong>（坑点表第二条）：窗口只是被挪走，负载一变就复发。要观察竞态，用不改时序的手段：TSan（插桩但保持相对时序）、rr（录制后无限重放）、或无锁 ring buffer 日志（18.3）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol>
 <li><strong><code class="c">7.2 它是竞争条件吗</code>是本章最值钱的一节</strong>。判断依据：现象是否随线程数 / 机器负载 / 加日志而变化；出错值是否像「丢了一次更新」（如计数器少加、序号重复）；崩溃栈是否每次都不同。</li>
@@ -3525,11 +4090,23 @@ rr replay                    # 之后每次 replay 都走同一条交错路径
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>TSan：<code class="c">-fsanitize=thread</code> 重编，运行时报 <code class="c">WARNING: ThreadSanitizer: data race</code> 并给两个访问栈；开销约 5–15× 内存、2–20× CPU，只在测试/回放跑。</li>
-<li>Helgrind（valgrind 套件）不重编但很慢，适合小范围验证锁使用；gdb 的 <code class="c">set scheduler-locking on</code> 可控制线程调度做定点观察。</li>
-<li>rr：<code class="c">rr record ./app</code> 录一次执行，之后 <code class="c">rr replay</code> 能反复回到同一交错，配合 <code class="c">reverse-continue</code> 逆向执行（Ch8 8.4）；这是把偶发变确定的关键。</li>
-</ul>
+<h3>为什么单步抓不住竞态</h3>
+<p>断点一停，被停的线程退出竞争，交错窗口消失——<strong>观测行为本身治好了病</strong>（观察者效应，7.2）。而且一次执行未必命中出错的那条交错路径：1% 出错率的 bug，单步 100 次可能全落在 99% 的正常路径上。所以抓竞态的两件武器都绕开了"停线程"：TSan 全程录像不喊停，rr 录完再放。</p>
+<h3>TSan：报告"事实存在"，不管"本次发作"</h3>
+<p><code class="c">-fsanitize=thread</code> 编译后，运行时每次内存访问都记录"哪个线程、有没有拿锁"，发现<strong>无同步的并发读写</strong>就报。两个要点：</p>
+<ol>
+<li><strong>报告读法</strong>（上面例子的口诀）：两段栈（当前访问 + 之前冲突访问）+ 一个 Location（共享对象是谁）。修法照着 Location 开方：给它的访问加同步；</li>
+<li><strong>报告 ≠ 本次出错</strong>：哪怕这次跑出来恰好 2000000 分毫不差，只要无同步访问存在就照报——<strong>它管"可能出错"，不管"这次出错"</strong>（坑点表第二条就是反用这条）。</li>
+</ol>
+<p>开销约 5–15× 内存、2–20× CPU，只在测试/回放环境跑（18.1 的生产纪律）。</p>
+<h3>rr：把"偶发"变成"回放"</h3>
+<pre class="code" data-label="shell"><code class="c">rr record ./race_demo    # 录一次真实执行（含线程交错序列）
+rr replay                # 之后每次 replay 精确走同一条交错路径
+(rr) reverse-continue    # 从崩溃点倒着执行回肇事点
+</code></pre>
+<p>录下来的那次执行，线程切换的每个瞬间都被固定了——<strong>1% 概率的交错被钉成 100% 可复现</strong>。配合 <code class="c">reverse-continue</code> 反向执行（8.4），从案发点倒回作案点。这是 gdb 单步永远给不了的能力，也是为什么竞态排查的终极答案是"录下来重放"。</p>
+<h3>Helgrind 和 scheduler-locking：两个小工具</h3>
+<p>不想重编时，valgrind 套件的 Helgrind 能直接套在二进制上查锁的使用错误（慢，适合小范围验证）；gdb 的 <code class="c">set scheduler-locking on</code> 能冻结其他线程只跑当前线程——做"假如 T1 先跑完会怎样"的思想实验时有用，但它本身也在改时序，只用于验证假设。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="2">
 <li><strong>gdb 打断点本身会改变时序</strong>。断点让某线程停下来，竞态可能当场消失；书 <code class="c">7.3</code> 的手工调法要配合「不要长期停在某线程」的意识。</li>
@@ -3614,11 +4191,26 @@ seq=44  T2 leave  订单 #7     ← &quot;保护&quot;形同虚设的铁证
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>为什么必须用无锁 ring buffer</h3>
+<p>printf 打竞态日志是自相矛盾的：<strong>它自己内部有锁</strong>。你用它观察交错，它先把交错串行化了——打出来的顺序是被"治疗"过的假象。ring buffer 方案的全部成本是一次 <code class="c">atomic_fetch_add</code>（几十纳秒，不拿锁）：抢到一个槽位号，把事件写进去。槽位号天然就是全局序号，事后按序号重排就是真实时间线（上面的例子）。</p>
+<h3>一条合格的事件记录有什么字段</h3>
+<pre class="code" data-label="C"><code class="c">struct evt { int seq; long tid; const char *tag; long val; };
+</code></pre>
 <ul>
-<li>记录要包含：线程/协程 ID、单调递增序号、对象地址、进入/离开状态、以及关键字段值；用无锁 ring buffer 或线程局部缓冲，避免日志锁本身改变时序。</li>
-<li>日志不是调试的替代品而是「知道何时开始调」的监控（Ch18 18.3）；生产档要能关，回放档才开全量。</li>
-<li>与 Ch8「保留调试历史」呼应：把复现输入、构建号、日志一起归档，事后才能复现同一交错。</li>
+<li><code class="c">seq</code>：<strong>全局单调序号</strong>——比时间戳可靠（时间戳精度和时钟源都是坑）；</li>
+<li><code class="c">tid</code>：线程/协程 ID——没有它无法区分"两个线程交错"和"一个线程顺序执行"；</li>
+<li><code class="c">tag</code>：事件类型，<strong>进入/离开必须成对</strong>（坑点表第二条：只打"进去了"还原不了嵌套和重叠）；</li>
+<li><code class="c">val</code>：关键字段值（订单号、对象地址）——用来把事件按对象分组。</li>
 </ul>
+<h3>日志的两个档位</h3>
+<p>这套打点不是免费午餐，分档使用（18.3 的完整纪律）：</p>
+<ul>
+<li><strong>回放档</strong>：全量开——复现竞态时密集打；</li>
+<li><strong>生产档</strong>：只留错误级 + 聚合指标（计数器、直方图），事件流关闭。</li>
+</ul>
+<p>生产里 ring buffer 本身可以常驻（无锁、定长、低开销），但<strong>落盘</strong>必须克制——IO 才是改变时序的元凶，缓冲在内存里等待需要时导出（Ch13 崩溃时随 core 一起收）。</p>
+<h3>和 Ch8 的衔接</h3>
+<p>日志只是"现场材料"的一半。把<strong>复现输入 + 构建号（build-id）+ 这份 ring 日志</strong>一起归档，事后才能精确复现同一次交错——Ch8「保留调试历史」就是把这三样钉成档案的纪律。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3693,11 +4285,19 @@ Thread 3: __lll_lock_wait → pthread_mutex_lock → thread_b at deadlock_demo.c
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>确定性复现：线程 A 按 <code class="c">lock(L1); lock(L2)</code>、线程 B 按 <code class="c">lock(L2); lock(L1)</code>，各在两次 lock 之间稍作停顿，几乎必现；这是本仓库 symptom/Ch4 的 demo。</li>
-<li>定位：<code class="c">gdb -p &lt;pid&gt;</code> 后 <code class="c">thread apply all bt</code>，看多个线程停在 <code class="c">pthread_mutex_lock</code> / <code class="c">futex</code> 上；<code class="c">info threads</code> + 逐个 frame 看等待的 mutex 地址。</li>
-<li>根治：全局固定锁顺序（按地址或层级编号）、用 <code class="c">pthread_mutex_trylock</code> + 回退、或改成单一消息队列/无锁结构；<code class="c">std::lock</code>/<code class="c">std::scoped_lock</code> 能一次取多锁避免 AB-BA。</li>
-</ul>
+<h3>死锁的四个必要条件：拆哪个最划算</h3>
+<p>死锁成立需要四个条件同时满足：互斥、占有且等待、不可抢占、<strong>循环等待</strong>。前三个通常是设计天然属性（锁就是互斥的、业务就是要拿着 A 等 B），<strong>所以工程上只拆第四个：给所有锁定一个全局顺序</strong>，任何线程都按同一顺序取——AB-BA 里的 B 改成也按 L1→L2，死锁在结构上就不可能了。</p>
+<p>不想定顺序时的替代：<code class="c">std::scoped_lock(L1, L2)</code>（C++17，一次原子取齐多把锁）、或干脆消灭共享状态（消息队列传递数据，不共享就没有锁）。</p>
+<h3>定位流程：先看 CPU，再看栈</h3>
+<p>"卡住了"先分流（12.7 的三层分诊在这里用上）：</p>
+<pre class="code" data-label="text"><code class="c">CPU ≈ 0%  → 不是死循环，是阻塞 → gdb -p &lt;pid&gt;
+CPU = 100% → 死循环/热点 → 换 perf（12.3）
+</code></pre>
+<p><code class="c">thread apply all bt</code> 的死锁签名（上面的例子）：<strong>多个线程栈顶都睡在 <code class="c">__lll_lock_wait</code>/<code class="c">futex</code>，且等待的 mutex 地址互相交叉</strong>。再把每把锁的地址和持有者对上（<code class="c">p &amp;L1</code>、<code class="c">p &amp;L2</code> 配合 frame 里的变量），环就画出来了。</p>
+<h3>复现技巧：把窗口撑大</h3>
+<p>偶发死锁复现不了时，学上面例子的 <code class="c">usleep</code>：在两次 <code class="c">lock</code> 之间人为停顿，<strong>把交错窗口从纳秒级撑到毫秒级</strong>——竞态窗口越大，撞上的概率越高，偶发变必现。这是"加压复现"思想（7.2）在死锁上的具体化。注意它只用于复现验证，修完之后要删掉。</p>
+<h3>超时的陷阱</h3>
+<p><code class="c">pthread_mutex_timedlock</code>/<code class="c">trylock</code> 加超时不是修复：它只是把"永久卡住"变成"反复失败重试"，锁顺序问题原封不动——业务层面可能表现为延迟毛刺、吞吐下降，比死锁更隐蔽。<strong>超时是兜底报警，不是治疗</strong>。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3777,11 +4377,46 @@ Thread 3: __lll_lock_wait → pthread_mutex_lock → thread_b at deadlock_demo.c
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>现象→工具：偶发错值 → TSan；卡住不崩 → <code class="c">thread apply all bt</code>；需要反复回到现场 → rr；验证锁使用 → Helgrind。</li>
-<li>一条纪律：先单线程排除 UB/未初始化，再上并发工具；日志与断点都会改时序，只能用于验证假设。</li>
-<li>根治优先于调试：固定锁顺序、无锁 ring buffer、线程局部状态、消息传递，正是 Ch18「尽量不要调试」在并发上的落地。</li>
-</ul>
+<h3>现象 → 工具速查表（本章的口袋卡片）</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>你看到什么</th>
+<th>上什么</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偶发错值、时对时错</td>
+<td>TSan（先 <code class="c">taskset -c 0</code> 排除干扰项）</td>
+<td>7.2 判据 + 7.3 报告</td>
+</tr>
+<tr>
+<td>卡住不崩、CPU≈0</td>
+<td><code class="c">thread apply all bt</code></td>
+<td>7.5 死锁签名</td>
+</tr>
+<tr>
+<td>要反复回到同一次交错</td>
+<td>rr record/replay</td>
+<td>7.3：偶发变确定</td>
+</tr>
+<tr>
+<td>验证锁的使用是否规范</td>
+<td>Helgrind</td>
+<td>7.3：不重编的小范围检查</td>
+</tr>
+</tbody>
+</table></div>
+<h3>一条纪律：顺序不能反</h3>
+<pre class="code" data-label="text"><code class="c">1. 单核/单线程     → 钉死或排除&quot;并发&quot;这个假设（30 秒）
+2. TSan/rr        → 不改时序地取证
+3. 设计根治        → 固定锁序、无锁队列、线程局部、消息传递
+</code></pre>
+<p><strong>第 1 步永远免费，第 3 步才是修复</strong>——TSan 报告只能证明"这里有无同步访问"，证明不了系统并发安全（坑点表第二条）；而"重跑 100 次没复现"更是什么都证明不了（坑点表第一条）。</p>
+<h3>为什么根治优先于调试</h3>
+<p>并发问题是全书里"调试成本/预防成本"比值最高的一类：现场难复现、工具开销大（TSan 2–20×）、生产不能 attach（16.3）。而预防侧的代价小得多——预分配内存池消灭分配竞态、无锁 ring 消灭日志锁、固定锁序消灭死锁。<strong>这正是 Ch18「尽量不要调试」在并发领域的落地：把整类 bug 从设计里删掉，比练成排查高手划算。</strong></p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -3843,26 +4478,23 @@ echo &quot;复现率: $fails/100&quot;        # 修前 37/100 → 修后 0/10000
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>三小节（原书 8.1.1–8.1.3）正好是一次完整动作的三步：</p>
+<h3>归因：先锁定"谁引入的"（8.1.1）</h3>
+<p>bug 不会凭空出现，一定是<strong>某次改动</strong>或<strong>某个输入</strong>引入的。两个工具分两个维度缩小：</p>
 <ul>
-<li>复现包应包含：输入数据、构建号/编译选项、运行环境（内核、libc、CPU 核数）、启动参数、时间/随机种子、并发度；缺一项就可能复现不出来。</li>
-<li>加压手段：循环跑、增并发、<code class="c">taskset</code> 绑核/多核切换、<code class="c">ulimit</code> 改资源限制；对时序敏感问题配合 rr 录制。</li>
-<li>最小复现：从大工程逐步删无关代码，每次删减后必须重跑确认仍崩；删到 bug 消失就退回去一步。</li>
+<li><strong><code class="c">git bisect</code></strong>：缩小"提交范围"——二分历史，找引入 bug 的那次 commit；</li>
+<li><strong>最小复现</strong>：缩小"代码范围"——从大工程删无关代码，<strong>每删一轮必须重跑确认仍崩</strong>，删到 bug 消失就退回一步。终点不是"代码最短"，是"再删一行就不崩"。</li>
 </ul>
-<h3>8.1.1 归因</h3>
-<ul>
-<li>官方目录给的定位：先锁定「是哪次改动 / 哪个输入」引入的。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.1 重现错误</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.1.2 收集环境信息</h3>
-<ul>
-<li>官方目录给的定位：版本、配置、环境变量、内核、依赖库。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.1 重现错误</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.1.3 重建环境</h3>
-<ul>
-<li>官方目录给的定位：把现场原样搭出来。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.1 重现错误</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<h3>收集环境信息：最容易被跳过的一步（8.1.2）</h3>
+<p>"在我机器上好好的"的根因清单，上面的复现包脚本已经逐项列了。每一项都真实翻过车：glibc 版本不同 → malloc 行为不同（2.1）；<code class="c">MALLOC_CHECK_</code> 环境变量 → 崩溃提前或消失（10.1）；CPU 核数 → 竞态窗口大小（7.2）；<strong><code class="c">LD_*</code> 变量 → 链接的库都换了</strong>（6.2）。收集齐了，"差一项就复现不了"就从玄学变成了对照实验。HFT 侧另加两样：行情快照（输入的时间序列）和时钟源。</p>
+<h3>重建环境：把现场原样搭出来（8.1.3）</h3>
+<p>有了复现包，重建就是照单抓药：同 build-id 的二进制、同 libc、同 env、同输入。然后量化<strong>复现率</strong>再动手修（上面的脚本）：</p>
+<pre class="code" data-label="text"><code class="c">修前 37/100 → 修后 0/10000   ✓ 有说服力
+修前 1/100  → 修后 0/100     ✗ 什么都证明不了
+</code></pre>
+<p><strong>复现率是修复的裁判</strong>——没有它，"修好了"和"没撞上"无法区分。复现率太低时先加压（增线程数、缩短定时器、循环轰炸）把它抬上去，再谈修。</p>
+<h3>加压与录制：偶发变确定</h3>
+<p>时序敏感的复现，加压手段和 7.2 一致（循环、增并发、绑核/多核切换、ulimit 收紧资源）；终极手段是 <code class="c">rr record</code>——把"偶发的那一次"录成可无限重放的确定事件（7.3）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol>
 <li><strong><code class="c">8.1.2 收集环境信息</code>是最容易被跳过、也最该做的一步</strong>：二进制版本、编译选项、libc/glibc 版本、内核版本、环境变量、配置文件、输入数据——差一个就复现不了。HFT 里还要记行情快照和时钟源。</li>
@@ -3973,26 +4605,22 @@ test $? -eq 0 || echo &quot;FAIL: 回归&quot;                 # 绿
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>三小节（原书 8.2.1–8.2.3）是"教训"变成"资产"的三步：</p>
+<h3>知识保留和传递：写下来（8.2.1）</h3>
+<p>bug 修完，现场认知会随时间蒸发——三个月后没人记得"为什么这里有这个奇怪判断"。所以修完要留三样：<strong>回归用例</strong>（机器能执行的）、<strong>提交信息里写清根因</strong>（不是"fix bug"，是"修 UAF：重试路径未持引用"）、<strong>更新到团队的坑点清单</strong>（就像本模块每篇末尾那张表）。</p>
+<h3>增强提前检查：分层防线（8.2.2）</h3>
+<p>上面表格的四层，每层抓一类、互相替代不了：</p>
 <ul>
-<li>固化顺序：加一条能复现旧 bug 的回归用例 → 加断言表达不变式 → 开编译告警（<code class="c">-Wall -Wextra -Werror</code>）→ 把 ASan/UBSan/TSan 放进 CI（Ch18）。</li>
-<li><code class="c">assert</code> 只表达「必然成立」的条件，不能带副作用（5.1 / 18.4）；Release 里 <code class="c">-DNDEBUG</code> 会整条删掉。</li>
-<li>静态/动态 complementary：编译器告警抓类型与未初始化，sanitizer 抓运行时 UB，测试抓业务逻辑；三者不能互相替代。</li>
+<li><strong>编译告警</strong>（<code class="c">-Wall -Wextra -Werror</code>）：抓类型错误、未初始化——编译期，零运行时成本；</li>
+<li><strong>sanitizer</strong>（ASan/UBSan/TSan）：抓运行时的越界、UB、竞态——CI 和回放期；</li>
+<li><strong>回归用例</strong>：抓"这个具体 bug 回来了没"——每次提交；</li>
+<li><strong>assert</strong>：表达内部不变式（"这个指针此刻必非空"），Debug 常驻。</li>
 </ul>
-<h3>8.2.1 知识保留和传递</h3>
-<ul>
-<li>官方目录给的定位：写下来、给队友。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.2 防止未来的 bug</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.2.2 增强提前检查</h3>
-<ul>
-<li>官方目录给的定位：断言、静态分析、盘前 sanitizer。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.2 防止未来的 bug</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.2.3 编写更好调试的代码</h3>
-<ul>
-<li>官方目录给的定位：日志、可观测性、模块化。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.2 防止未来的 bug</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p><strong>assert 的两条铁律</strong>：只判断不产生副作用（5.1 的翻车现场）；不用于外部输入校验——外部非法输入要走错误码，因为 Release 里 assert 整条不存在（18.4）。</p>
+<h3>编写更好调试的代码：给未来的自己留门（8.2.3）</h3>
+<p>"好调试"是可以设计的：结构化日志带 build-id 和序号（7.4）、关键路径有观测点（队列深度、水位）、模块边界清晰让最小复现好做（8.1）。<strong>今天写的每一行代码，都是明天凌晨三点排查时的现场</strong>——留门比不留便宜得多。</p>
+<h3>固化顺序的灵魂：先红后绿</h3>
+<p>上面例子的 ① 必须先做：回归用例在<strong>旧代码</strong>上要先失败一次。没见过红的测试，通过一万次也证明不了它在守门——它可能根本测错了地方。这条次序是整节最值钱的一条。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4053,26 +4681,21 @@ a3f9c12 is the first bad commit       ← 7 轮后：引入 bug 的就是这次
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>分治法（8.3.1）：目标是砍半，不是找到</h3>
+<p>bisect 的思想可以套在任何维度上：</p>
 <ul>
-<li>分治：<code class="c">git bisect</code> 对「以前好、现在坏」最有效（<code class="c">git bisect run</code> 可自动化）；对「一直就坏」无效，要靠最小复现。</li>
-<li>保留调试历史：每次实验记录「假设 → 改了什么 → 观察到什么 → 结论」，包括失败的路径；否则三天后会把同一条死路再走一遍。</li>
-<li>一次只改一个变量：同时改编译选项 + 输入 + 代码，现象变化就无法归因；gdb 里 <code class="c">set var</code> / <code class="c">jump</code> 改变执行更要单独标注（1.4.2）。</li>
+<li><strong>提交维度</strong>：<code class="c">git bisect run</code>（上面的例子）——前提是"以前好、现在坏"+"每次提交能自动判定"。<strong>对"一直就坏"的 bug 无效</strong>——那不是回归，得靠最小复现（8.1）；</li>
+<li><strong>代码维度</strong>：注释掉一半代码/模块，看现象还在不在；</li>
+<li><strong>输入维度</strong>：把触发输入二分成两半，看哪半还崩；</li>
+<li><strong>流水线维度</strong>：在管道各阶段打点，看数据在哪一站开始不对。</li>
 </ul>
-<h3>8.3.1 分治法</h3>
-<ul>
-<li>官方目录给的定位：二分缩小范围。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.3 不要忘记这些调试规则</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.3.2 退一步，获取新的观点</h3>
-<ul>
-<li>官方目录给的定位：卡住时换假设、换人看。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.3 不要忘记这些调试规则</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.3.3 保留调试历史</h3>
-<ul>
-<li>官方目录给的定位：记录试过什么、排除了什么。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.3 不要忘记这些调试规则</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p>共同的心法：<strong>每动一刀，范围必须砍半</strong>——砍不出一半的实验等于白做。</p>
+<h3>保留调试历史（8.3.3）：排除清单和结论一样值钱</h3>
+<p>实验日志的标准格式（上面例子的三行就是）：<strong>假设 → 改了什么 → 观察到什么 → 结论</strong>。重点在"已排除"列表——三天后的你不会记得"我好像查过配置"，但日志上写着"配置已验证正常【排除】"，死路就不会走第二遍。这也是团队协作的前提：没有排除清单，接手的人只能从头再来。</p>
+<h3>一次只改一个变量</h3>
+<p>同时改了编译选项 + 输入 + 代码，现象变化就无法归因——三个变量，不知道是谁起的作用，甚至互相掩盖。gdb 里也一样：<code class="c">set var</code>、<code class="c">jump</code> 改变执行状态后，后续观察都要标注"这是在改过的世界里看到的"（1.4.2 的污染纪律）。<strong>每条实验只动一个旋钮，这是科学方法在调试里的全部内容。</strong></p>
+<h3>退一步，获取新的观点（8.3.2）</h3>
+<p>卡住时最常见的错误是<strong>在同一个错误假设上继续加码</strong>。三个具体的"退一步"动作：换假设（"内存坏了"→"配置没加载"）、换观察层级（源码看不出 → strace 看 syscall → perf 看 CPU）、橡皮鸭法（把现象讲给别人听，讲的过程自己发现矛盾）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="2">
 <li>
@@ -4146,20 +4769,22 @@ parse_tick (t=0x...) at feed.c:87        ← 停在了&quot;把它写坏&quot;�
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>rr 的工作流（8.4.1）：录一次，放一辈子</h3>
+<p>上面的会话是标准四步，每步回答一个问题：</p>
+<ol>
+<li><code class="c">rr record</code> → 把<strong>出岔子的那一次真实执行</strong>录下来（含系统调用、信号、线程交错）；</li>
+<li><code class="c">rr replay</code> + <code class="c">continue</code> → 先正常"跑到案发点"（崩溃处）；</li>
+<li><code class="c">watch &lt;变量&gt;</code> → 对受害者内存下硬件观察点；</li>
+<li><code class="c">reverse-continue</code> → 时间倒流，<strong>停在最后一次写这块内存的指令上</strong>——肇事者现形。</li>
+</ol>
+<p>注意第 4 步的威力：常规调试要回答"谁改了它"，得在案发前就知道要 watch 谁；逆向调试允许你<strong>事后</strong>补这个问题，因为整条时间线是录死的。</p>
+<h3>gdb 原生 reverse 和 rr 的差别</h3>
+<p>gdb 自带 <code class="c">record</code>/<code class="c">reverse-step</code>/<code class="c">reverse-next</code>，但它全指令录制（每条指令存状态），开销大到只能录几千条指令——玩具级。rr 用硬件性能计数器只记<strong>非确定性事件</strong>（syscall 返回值、信号、线程切换），重放时正常执行、到事件点喂录好的结果——开销 1.2–2×，能录几小时。<strong>实战用 rr，gdb 原生 reverse 用来理解原理。</strong></p>
+<h3>适用边界（8.4.2 的注意事项）</h3>
 <ul>
-<li>rr：<code class="c">rr record ./app</code> 录一次执行 → <code class="c">rr replay</code> → <code class="c">continue</code> 到崩溃点 → <code class="c">watch x</code> 后 <code class="c">reverse-continue</code>，直接停在最后一次写 x 的指令。</li>
-<li>gdb 原生也支持 <code class="c">record</code> / <code class="c">reverse-step</code> / <code class="c">reverse-next</code>，但全指令录制开销大；rr 用硬件性能计数器做高效录制，是实战首选。</li>
-<li>适用场景：偶发竞态（7.3）、内存被悄悄改坏（3.1）、以及「崩的时候现场早没了」的一切长跑进程。</li>
-</ul>
-<h3>8.4.1 rr：Record and Replay</h3>
-<ul>
-<li>官方目录给的定位：具体工具。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.4 逆向调试</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>8.4.2 rr 注意事项</h3>
-<ul>
-<li>官方目录给的定位：限制与坑。</li>
-<li>放进本篇的位置：它服务于 <code class="c">8.4 逆向调试</code>，不另起一篇；读纸书时按这个编号找。</li>
+<li><strong>只录到了那一次交错</strong>：低频竞态要先加压或多次录制直到命中（7.2 的加压手段）；</li>
+<li><strong>录制与重放要同环境</strong>：换内核、换 libc、外部服务交互都可能破坏确定性——复现包（8.1）那套环境纪律在这里同样适用；</li>
+<li><strong>低延迟/特殊硬件敏感</strong>：rr 拦 syscall 和信号，对 RDMA、特殊网卡旁路、某些多线程调度模式支持有限——先小范围验证再依赖。</li>
 </ul>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="4">
@@ -4254,11 +4879,51 @@ parse_tick (t=0x...) at feed.c:87        ← 停在了&quot;把它写坏&quot;�
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>标准流程：稳定复现 → 分治缩小范围 → 提出假设并一次验证一个 → 工具抓现场（ASan / TSan / strace / rr）→ 修复 → 回归用例 + 保留历史。</li>
-<li>两条贯穿全书的纪律：别改变执行后把现象当原始证据（1.4.2）；别用 -O0 / printf 掩盖时序问题（5.1 / 7.2）。</li>
-<li>本模块 symptom/Ch1 提供了对应的「症状 → 工具决策树」与 5 个可跑 demo，书讲方法，demo 讲长什么样。</li>
-</ul>
+<h3>五步流程的"判据"才是本体</h3>
+<p>上面的流程卡，每步的价值都在第三列——<strong>判据说不出来就是在猜</strong>：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>步</th>
+<th>没判据的伪完成</th>
+<th>有判据的真完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复现</td>
+<td>"我昨天见过它崩"</td>
+<td>"37/100，输入在 repro/ 里"</td>
+</tr>
+<tr>
+<td>分治</td>
+<td>"范围大概在这块"</td>
+<td>bisect 日志：7 轮砍到 a3f9c12</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>"应该不是配置"</td>
+<td>排除清单：配置【已排除】，证据=打印值正常</td>
+</tr>
+<tr>
+<td>抓现场</td>
+<td>"感觉像越界"</td>
+<td>ASan 报告指到 <code class="c">meta_corrupt.c:6</code></td>
+</tr>
+<tr>
+<td>修复</td>
+<td>"改完了，应该好了"</td>
+<td>回归用例先红后绿，进 CI</td>
+</tr>
+</tbody>
+</table></div>
+<h3>两条贯穿全书的纪律（再钉一次）</h3>
+<ol>
+<li><strong>改变执行后看到的现象不是原始证据</strong>（1.4.2）——<code class="c">set var</code>/<code class="c">jump</code> 之后的世界线要标注；</li>
+<li><strong>不用 <code class="c">-O0</code>/printf 掩盖时序</strong>（5.1/7.2）——它们不是复现手段，是时序扰动。</li>
+</ol>
+<h3>和 Ch18 的分工</h3>
+<p>Ch8 管"出事之后怎么查"（本章这五步），Ch18 管"怎么让事别出"（告警、sanitizer、所有权规范）。<strong>两者共享三件武器</strong>：回归用例、编译告警、最小实验代码——所以学到 Ch18 时不会觉得是新东西，而是同一条纪律向前延伸。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4326,41 +4991,27 @@ $2 = Order(id=4217, price=101.50, qty=300)
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>最小骨架：定义带 <code class="c">to_string()</code> 的类，写一个按 <code class="c">str(val.type)</code> 分派的 lookup 函数，追加到 <code class="c">gdb.pretty_printers</code>；用 <code class="c">source pp.py</code> 加载。</li>
-<li>复杂类型可用 <code class="c">children()</code> 返回子项迭代器，<code class="c">display_hint()</code> 指定 'array'/'map' 让 gdb 按容器格式展示；C++ STL / 自定义 ring buffer 都靠这个。</li>
-<li>注意作用域：pretty printer 注册在 <code class="c">gdb.current_objfile()</code> 上更稳，避免跨文件误匹配；类型名带命名空间时要用 <code class="c">gdb.lookup_type</code> 或正则。</li>
-</ul>
-<h3>9.1.1 美化输出</h3>
-<ul>
-<li>官方目录给的定位：让复杂对象打印得可读。</li>
-<li>放进本篇的位置：它服务于 <code class="c">9.1 使用 Python 拓展 GDB</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>9.1.2 编写自己的美观打印器</h3>
-<ul>
-<li>官方目录给的定位：动手写一个 pretty printer。</li>
-<li>放进本篇的位置：它服务于 <code class="c">9.1 使用 Python 拓展 GDB</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>9.1.3 将重复的工作变成一个命令</h3>
-<ul>
-<li>官方目录给的定位：把一串命令封装成 <code class="c">gdb.Command</code>。</li>
-<li>放进本篇的位置：它服务于 <code class="c">9.1 使用 Python 拓展 GDB</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>9.1.4 更快地调试 bug</h3>
-<ul>
-<li>官方目录给的定位：自动化带来的实际收益。</li>
-<li>放进本篇的位置：它服务于 <code class="c">9.1 使用 Python 拓展 GDB</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>9.1.5 使用 Python 设置断点</h3>
-<ul>
-<li>官方目录给的定位：脚本里按条件 / 按类型批量下断点。</li>
-<li>放进本篇的位置：它服务于 <code class="c">9.1 使用 Python 拓展 GDB</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>9.1.6 通过命令行来启动程序和设置断点</h3>
-<ul>
-<li>官方目录给的定位：<code class="c">-ex</code> / <code class="c">-x</code> 批处理。</li>
-<li>放进本篇的位置：它服务于 <code class="c">9.1 使用 Python 拓展 GDB</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p>原书六个小节（9.1.1–9.1.6）按"三种自动化手段"归并讲：</p>
+<h3>手段一：pretty printer（9.1.1/9.1.2）——让对象说人话</h3>
+<p>骨架就三个部件（上面的例子全用了）：</p>
+<ol>
+<li><strong>一个类</strong>：<code class="c">__init__(val)</code> 保存 gdb 值对象，<code class="c">to_string()</code> 返回一行字符串；</li>
+<li><strong>一个 lookup 函数</strong>：按 <code class="c">str(val.type)</code> 分派，匹配就返回 printer，不匹配返回 None；</li>
+<li><strong>注册</strong>：<code class="c">gdb.pretty_printers.append(lookup)</code>，然后 <code class="c">source pp.py</code> 生效。</li>
+</ol>
+<p>容器类型（ring buffer、链表）额外实现 <code class="c">children()</code> 返回 <code class="c">(名字, 值)</code> 迭代器，gdb 就能像数组一样逐项展开；<code class="c">display_hint()</code> 返回 <code class="c">'array'</code>/<code class="c">'map'</code> 还能控制展示格式。<strong>两个坑</strong>：类型名先 <code class="c">ptype</code> 核对（typedef/const/命名空间都会让它和你想的不一样）；<code class="c">to_string</code> 里包 try/except——打印时访问非法内存抛异常会把批处理卡死（坑点表第二条）。</p>
+<h3>手段二：自定义命令（9.1.3/9.1.4）——把重复动作封成一条</h3>
+<p>继承 <code class="c">gdb.Command</code>，把"连远程 → 设 sysroot → 下 4 个断点 → continue"封成一条 <code class="c">connectpi</code>：</p>
+<pre class="code" data-label="py"><code class="c">class ConnectPi(gdb.Command):
+    def __init__(self): super().__init__(&quot;connectpi&quot;, gdb.COMMAND_USER)
+    def invoke(self, arg, from_tty):
+        gdb.execute(&quot;set sysroot /opt/pi-rootfs&quot;)
+        gdb.execute(&quot;target remote 192.168.31.109:2345&quot;)
+ConnectPi()
+</code></pre>
+<p>Pi 调试每天要敲几十遍的序列，封完就是一条命令。<strong>收益（9.1.4）不只是省键盘</strong>：命令把"正确顺序"固化下来，新人不会漏掉 sysroot 那步——自动化的是纪律，不是动作。</p>
+<h3>手段三：批处理（9.1.5/9.1.6）——不用进 gdb 界面</h3>
+<p><code class="c">gdb -batch -ex 'break main' -ex run ./app</code> 不进交互界面，跑完就退出——可以直接进 CI 脚本。配合 Python 下断点（9.1.5，<code class="c">gdb.Breakpoint</code> 类带条件、带命中回调），能做"批量给某类型所有方法下断、命中时自动记录"这类手工做不了的活。工业用法就是 HFT 关联里那条：<strong>每天几百个 core 用 <code class="c">-batch -x classify.gdb</code> 自动分类聚合</strong>（13.3 的集成器就是这么长出来的）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol>
 <li>
@@ -4443,11 +5094,23 @@ done | grep '^CORE|' | sort | uniq -c | sort -rn
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>define 宏：零依赖的第一级</h3>
+<p><code class="c">define</code>/<code class="c">end</code> 包一段命令序列，<code class="c">document</code> 给它写帮助（<code class="c">help crashsnap</code> 就能查到），存进 <code class="c">~/.gdbinit</code> 每次启动自动加载。优点：<strong>不需要 gdb 带 Python</strong>，任何环境都能用——老服务器、嵌入式 gdb 都行。局限：没有参数、没有条件判断，就是"命令的快捷方式"。</p>
+<h3>Python <code class="c">gdb.Command</code>：要逻辑时的第二级</h3>
+<p>需要参数解析、条件分支、写文件时升级到 Python 版（9.1 手段二）。两个实用细节：</p>
 <ul>
-<li><code class="c">define showregs</code> + <code class="c">document</code> 写说明，存进 <code class="c">.gdbinit</code>；适合纯命令序列，零依赖。</li>
-<li>Python 版继承 <code class="c">gdb.Command</code>，实现 <code class="c">invoke(arg, from_tty)</code>，可做条件判断、解析参数、写文件；用 <code class="c">dont_repeat()</code> 避免空回车重复执行。</li>
-<li>批处理：<code class="c">gdb -batch -x script.gdb -c core ./app</code>，脚本最后要 <code class="c">quit</code>，且每个自动化流程都要能退出，否则 CI 会挂住（这是本仓库脚本的硬规矩）。</li>
+<li><code class="c">dont_repeat()</code>：gdb 默认"空回车重复上一条命令"，自动化命令通常不希望被误重复，调用它关掉；</li>
+<li><code class="c">invoke(self, arg, from_tty)</code>：<code class="c">from_tty</code> 区分是人敲的还是脚本调的——交互时可以打印友好提示，批处理时保持机器可读输出。</li>
 </ul>
+<h3>批处理的两条生命线</h3>
+<p>CI 场景的铁律（上面例子结尾那句）：</p>
+<ol>
+<li><strong><code class="c">-batch</code></strong>：不进交互界面；</li>
+<li><strong>脚本末尾 <code class="c">quit</code></strong>：自己退出。</li>
+</ol>
+<p>缺任何一个，gdb 停在 <code class="c">(gdb)</code> 提示符上等输入，CI 流水线就挂在那里到天亮。<strong>所有自动化脚本写完的验收动作：shell 里跑一次，确认它自己回来。</strong></p>
+<h3>.gdbinit 的纪律</h3>
+<p>初始化脚本只放<strong>只读/展示类</strong>命令（printer、alias、显示设置）。放 <code class="c">set var</code>、<code class="c">jump</code> 这类改执行的命令，等于每次启动都悄悄污染现场——坑点表第二条，而且是"藏在初始化里没人察觉"的那种污染。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="4">
 <li><strong><code class="c">9.2</code> 的 <code class="c">define</code> 语法</strong>不需要 Python 支持，任何 gdb 都能用；适合先练手，再决定要不要上 Python。</li>
@@ -4527,11 +5190,16 @@ done | grep '^CORE|' | sort | uniq -c | sort -rn
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>分界线的一个问题</h3>
+<p>"这个动作会不会改变被观测的程序？"——上面的表格就是按这一个问题划的：</p>
 <ul>
-<li>可自动：pretty printer、寄存器/栈快照、core 批量分类、日志导出；不可自动：改变量、jump、凭报告直接下结论。</li>
-<li>脚本资产要跟着构建号走：printer 与结构体定义必须同版本，否则 <code class="c">str(val.type)</code> 匹配不上会静默失效。</li>
-<li>与 Ch13（崩溃收集）、Ch18（监控告警）衔接：自动化脚本是「把现场变成可检索数据」的第一步。</li>
+<li><strong>只读内存、格式化输出</strong>（printer、快照、分类）：随便自动化，错了也只是显示错，不污染现场；</li>
+<li><strong>写内存、改控制流、下结论</strong>：必须人来做——前两个污染现场（1.4.2），最后一个需要 Ch8 的验证流程，脚本给不了。</li>
 </ul>
+<h3>脚本资产的版本纪律</h3>
+<p>printer 里的 <code class="c">str(val.type) == 'struct order'</code> 是和<strong>结构体定义</strong>绑死的——线上二进制换个版本（加了个字段），printer 匹配不上就静默失效，更糟的是匹配上了但布局变了，输出一本正经的错数据（1.2 的类型不一致在脚本层的复现）。<strong>对策：printer 脚本和构建产物一起进版本库，按 build-id 选用。</strong></p>
+<h3>自动化是 Ch13/Ch18 的上游</h3>
+<p>本章的三个脚本（printer、快照、分类）不是孤立的技巧：分类脚本就是 Ch13「崩溃报告收集服务器」聚类逻辑的单机原型；快照命令产出的格式就是 Ch18 日志结构化的样例。<strong>把"现场变成可检索数据"是自动化的真正价值</strong>——之后聚类、告警、趋势才有原料。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4598,11 +5266,49 @@ free(p);
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>四个档位的语义</h3>
+<p><code class="c">MALLOC_CHECK_</code> 是个位掩码式的档位开关（新版 glibc 用 <code class="c">GLIBC_TUNABLES=glibc.malloc.check=3</code> 等价）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>值</th>
+<th>行为</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>静默（默认）</td>
+<td>生产常态</td>
+</tr>
+<tr>
+<td>1</td>
+<td>诊断打印到 stderr，继续跑</td>
+<td>想知道"有没有、有多少"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>检测到不一致直接 abort，不打印</td>
+<td>只要 core 不要噪音</td>
+</tr>
+<tr>
+<td>3</td>
+<td>= 1+2，打印 + abort</td>
+<td>排查首选：信息最多、现场最全</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>用法就一个环境变量，零重编</strong>——<code class="c">MALLOC_CHECK_=3 ./app</code>，这就是为什么它能出现在客户现场和线上应急的工具箱里。</p>
+<h3>能力边界：只查账本，不查货物</h3>
+<p>这是本篇最重要的一句话。它检查的是 <strong>malloc/free 路径上的元数据一致性</strong>——所以：</p>
 <ul>
-<li>用法：<code class="c">MALLOC_CHECK_=3 ./app</code>（0 静默、1 打印到 stderr、2 直接 abort、3 = 1+2）；glibc 较新版本也可用 <code class="c">GLIBC_TUNABLES=glibc.malloc.check=3</code>。</li>
-<li>能力边界：能抓重复释放、free 非堆指针、明显的 chunk 头破坏；<strong>抓不到</strong>越界读、栈越界、UAF 的读、以及未初始化变量。</li>
-<li>价值在「零重编」：线上/客户环境临时排查时先开它，能立刻确认有没有明显的堆账本破坏；真要定位作案点仍需 ASan。</li>
+<li><strong>能抓到</strong>：重复释放（账本记了两次）、free 非堆指针（账本查无此块）、明显的 chunk 头破坏（<code class="c">size</code>/<code class="c">prev_size</code> 自相矛盾，2.2 的例子）；</li>
+<li><strong>抓不到</strong>：越界写用户区（没碰账本字段）、栈越界（不归堆管）、UAF 的读（账本认为块是合法的）、未初始化读（和账本无关）。</li>
 </ul>
+<p>上面的越界例子"无声无息"就是这个原因：<strong><code class="c">p[8]='X'</code> 踩的是相邻 chunk 的用户数据，malloc/free 校验的那几个字段恰好没坏</strong>——账本平，不代表货没丢。</p>
+<h3>正确定位：零重编的第一道筛查</h3>
+<p>客户现场/线上不能重编时，先开它跑一遍：报了就确认"堆账本被破坏"，拿着 core 进 Ch2/Ch3 流程；不报<strong>不能</strong>排除内存 bug（坑点表第一条）——它的阴性结果只覆盖账本那一亩三分地。要定位作案点，回开发环境上 ASan（redzone 在用户区围警戒线，越界当场拦）。</p>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4679,11 +5385,28 @@ allocated by thread T0 here:
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>shadow memory：每 8 字节配 1 字节的"门禁记录"</h3>
+<p>ASan 把进程的内存映射关系按 8:1 缩到一块影子内存里：应用每 8 字节对应 1 字节 shadow，shadow 的值记录这 8 字节"能不能碰、能碰前几个"：</p>
+<pre class="code" data-label="text"><code class="c">用户区 [0x...30, 0x...38)：shadow = 8  → 8 字节全可寻址
+redzone（紧跟其后）：  shadow = 0xfa → 一个都不能碰（越界即报警）
+已 free 的块：         shadow = 0xfd → 不可寻址（UAF 即报警）
+</code></pre>
+<p>编译时，ASan 在<strong>每条访存指令前</strong>插一段检查：先查 shadow，命中禁区就调用报错函数。<strong>这就是"越界 1 字节也逃不掉"的原因——检查发生在写之前，不是事后对账。</strong></p>
+<h3>报告三要素怎么读</h3>
+<p>上面的例子报告里，三段信息各回答一个问题：</p>
+<ol>
+<li><code class="c">WRITE of size 1 at ... #0 main overflow1.c:5</code> → <strong>谁干的</strong>（肇事指令）；</li>
+<li><code class="c">0 bytes after 8-byte region [...)</code> → <strong>越界多远</strong>（贴着边界 0 字节，就是 <code class="c">p[8]</code>）;</li>
+<li><code class="c">allocated by ... #0 main overflow1.c:4</code> → <strong>这块是谁的</strong>（申请点）。</li>
+</ol>
+<p>UAF 报告多一段 <code class="c">freed by</code>——注意坑点表第二条：<code class="c">freed by</code> 不是 bug 点，bug 是"释放后又访问"，三段栈（申请/释放/访问）连起来才是完整时间线。</p>
+<h3>必须重编：能力边界的来源</h3>
+<p>插桩在编译期，意味着：</p>
 <ul>
-<li>用法：<code class="c">-fsanitize=address -g -O1</code> 重编；报告关键段是 <code class="c">ERROR: AddressSanitizer: heap-buffer-overflow</code> / <code class="c">heap-use-after-free</code>、<code class="c">WRITE of size N</code>、<code class="c">allocated by</code> / <code class="c">freed by</code> 栈。</li>
-<li>原理要点：每 8 字节应用内存对应 1 字节 shadow，redzone 标为不可寻址；编译插桩在每次访存前查 shadow，因此必须<strong>重编</strong>且对汇编/第三方无源码库覆盖有限。</li>
-<li>开销：内存约 2–3×、CPU 明显上升，只在测试/回放环境跑；生产靠 core + 符号（1.4.4）。<code class="c">ASAN_OPTIONS=detect_leaks=1</code> 顺带启用 LSan。</li>
+<li><strong>无源码的第三方库覆盖不了</strong>——库里越界只要没踩到 shadow 禁区就不报；</li>
+<li><strong>不能 attach 现网进程</strong>（坑点表第一条）——已运行的进程没有插桩代码，ASan 对它不存在。生产现场靠 core + 符号（1.4.4），ASan 只在回放/CI。</li>
 </ul>
+<p>开销约 2–3× 内存、CPU 明显上升——测试环境随便跑，生产想都别想。顺手一提：<code class="c">ASAN_OPTIONS=detect_leaks=1</code> 会附带启用 LSan（Ch14），一次编译两样收获。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4755,11 +5478,41 @@ ALLOC 0x55...2a0 64        ← 同地址再次 ALLOC：复用；若中间没有 
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>定位：介于 <code class="c">MALLOC_CHECK_</code>（轻、粗）与 ASan（重、准）之间的一类工具，重点在「谁申请的、谁释放的、谁又访问了」的归属链，对应 Ch11 的引用树思路。</li>
-<li>本仓库没有引入该工具：同等需求用 ASan（越界/UAF）+ LSan（泄漏）+ valgrind（免重编）三件套覆盖，命令权威以各官方手册为准（symptom/Ch3 有三工具选型速记表）。</li>
-<li>读这一节的价值是理解「内存调试器 = 替换/拦截分配 + 记录归属 + 检查访问」这个通用结构，而不是记某个产品名。</li>
-</ul>
+<h3>通用结构：拦截 + 归属 + 检查</h3>
+<p>所有内存调试器都是同一个三段式（上面的 LD_PRELOAD 骨架就是证明）：</p>
+<ol>
+<li><strong>拦截</strong>：在 malloc/free 上动手——LD_PRELOAD 同名插队、编译插桩、或二进制翻译；</li>
+<li><strong>归属</strong>：记录"这块内存谁申请的、谁释放的"（记账/调用栈/归属链）；</li>
+<li><strong>检查</strong>：访问发生时验证合法性（shadow/redzone/账本校验）。</li>
+</ol>
+<p><strong>工具之间的差别只是三段各投入多少</strong>：ASan 把"检查"做到极致（每 8 字节查 shadow），valgrind 把"拦截"做到极致（整个二进制进虚拟机），AccuTrak 这类工具把"归属"做到极致（完整归属链）。理解了这个结构，任何新工具拿到手都能在 5 分钟内归位。</p>
+<h3>本仓库为什么不引入它</h3>
+<p>工具会过时，需求不会。AccuTrak 的"归属链"需求，用现役工具三件套覆盖：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>现役覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>越界 / UAF</td>
+<td>ASan（10.2，redzone 当场拦）</td>
+</tr>
+<tr>
+<td>泄漏</td>
+<td>LSan / valgrind（Ch14）</td>
+</tr>
+<tr>
+<td>归属链</td>
+<td>ASan 三段栈（申请/释放/访问）+ gdb <code class="c">find</code> 水平搜索（4.4）</td>
+</tr>
+</tbody>
+</table></div>
+<p>选型速记：能重编用 ASan 全家，不能重编用 valgrind，现场零重编用 MALLOC_CHECK_（10.1）。命令和报告格式以各官方手册为准。</p>
+<h3>这一节真正该带走的东西</h3>
+<p>不是产品名，是一个判断力：<strong>看到任何内存工具，先拆"拦截/归属/检查"三段，再看它把预算花在哪段</strong>——花在哪段，就擅长哪类问题，也必然在另两段有盲区。这个判断力比记住十个工具名值钱。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4818,11 +5571,22 @@ gdb ./orderd core                   # 静态分析兜底
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>决策顺序：能重编吗？能→ASan（越界/UAF）+ UBSan（UB）+ LSan（泄漏）；不能→MALLOC_CHECK_ 粗筛 + valgrind 细查 + core 静态分析。</li>
-<li>报告出来后：先确认「作案点」而非「崩溃点」，把报告里的地址与 <code class="c">allocated by</code> 栈对上源码，再做最小复现（8.1），最后加回归用例（8.2）。</li>
-<li>长跑/7×24 进程优先「当场拦」：ASan 或 <code class="c">-fstack-protector</code>，因为事后 core 的现场往往已灭失（2.1/3.1）。</li>
-</ul>
+<h3>决策顺序：一个变量决定整条链</h3>
+<p>"能不能重编"是唯一的分流变量（上面两个场景）：</p>
+<pre class="code" data-label="text"><code class="c">能重编 → ASan（越界/UAF）+ UBSan（UB）+ LSan（泄漏），一次编译三样齐活
+不能重编 → 现场 MALLOC_CHECK_=3 粗筛 + 留 core（8.1 复现包）
+          → 回来 valgrind 细查（免重编）→ gdb 静态分析兜底
+</code></pre>
+<p>注意场景 B 里<strong>现场只做两件事</strong>：粗筛 + 留证据。不要试图在客户现场修 bug——把 core、二进制、build-id 配对的 debug 文件打包回来，细查全在开发机做。</p>
+<h3>报告之后：先找作案点，不是崩溃点</h3>
+<p>坑点表第二条值得展开：越界写坏的是<strong>别人</strong>（相邻 chunk、下一个变量），崩的那个位置只是受害者。<strong>真正要修的是更早那条写指令</strong>——ASan 报告的价值就在于它直接给作案点（<code class="c">#0 main overflow1.c:5</code>），不用你从崩溃点倒推。拿到报告的动作顺序：</p>
+<ol>
+<li>报告里的地址和 <code class="c">allocated by</code> 栈对上源码，确认"哪块内存、谁越的界"；</li>
+<li>最小复现（8.1），把触发条件钉死；</li>
+<li>修复 + 回归用例（8.2 的先红后绿）。</li>
+</ol>
+<h3>长跑进程的特殊性：现场会蒸发</h3>
+<p>7×24 服务写坏内存和崩溃之间可能隔几小时，core 拿到手时肇事栈早没了（2.1/3.1 反复强调的"作案≠案发"）。所以长跑进程的优先级是<strong>当场拦</strong>：回放环境 ASan 常开、生产栈金丝雀（3.4）兜底——把"事后考古"变成"当场抓现行"。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol>
 <li><strong><code class="c">10.4 有效地调试内存损坏</code>是全书最该划线的一节</strong>：先确认损坏类型（越界 / UAF / 未初始化）→ 选工具 → 缩小到最小复现 → 修复 → 回归。不要一上来就挂一堆工具。</li>
@@ -4909,11 +5673,46 @@ Aborted (core dumped)
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>现场签名：栈里全是 libc，一行你的代码都没有</h3>
+<p><code class="c">malloc(): corrupted top size</code> 的 <code class="c">bt</code> 长这样：<code class="c">raise → malloc_printerr → _int_malloc</code>——<strong>全是库内部</strong>。这不是库坏了，是库在下次动账本时<strong>第一个发现账不平</strong>（2.2：崩在 free 里、凶手在几小时前的越界写）。记住这个签名，看到它立刻切换到"倒推模式"，别在 libc 里找 bug。</p>
+<h3>倒推的核心证据：被踩的字段长什么样</h3>
+<p><code class="c">x/4gx</code> 读到 chunk 头时，被踩的内容本身就是证词：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>嫌疑人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">0x414141...</code>（'A' 铺满）</td>
+<td>memset/strcpy 越界</td>
+</tr>
+<tr>
+<td>全 0</td>
+<td>某次 <code class="c">= {0}</code> 或 bzero 写过头</td>
+</tr>
+<tr>
+<td>看起来像指针</td>
+<td>某次把指针写错了位置（类型混淆）</td>
+</tr>
+<tr>
+<td>合理的小整数</td>
+<td>off-by-one 改了个计数器</td>
+</tr>
+</tbody>
+</table></div>
+<p>模式圈定嫌疑对象 → 算出用户区属于哪个对象 → 回源码查 <code class="c">sizeof</code> 用错没有、长度参数哪来的。</p>
+<h3>三条出路按条件选</h3>
+<p>上面表格的三行，展开说各自的"为什么"：</p>
 <ul>
-<li>现场特征：glibc 报 <code class="c">malloc(): corrupted top size</code> / <code class="c">double free or corruption</code>，bt 停在 <code class="c">_int_free</code>/<code class="c">malloc_consolidate</code>，但栈里没有作案代码。</li>
-<li>手法：用 MALLOC_CHECK_/ASan 在复现环境把「事后」变「当场」；没有插桩条件时，用 core 里的 chunk 头（Ch2 2.2）判断哪一块被改、改成了什么模式，再全局搜写入该地址的指令。</li>
-<li>与 Ch8 8.4 逆向调试呼应：<code class="c">watch</code> + <code class="c">reverse-continue</code> 是这类「谁改了这块内存」问题的理想解法。</li>
+<li><strong>ASan 回放</strong>：把"事后对账"变"当场拦截"——越界那条指令执行时就炸，附带肇事栈，倒推成本归零；</li>
+<li><strong>rr + watch</strong>：只有录制没有插桩条件时的最强替代——<code class="c">reverse-continue</code> 直接停在那条肇事指令上（8.4 的流程）；</li>
+<li><strong>纯 core</strong>：兜底方案，靠上面那张模式表 + <code class="c">find</code> 全局搜索（4.4）手工圈定。慢，但证明了"只有 core 也不是死路"。</li>
 </ul>
+<h3>一个要抵制的诱惑：换分配器</h3>
+<p>"换 jemalloc/TCMalloc 就不崩了"——不是修好了，是<strong>新分配器的布局让越界踩到了别的受害者</strong>（坑点表第二条）。越界写还在，只是崩的位置换了、更难查了。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -4992,11 +5791,34 @@ Aborted (core dumped)
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>三档：MALLOC_CHECK_（零重编、粗筛）→ ASan/UBSan/LSan（重编、当场拦、准）→ valgrind（免重编、慢、细）；core 是不依赖任何工具的兜底。</li>
-<li>一条流程：分类（Ch3）→ 选工具 → 找作案点 → 最小复现 → 回归用例 → 归档调试历史（Ch8）。</li>
-<li>书没覆盖的现代工具与报告格式以 LLVM Sanitizer 官方文档为准；本模块 symptom/Ch3 有 ASan 报告逐行解剖与三工具选型表。</li>
-</ul>
+<h3>两个变量四种组合</h3>
+<p>选型表的记忆锚点（上面例子结尾那句）展开成 2×2：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>账本错（元数据）</th>
+<th>用户区错（越界/UAF 读）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>能重编</strong></td>
+<td>ASan（顺带都管）</td>
+<td>ASan，redzone 指令级拦截</td>
+</tr>
+<tr>
+<td><strong>不能重编</strong></td>
+<td>MALLOC_CHECK_=3 粗筛</td>
+<td>valgrind（慢但覆盖）</td>
+</tr>
+</tbody>
+</table></div>
+<p>core + build-id 配对 debug 文件是四个格子之外的<strong>公共兜底</strong>——任何组合下都先把现场留好（8.1 复现包）。</p>
+<h3>报告 ≠ 定位完成</h3>
+<p>坑点表第一条展开：工具报告给的是"<strong>谁访问、在哪行、对象是谁</strong>"，但到"修复"之间还差三步——对回源码确认逻辑错因、最小复现钉死触发条件、回归用例防止复发（8.2）。<strong>把报告当结论，等于验尸报告当判决书。</strong></p>
+<h3>生产红线</h3>
+<p>ASan 内存 2–3×、CPU 明显上升、还会改变时序——<strong>生产永远不开</strong>（坑点表第二条），这是 Ch18 盘前防线的镜像规则：sanitizer 在回放/CI 里跑到吐，生产只留 core_pattern（Ch13）+ 监控（18.3）+ 金丝雀（3.4）这些零/低开销手段。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5063,11 +5885,24 @@ Pattern not found.                            ← 栈上没有
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>起点通常是一个坏值或泄漏对象地址：先 <code class="c">info proc mappings</code> 拿到所有可写段范围，再对每个范围 <code class="c">find /g start,end,addr</code> 找指针值。</li>
-<li>对每个命中位置，用 <code class="c">x/16gx</code> 看上下文、<code class="c">bt full</code> 看是否属于某栈帧、再对照 <code class="c">ptype /o</code> 判断它是哪个结构体的哪个成员。</li>
-<li>没有 Core Analyzer 时，这套动作在 gdb 里完全可做：差别只是作者把「遍历 + 归类」自动化了，见 symptom/2.6 深入内存分析。</li>
-</ul>
+<h3>四步循环的每一步在干什么</h3>
+<p>上面的会话是"引用树搜索"的最小闭环，每步的职责：</p>
+<ol>
+<li><strong>拿范围</strong>（<code class="c">info proc mappings</code>）：搜索范围的来源。<strong>一个都不能漏</strong>——堆（含所有 arena 的匿名段，2.1.3）、各线程栈、全局/静态区、寄存器。漏掉哪段，就可能漏掉唯一的存活引用（坑点表第一条）；</li>
+<li><strong>水平搜</strong>（<code class="c">find /g 起, 止, 地址</code>）：<code class="c">/g</code> 按 8 字节匹配（64 位指针宽度；32 位进程用 <code class="c">/w</code>），找"值等于这个地址"的所有位置；</li>
+<li><strong>验明正身</strong>：命中地址往回退一点 <code class="c">x/4gx</code> 看上下文——它是不是躺在某个结构体的成员位置上；</li>
+<li><strong>垂直上溯</strong>：对持有者重复 ②③，一层层追到根（全局变量/主线程栈帧）。链追到 <code class="c">g_book</code> 这种全局根，引用链就完整了。</li>
+</ol>
+<h3>假命中怎么排除</h3>
+<p><code class="c">find</code> 是"按值匹配"，<strong>整数、字符串里恰好出现的相同字节也会命中</strong>（坑点表第二条）。排除靠三个对齐检查：</p>
+<ol>
+<li>命中地址是否 <strong>8 字节对齐</strong>（真指针通常对齐）；</li>
+<li>落在哪个段（堆里、结构体成员位置上才可信）；</li>
+<li>周围字节有没有<strong>结构体特征</strong>（相邻字段是合理的 id/指针，而不是随机数据）。</li>
+</ol>
+<p><code class="c">ptype /o</code> 对照结构体偏移是最终裁判。</p>
+<h3>手工版 vs Core Analyzer</h3>
+<p>四个动作在 gdb 里全手工可做（上面的会话），Core Analyzer 只是把"遍历 + 归类 + 输出成树"自动化了——<strong>动作本身一个都不少，理解手工版才知道工具输出怎么读</strong>。symptom/2.6 有这套手工流程的完整演练。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5146,37 +5981,19 @@ Pattern not found.                            ← 栈上没有
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>四类能力（原书 11.2.1–11.2.5）各回答一个法医问题：</p>
+<h3>水平搜索（11.2.1）：谁指着它</h3>
+<p>在全部可写段里找"值等于目标地址"的位置（4.4/11.1 已实操）。回答的是"<strong>这个对象还有谁记着</strong>"——泄漏排查的"还有引用吗"、UAF 排查的"释放后谁还拿着"都靠它。</p>
+<h3>垂直搜索（11.2.2）：它经由谁连到根</h3>
+<p>水平搜索的每一轮命中，都要做一次垂直上溯：命中位置属于哪个对象、那个对象又被谁指着——一层层追到全局变量或主线程栈帧（根）。<strong>引用链完整了，"该不该释放"才能下结论</strong>：链上还挂着全局容器的，不是泄漏；链断了的，是。</p>
+<h3>内存模式分析（11.2.3）：这块地经历过什么</h3>
+<p>上面的模式表就是这一能力的全部内容，再补两条使用纪律：</p>
 <ul>
-<li>水平搜索：在地址空间里横向找某个值/指针（<code class="c">find</code>），回答「谁指向它」。</li>
-<li>垂直搜索：沿对象成员与指针链纵向追引用路径，回答「它经由谁被连到根对象」。</li>
-<li>内存模式分析：识别 0xCC（未初始化栈填充 / int3）、0x00 大段、重复 ASCII、以及 ASan/分配器的填充模式，用来判断「这块是活的、释放的还是从未写过」。</li>
-<li>堆遍历：按 chunk/bin 结构把所有已分配块列出来并统计尺寸分布，依赖 Ch2 的分配器知识；多 arena 时要遍历所有 rw-p 匿名映射。</li>
+<li><strong><code class="c">0xCC</code> 要看地段</strong>：Linux 上更常是断点痕迹（int3）或调试填充，"未初始化栈"是 MSVC 系的语义——看上下文再下结论（坑点表第一条）；</li>
+<li><strong>模式只能给"大概率"</strong>：它是供词不是判决，最终定性要靠水平搜索（引用状态）+ LSan 报告（分配状态）交叉验证。</li>
 </ul>
-<h3>11.2.1 搜索引用的对象（水平搜索）</h3>
-<ul>
-<li>官方目录给的定位：扫全内存，找谁存着指向目标地址的值。</li>
-<li>放进本篇的位置：它服务于 <code class="c">11.2 主要功能</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>11.2.2 查询地址及其底层对象（垂直搜索）</h3>
-<ul>
-<li>官方目录给的定位：给地址，查它落在哪个对象 / 堆块里。</li>
-<li>放进本篇的位置：它服务于 <code class="c">11.2 主要功能</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>11.2.3 内存模式分析</h3>
-<ul>
-<li>官方目录给的定位：找重复字节模式、可疑填充。</li>
-<li>放进本篇的位置：它服务于 <code class="c">11.2 主要功能</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>11.2.4 查询堆内存块</h3>
-<ul>
-<li>官方目录给的定位：这个地址属于哪个 malloc chunk。</li>
-<li>放进本篇的位置：它服务于 <code class="c">11.2 主要功能</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>11.2.5 堆遍历（检查整个堆以发现损坏并获取内存使用统计）</h3>
-<ul>
-<li>官方目录给的定位：全堆体检，找元数据损坏。</li>
-<li>放进本篇的位置：它服务于 <code class="c">11.2 主要功能</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<h3>堆遍历（11.2.4/11.2.5）：产权登记还在不在</h3>
+<p>按 chunk/bin 结构（Ch2）把全堆的块列一遍：每块多大、在用还是空闲、账本平不平。作用两个：<strong>体检</strong>（元数据被踩的块会暴露，10.5 的手法）和<strong>统计</strong>（各尺寸块的数量分布，找"哪类对象在堆积"——泄漏定位的粗筛）。多 arena 时遍历范围是全部 <code class="c">rw-p</code> 匿名映射，不是 <code class="c">[heap]</code> 一行；分配器版本（glibc/TCMalloc/jemalloc）不同布局不同，先确认 libc 版本再套 chunk 结构。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5251,11 +6068,12 @@ Pattern not found.                            ← 栈上没有
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>替代对照：水平搜索 → <code class="c">find</code>；垂直搜索 → <code class="c">x/</code> + <code class="c">ptype /o</code> + 手工追链；模式分析 → <code class="c">x/</code> + 字节经验；堆遍历 → <code class="c">info proc mappings</code> + chunk 头解析。</li>
-<li>自动化收益：批量 core 分类（Ch9）、泄漏对象统计、引用链导出；需要脚本时按 9.2 的 <code class="c">-batch -x</code> 写，且必须能自动退出。</li>
-<li>与 Ch14 泄漏、Ch13 崩溃收集衔接：core 从现场送到服务器后，第一道加工就是这四类动作。</li>
-</ul>
+<h3>替代对照表的使用方法</h3>
+<p>上面那张四行对照表，右列的每个动作在前面的章里都实操过：<code class="c">find</code>（4.4/11.1）、<code class="c">x/</code>+<code class="c">ptype /o</code>（1.2/4.2）、字节模式（2.2/10.5）、mappings+chunk 头（2.2/6.3）。<strong>这张表的正确用法是当 checklist</strong>——每行都亲手跑通过，才敢说"core 分析会了"。</p>
+<h3>手工是自动化的前提</h3>
+<p>坑点表第二条值得强调：Core Analyzer 报告里的每个字段（"3 个持有者""该块在 bin 链上出现两次"），如果你手工做不出来，就无法判断报告是真是假——<strong>工具误报、版本不匹配、arena 漏搜，只有懂手工流程的人看得出来</strong>。先手工，后工具，这个顺序在本章和 Ch9（脚本自动化）之间是同一个道理。</p>
+<h3>自动化的正确出口</h3>
+<p>真要批量（每天几百个 core），按 9.2 的 <code class="c">-batch -x</code> 把四类动作脚本化：批量水平搜索出引用计数、批量模式分析出"被踩模式分布"、批量堆遍历出尺寸直方图。脚本必须能自动退出（<code class="c">-batch</code> + 末尾 <code class="c">quit</code>，9.2 的两条生命线）。这就是 Ch13 收集服务器上"第一道加工"的单机原型。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5320,21 +6138,50 @@ read(0,  &lt;unfinished ...&gt;            ← 一行破案：卡在 fd 0（stdi
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>两小节（原书 12.1.1/12.1.2）合成"四个常用形态 + 两条边界"：</p>
+<h3>四个常用形态</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>形态</th>
+<th>命令</th>
+<th>回答什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>汇总</td>
+<td><code class="c">strace -c ./app</code></td>
+<td>时间花在哪个 syscall 上（上面例子的轮询现场）</td>
+</tr>
+<tr>
+<td>跟子进程</td>
+<td><code class="c">strace -f ./app</code></td>
+<td>fork/exec 之后的全貌（不加 <code class="c">-f</code> 只看得到父进程）</td>
+</tr>
+<tr>
+<td>过滤</td>
+<td><code class="c">strace -e trace=read,write,openat ./app</code></td>
+<td>只看你关心的几类调用，降噪</td>
+</tr>
+<tr>
+<td>attach</td>
+<td><code class="c">strace -p &lt;pid&gt;</code></td>
+<td>已经在跑的进程现在卡在哪</td>
+</tr>
+</tbody>
+</table></div>
+<p>输出落盘统一加 <code class="c">-o log</code>——终端刷屏会拖慢被观测进程，落盘几乎无感。</p>
+<h3>判读的两个"句式"</h3>
 <ul>
-<li>常用：<code class="c">strace -c ./app</code>（汇总计数/耗时）、<code class="c">strace -f -e trace=clone,wait4,write ./app</code>（跟子进程 + 过滤事件）、<code class="c">strace -p &lt;pid&gt;</code>（attach 活进程）、<code class="c">-o log</code>（落盘）。</li>
-<li>观测层级是<strong>系统调用</strong>；<code class="c">printf</code> 这类库函数不在里面，要看库函数得用 ltrace（走 PLT/GOT，见 6.2）。</li>
-<li>开销：每次 syscall 两次上下文切换 + ptrace 停顿时，线上高频路径慎用；<code class="c">-c</code> 汇总模式比逐条打印轻。</li>
+<li><strong><code class="c">&lt;unfinished ...&gt;</code></strong>：调用发出去还没回来——<strong>进程阻塞在这个 syscall 里</strong>。看到 <code class="c">read(0, &lt;unfinished ...&gt;</code> 就是"等输入"（上面的例子），看到 <code class="c">futex(..., &lt;unfinished ...&gt;</code> 就是"等锁"（7.5 死锁签名）；</li>
+<li><strong><code class="c">-c</code> 汇总里 calls 巨大</strong>：在<strong>轮询/空转</strong>——每次循环都进内核要一次数据，要不到就再来。阻塞和空转，一个是"停在 syscall 里不出来"，一个是"在 syscall 里进进出出"，strace 一眼分开。</li>
 </ul>
-<h3>12.1.1 常用功能</h3>
-<ul>
-<li>官方目录给的定位：基本用法。</li>
-<li>放进本篇的位置：它服务于 <code class="c">12.1 strace</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>12.1.2 常用附加选项</h3>
-<ul>
-<li>官方目录给的定位：<code class="c">-c</code> 统计 / <code class="c">-f</code> 跟子进程 / <code class="c">-p</code> attach。</li>
-<li>放进本篇的位置：它服务于 <code class="c">12.1 strace</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<h3>两条边界</h3>
+<ol>
+<li><strong>层级边界</strong>：strace 只看<strong>系统调用</strong>（用户态→内核的门）。<code class="c">printf</code> 这种库函数不在里面——它要等缓冲区 flush 才变成一次 <code class="c">write</code>。要看库函数用 ltrace（走 PLT/GOT，6.2）；</li>
+<li><strong>开销边界</strong>：每次 syscall 两次上下文切换 + ptrace 停顿——高频路径上 strace 会把延迟分布整个改掉（观察者效应的 syscall 版）。生产环境用 <code class="c">-c</code> 轻量模式或干脆上 eBPF（12.4，内核内聚合不干扰进程）。</li>
+</ol>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5406,11 +6253,18 @@ clone(...) = 4321                            ← 生了
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>成因：子进程 <code class="c">exit</code> 后内核保留 pid/退出状态，等父进程 <code class="c">waitpid</code>；父进程若忽略 <code class="c">SIGCHLD</code> 或没写 wait，就一直留着。</li>
-<li>定位：<code class="c">ps -eo pid,ppid,stat,cmd | grep ' Z'</code> 看 ppid；<code class="c">strace -f -e trace=clone,wait4</code> 看父进程到底有没有调 wait；容器内 pid 1 不 reap 时尤其常见（Ch17）。</li>
-<li>修复：父进程显式 <code class="c">waitpid(-1, ..., WNOHANG)</code> 或正确处理 <code class="c">SIGCHLD</code>；容器里让 pid 1 用 <code class="c">tini</code>/dumb-init 之类做 reap。</li>
-</ul>
+<h3>僵尸的形成机制：内核留着遗体等认领</h3>
+<p>子进程 <code class="c">exit</code> 后，内核<strong>不会立刻把它从进程表删掉</strong>——退出码还留在尸体上，等父进程 <code class="c">waitpid</code> 来取。父进程一天不来，尸体留一天。上面的 strace 输出就是证据链：<code class="c">clone</code> 生了，之后 60 秒没有任何 <code class="c">wait4</code>——<strong>生了不收，僵尸成立</strong>。</p>
+<h3>定位三连</h3>
+<ol>
+<li><code class="c">ps -eo pid,ppid,stat,cmd | grep ' Z'</code> → 找到尸体，<strong>ppid 就是责任人</strong>（该收尸的那位）；</li>
+<li><code class="c">strace -f -e trace=clone,wait4 -p &lt;父pid&gt;</code> → 看责任人到底调没调 wait（<code class="c">-f</code> 必须加，否则子进程的轨迹看不见）；</li>
+<li>修：<code class="c">waitpid(-1, NULL, WNOHANG)</code> 循环收，或 <code class="c">signal(SIGCHLD, SIG_IGN)</code> 告诉内核"遗体直接处理"。</li>
+</ol>
+<p>注意 <code class="c">kill -9</code> 对僵尸无效——<strong>没有可杀的执行体</strong>（坑点表第一条），它已经死了，剩的只是进程表里一行记录。</p>
+<h3>危害和容器高发区</h3>
+<p>单个僵尸只占一个 pid + 少量内核结构，<strong>不是内存泄漏</strong>（坑点表第二条）。真正的风险是<strong>数量</strong>：成千上万的僵尸会耗尽 pid 空间。</p>
+<p>容器里特别高发的结构性原因：容器内的应用就是 <strong>pid 1</strong>，而 pid 1 在内核里有个特殊职责——<strong>自动收养并 reap 所有孤儿进程</strong>。应用没有实现这个职责，所有孤儿子进程全变僵尸。所以容器入口的标准做法是挂 <code class="c">tini</code>/<code class="c">dumb-init</code> 当真正的 pid 1，你的应用当它的子进程（Ch17 详谈）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="2">
 <li><strong><code class="c">-f</code> 跟子进程是排查僵尸/服务化的关键</strong>（书 <code class="c">12.2</code> 故事的落点）：父进程 <code class="c">fork</code> 后不 <code class="c">waitpid</code>，子进程变僵尸，只跟主线程根本看不出来。</li>
@@ -5484,11 +6338,42 @@ $ perf report --stdio
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>常用：<code class="c">perf stat -e cycles,cache-misses ./app</code>（整体计数）、<code class="c">perf record -g ./app</code> + <code class="c">perf report</code>（带调用栈的采样热点）、<code class="c">perf top</code>（实时）。</li>
-<li>采样依赖符号化：要 <code class="c">-g -fno-omit-frame-pointer</code> 才看得清调用链；内核侧符号与 <code class="c">perf_event_paranoid</code> 权限也要确认。</li>
-<li>与火焰图、自写采样器配合：本模块 symptom/Ch6 有实测 87.8% 热点表与访存顺序 11.2× 差距；深入交 06.6.5-systems-performance。</li>
-</ul>
+<h3>三档用法：从粗到细</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>给什么</th>
+<th>什么时候用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">perf stat ./app</code></td>
+<td>整体计数：cycles、指令数、cache-misses、IPC</td>
+<td>先问"这程序健康吗"（上面的例子第一步）</td>
+</tr>
+<tr>
+<td><code class="c">perf record -g ./app</code> + <code class="c">perf report</code></td>
+<td>带调用栈的采样热点，定位到函数/指令</td>
+<td>"哪里慢"（例子第二步，87.8% 的来源）</td>
+</tr>
+<tr>
+<td><code class="c">perf top</code></td>
+<td>实时刷新的热点榜</td>
+<td>跑着的系统现在谁在吃 CPU</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>心法：先 stat 定性（值不值得优化），再 record 定位（优化谁），永远别反过来</strong>——没定性就优化，可能花三天优化一个占 2% 的函数。</p>
+<h3>符号化：采样栈为什么断</h3>
+<p><code class="c">perf record</code> 采到的是<strong>地址</strong>，翻译回函数名靠两样东西：</p>
+<ol>
+<li><strong>你程序的符号</strong>：<code class="c">-g</code> 给 DWARF；<code class="c">-fno-omit-frame-pointer</code> 保留帧指针——<code class="c">-O2</code> 默认省略帧指针（5.2），采样栈从中间断掉。补救：重编，或 record 时加 <code class="c">--call-graph dwarf</code>（用 DWARF 展开，不用帧指针，但开销大）；</li>
+<li><strong>权限</strong>：内核的 <code class="c">perf_event_paranoid</code> 控制非 root 能看什么，<code class="c">/proc/sys/kernel/perf_event_paranoid</code> 值太大时普通用户只能看自己的用户态——内核栈全盲。</li>
+</ol>
+<h3>读数的纪律</h3>
+<p><code class="c">cache-misses</code> 高<strong>不等于</strong>算法差（坑点表第二条）：可能是访存顺序差（跳着读）、伪共享（7.x 的假共享）、跨 NUMA。正确动作是先看热点函数是谁、它的访存模式什么样，再决定动数据结构还是动遍历顺序——symptom/Ch6 有"同一数据两种遍历顺序差 11.2×"的实测，就是那个故事的完整版。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="4">
 <li><strong>书 <code class="c">12.3 Perf</code> 只有约 1 页，<code class="c">12.4 eBPF</code> 约 5 页</strong>：它们是引子，深入要交 <a href="../../06.6.5-systems-performance/html/index.html">06.6.5 性能之巅</a> 与 <a href="../../06.7-bpf-observability/html/index.html">06.7 BPF 可观测</a>。本模块 Ch6 补了火焰图、自写采样器、访存顺序实测。</li>
@@ -5564,31 +6449,20 @@ Attaching 1 probe...
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<p>原书四个小节（12.4.1 准备环境 / 12.4.2 编写代码 / 12.4.3 编译 / 12.4.4 加载运行）就是一条流水线的四站，按站讲：</p>
+<h3>12.4.1 准备环境：三个前置检查</h3>
+<ol>
+<li><strong>工具</strong>：<code class="c">bpftrace</code>（单行脚本，最快上手）或 <code class="c">clang + libbpf</code>（写正经 BPF 程序）；</li>
+<li><strong>内核特性</strong>：<code class="c">/proc/sys/kernel/unprivileged_bpf_disabled</code>、<code class="c">CONFIG_BPF_SYSCALL</code>；debugfs/权限到位才能挂点；</li>
+<li><strong>BTF</strong>（用 CO-RE 才需要）：<code class="c">/sys/kernel/btf/vmlinux</code> 存在与否——<strong>Pi 5 的内核 <code class="c">DEBUG_INFO_NONE=y</code> 缺 BTF</strong>，所以本仓库 eBPF 主线先走 bpftrace 与非 CO-RE 路径（这不是理论，是当前实际状态）。</li>
+</ol>
+<h3>12.4.2/12.4.3 编写与编译：两条路线</h3>
 <ul>
-<li>能力：kprobe/uprobe/tracepoint 挂点 + BPF map 聚合 + ring buffer/perf event 往用户态送事件；bpftrace 提供 awk 式单行脚本，CO-RE 靠 BTF 实现跨内核版本可移植。</li>
-<li>典型：<code class="c">bpftrace -e 'tracepoint:syscalls:sys_enter_read { @[comm] = count(); }'</code>；生产观测比 strace 轻得多，因为不需要每次 syscall 都停进程。</li>
-<li>平台约束：Pi 5 内核 <code class="c">DEBUG_INFO_NONE=y</code> 缺 BTF，CO-RE lab 暂缓，先走 bpftrace 与非 CO-RE 路径（本仓库 eBPF 主线的实际状态）。</li>
+<li><strong>bpftrace 路线</strong>：不用编译——上面例子的单行脚本直接交给 bpftrace，它内部生成 BPF 字节码。覆盖 80% 观测需求；</li>
+<li><strong>libbpf 路线</strong>：写 C 代码 → clang 编成 BPF 目标文件 → libbpf 加载。CO-RE 让同一份字节码跨内核版本可移植（靠 BTF 重定位字段偏移）——缺 BTF 的内核上这条路直接断（坑点表第二条）。</li>
 </ul>
-<h3>12.4.1 准备环境</h3>
-<ul>
-<li>官方目录给的定位：装工具 / 内核配置。</li>
-<li>放进本篇的位置：它服务于 <code class="c">12.4 eBPF</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>12.4.2 编写代码</h3>
-<ul>
-<li>官方目录给的定位：写 BPF 程序。</li>
-<li>放进本篇的位置：它服务于 <code class="c">12.4 eBPF</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>12.4.3 编译程序</h3>
-<ul>
-<li>官方目录给的定位：编译。</li>
-<li>放进本篇的位置：它服务于 <code class="c">12.4 eBPF</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>12.4.4 加载和运行程序</h3>
-<ul>
-<li>官方目录给的定位：加载执行。</li>
-<li>放进本篇的位置：它服务于 <code class="c">12.4 eBPF</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<h3>12.4.4 加载运行：数据怎么回来</h3>
+<p>程序挂上挂点（kprobe/uprobe/tracepoint）后，事件在内核里<strong>就地聚合</strong>（BPF map 计数/直方图），需要时用户态来取；要逐事件输出就走 ring buffer/perf event。<strong>"聚合在内核、取数在用户"就是 eBPF 比 strace 便宜三个数量级的全部秘密</strong>（12.1 的开销边界对照看）。评估开销时盯两个指标：挂点的触发频率（sys_enter_read 这种超高频点要慎重）和 map/ring buffer 的内存占用与溢出率。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5643,11 +6517,50 @@ $ cat /proc/$(pgrep app)/maps | grep libcalc
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>定位：<code class="c">ldd ./app</code> 看解析到的路径、<code class="c">LD_DEBUG=libs,bindings ./app</code> 看搜索与绑定过程、<code class="c">readelf -d ./app | grep NEEDED</code> 看依赖名、<code class="c">/proc/&lt;pid&gt;/maps</code> 看运行时实际映射了哪个文件。</li>
-<li>常见成因：<code class="c">LD_LIBRARY_PATH</code> 覆盖了系统库、<code class="c">rpath</code>/<code class="c">RUNPATH</code> 写死旧路径、同一机器上多版本 libc/libstdc++ 并存、容器镜像与宿主卷挂载混用。</li>
-<li>与 Ch6 6.2 呼应：动态链接器按搜索顺序解析，PLT/GOT 里填的就是最终选中的那个实现。</li>
-</ul>
+<h3>定位四件套：从"我以为"到"实际是"</h3>
+<p>上面例子的排查动作对应四件工具，置信度递增：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>看什么</th>
+<th>置信度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">readelf -d ./app \| grep NEEDED</code></td>
+<td>二进制声明依赖哪些库（名字）</td>
+<td>只是声明</td>
+</tr>
+<tr>
+<td><code class="c">ldd ./app</code></td>
+<td>按<strong>当前环境</strong>推演会解析到哪</td>
+<td>推演，环境不同结果不同</td>
+</tr>
+<tr>
+<td><code class="c">LD_DEBUG=libs,bindings ./app</code></td>
+<td>解析过程的直播：搜了哪些路径、命中谁</td>
+<td>本次运行的实录</td>
+</tr>
+<tr>
+<td><code class="c">/proc/&lt;pid&gt;/maps</code></td>
+<td>运行期<strong>实际映射</strong>了哪个文件</td>
+<td>铁证（12.5 故事的终裁）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>口诀：声明看 readelf，推演看 ldd，过程看 LD_DEBUG，终裁看 maps。</strong> 版本对不上时以 maps 为准反推：是谁把这个路径排到了搜索顺序前面。</p>
+<h3>成因清单：谁动了搜索顺序</h3>
+<p>按出现频率排（6.2 的搜索顺序机制是它们的共同底层）：</p>
+<ol>
+<li><strong><code class="c">LD_LIBRARY_PATH</code> 覆盖了系统库</strong>——最常见，上面的例子就是它；</li>
+<li><strong>rpath/RUNPATH 写死旧路径</strong>——编译期嵌进二进制的搜索路径（注意 RPATH 会传染给子依赖，RUNPATH 只对直接依赖生效，Q2 的辨析）；</li>
+<li><strong>多版本并存</strong>：一台机器上 libc/libstdc++ 好几个版本，符号解析到旧的；</li>
+<li><strong>容器镜像与宿主卷挂载混用</strong>（17.2 的例子：<code class="c">-v /opt/legacy-libs:/usr/lib</code> 把镜像里的库整个盖掉）。</li>
+</ol>
+<h3>和 PLT/GOT 的关系</h3>
+<p>6.2 讲过：PLT/GOT 里填的就是<strong>最终选中的那个实现</strong>的地址。所以链接问题本质是"绑定阶段选错了库"，ltrace 看到的也是错库的函数——这也是 ltrace 在这个故事里能当侦查工具的原因（6.2 的可拦截性推论）。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5713,11 +6626,23 @@ demo.c:6:12: warning: function returns address of local variable
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>典型：<code class="c">char *f(){ char buf[64]; ...; return buf; }</code>、把局部地址存进全局容器、C++ 里返回临时对象的 <code class="c">c_str()</code>、以及 <code class="c">co_await</code> 期间引用了已销毁的帧（Ch15）。</li>
-<li>现象：值「时对时错」，加一句 printf 就变（因为栈布局变了），单线程也能复现——这是它与竞态最容易被混淆的地方（7.2）。</li>
-<li>定位：<code class="c">-Wall -Wreturn-local-addr</code> / ASan <code class="c">stack-use-after-return</code>（需 <code class="c">ASAN_OPTIONS=detect_stack_use_after_return=1</code>）、gdb <code class="c">watch</code> + <code class="c">x/</code> 看栈被谁覆盖。</li>
-</ul>
+<h3>四种经典死法</h3>
+<p>返回局部变量地址只是最出名的一种，完整名单：</p>
+<pre class="code" data-label="C"><code class="c">char *f1(void) { char buf[64]; return buf; }        /* ① 返回栈地址 */
+static char *g;
+void f2(void) { char tmp[64]; g = tmp; }            /* ② 局部地址存进全局 */
+/* C++：return std::string(&quot;x&quot;).c_str();  */         /* ③ 临时对象的内脏指针 */
+/* co_await 之后用暂停前拿的引用（Ch15）  */         /* ④ 协程帧已销毁 */
+</code></pre>
+<p>四种死法同一个本质：<strong>指针的有效期超过了它指向对象的生命周期</strong>。栈帧在函数返回时就"死"了，之后谁复用那块栈谁就是新主人（3.4 的栈帧名单）。</p>
+<h3>为什么"时对时错"，还和竞态那么像</h3>
+<p>栈内存不会被擦除，只有被<strong>下一次函数调用复用</strong>时才变。复用时机取决于调用路径和栈深度——所以"加一行 printf 值就变了"（printf 的栈帧把它盖了）。这和竞态的观察者效应（7.2）表面一模一样，<strong>分流判据就一条：单线程能不能复现</strong>——能复现就是生命周期问题（12.6），不能才去查并发（7.2）。</p>
+<h3>定位三板斧</h3>
+<ol>
+<li><strong>编译器先报</strong>：<code class="c">-Wall</code> 带 <code class="c">-Wreturn-local-addr</code>，① 类错误编译期就有警告（12.6 例子的编译输出）——这就是 18.1"告警是第一道防线"的又一个实锤；</li>
+<li><strong>ASan 抓运行时</strong>：<code class="c">ASAN_OPTIONS=detect_stack_use_after_return=1</code> 开启后，返回的栈帧进隔离区，读写即报 <code class="c">stack-use-after-return</code>（默认不开，因为要给每个函数做假帧）;</li>
+<li><strong>gdb 抓现场</strong>：<code class="c">watch</code> 那个栈地址，<code class="c">run</code> 到它变的那一刻，栈上新旧主人一目了然。</li>
+</ol>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5772,11 +6697,47 @@ $ sudo bpftrace -e 'kprobe:finish_task_switch /args-&gt;prev-&gt;pid == 4821/ {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>三层观测的分工表</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>工具</th>
+<th>能看什么</th>
+<th>看不到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统调用</td>
+<td>strace / ltrace</td>
+<td>进程向内核要什么、卡在哪</td>
+<td>库函数内部、CPU 热点</td>
+</tr>
+<tr>
+<td>CPU/缓存</td>
+<td>perf</td>
+<td>时间花在哪个函数、cache 行为</td>
+<td>单次事件的上下文</td>
+</tr>
+<tr>
+<td>内核任意点</td>
+<td>eBPF/bpftrace</td>
+<td>长期聚合、跨进程关联</td>
+<td>需要权限与内核支持</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>选工具的第一问是"我要问哪一层"</strong>——卡住先 strace（12.1 的两个句式），慢先 perf stat（12.3 的先定性再定位），长期观测才上 eBPF（12.4 的内核内聚合）。</p>
+<h3>三个故事的共同教训：误判比故障贵</h3>
 <ul>
-<li>三层：系统调用（strace / ltrace）、CPU 与缓存（perf）、内核与用户态任意挂点（eBPF/bpftrace）。</li>
-<li>三类故事对应三类误判：僵尸（把 Z 当活进程）、链接问题（把运行时库当成源码版本）、临时变量（把生命周期当竞态）。</li>
-<li>深入去向：性能 → 06.6.5-systems-performance 与 symptom/Ch6；eBPF → 06.7-bpf-observability 与 Pi 5 主线；命令权威以各官方手册为准。</li>
+<li>僵尸（12.2）：把 Z 状态当活进程 → 乱 kill，真正的责任人是父进程；</li>
+<li>链接问题（12.5）：把运行时库当源码版本 → 改了代码重发，行为没变；</li>
+<li>临时变量（12.6）：把生命周期当竞态 → 加了锁，bug 照犯。</li>
 </ul>
+<p>三个故事一句话：<strong>先确认"它是什么"，再动手修</strong>——误判的修复动作不但无效，还会污染现场、制造新假象。</p>
+<h3>深入去向</h3>
+<p>性能分析 → 06.6.5-systems-performance 与 symptom/Ch6（火焰图、自写采样器实测）；eBPF → 06.7-bpf-observability 与 Pi 5 主线（bpftrace lab）；各命令的权威口径以官方手册为准，笔记里的输出都标了"示意/实测"。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5836,11 +6797,70 @@ echo &quot;{ \&quot;pid\&quot;: $PID, \&quot;exe\&quot;: \&quot;$EXE\&quot;, \&q
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>core_pattern：内核怎么把 core「递」给你的程序</h3>
+<p>普通情况下 <code class="c">core_pattern</code> 是个文件名模板（如 <code class="c">core.%p</code>），内核把崩溃进程的内存转储成一个文件。一旦以 <code class="c">|</code> 开头，玩法就变了——内核会<strong>启动你指定的程序，把 core 从它的 stdin 灌进去</strong>，命令行参数则按 <code class="c">%</code> 占位符展开：</p>
+<pre class="code" data-label="shell"><code class="c"># 写入（需要 root）：
+echo '|/usr/local/bin/core-handler %p %E %s %t' &gt; /proc/sys/kernel/core_pattern
+</code></pre>
 <ul>
-<li>Linux 接口：<code class="c">/proc/sys/kernel/core_pattern</code>，以 <code class="c">|</code> 开头时内核把 core 通过管道交给用户态程序，例如 <code class="c">|/usr/local/bin/core-handler %p %E %s %t</code>；<code class="c">%p</code> pid、<code class="c">%E</code> 可执行路径、<code class="c">%s</code> 信号、<code class="c">%t</code> 时间。</li>
-<li>报告最小字段：build-id / 版本号、信号与故障地址、bt 前若干帧、线程数、maps 摘要、以及触发输入标识；体积用 <code class="c">/proc/&lt;pid&gt;/coredump_filter</code> 位掩码控制（见 6.3）。</li>
-<li>现场纪律：客户端只做「收集 + 摘要 + 压缩」，不要试图在生产机上跑 gdb/ASan（Ch18 生产不 attach）。</li>
+<li><code class="c">%p</code>：崩溃进程 pid</li>
+<li><code class="c">%E</code>：可执行文件路径（<code class="c">/</code> 被换成 <code class="c">!</code>，handler 里要还原）</li>
+<li><code class="c">%s</code>：致死信号编号（11 = SIGSEGV，6 = SIGABRT）</li>
+<li><code class="c">%t</code>：崩溃时刻的 Unix 时间戳</li>
 </ul>
+<p>为什么用管道而不是文件？<strong>因为磁盘可能装不下</strong>。生产机上服务动辄几个 GB 的 RSS，core 落盘可能把数据盘写满、把 IO 打爆，故障还没定位先造成二次事故。管道模式让 handler 可以流式处理：边读边压缩、只抽取需要的段、甚至算完摘要直接丢弃。</p>
+<h3>一份报告最少要带哪些字段</h3>
+<p>「摘要先行」的前提是摘要真的够用。最小字段清单，以及每一项「少了会怎样」：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用来干什么</th>
+<th>缺失的后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>build-id</td>
+<td>配对正确版本的 debug 文件</td>
+<td>符号化对错版本，行号全是错的</td>
+</tr>
+<tr>
+<td>信号 + 故障地址</td>
+<td>判断死因类型（段错误/abort/总线错误）</td>
+<td>连「怎么死的」都要猜</td>
+</tr>
+<tr>
+<td>栈顶 5~10 帧</td>
+<td>聚类去重的签名主体</td>
+<td>一万台机器的同一 bug 散成一万条报告</td>
+</tr>
+<tr>
+<td>线程数 + 线程名</td>
+<td>判断是否多线程相关</td>
+<td>死锁/竞争类 bug 直接失明</td>
+</tr>
+<tr>
+<td>maps 摘要</td>
+<td>把地址翻译成「哪个库+偏移」</td>
+<td>地址只是一串没有意义的十六进制</td>
+</tr>
+<tr>
+<td>触发输入标识</td>
+<td>复现（请求 ID、输入文件名）</td>
+<td>知道在哪崩，但永远无法复现</td>
+</tr>
+</tbody>
+</table></div>
+<p>体积控制用 <code class="c">/proc/&lt;pid&gt;/coredump_filter</code> 位掩码（见 6.3）：比如清掉匿名共享内存位，只留私有匿名页和文件映射，core 经常能从 GB 级降到百 MB 级。</p>
+<h3>现场纪律：只做「收集 + 摘要 + 压缩」</h3>
+<p>handler 跑在一个非常特殊的上下文里——系统可能正在大面积崩溃、资源紧张、而你的程序本身也可能随时被杀。所以纪律是：</p>
+<ol>
+<li><strong>不跑 gdb</strong>：gdb 符号化一个 GB 级 core 要几分钟和大量内存，在生产机上这是拿故障现场做实验。</li>
+<li><strong>不调 ASan/valgrind</strong>：那是开发/预发阶段的工具（Ch18：生产不 attach）。</li>
+<li><strong>不阻塞</strong>：handler 卡住，内核等待，崩溃进程成僵尸，连锁拖垮同机其他服务。</li>
+<li><strong>写完即退</strong>：接住 stdin、写 meta.json、退出。上传可以异步做，失败了下次重试——现场的每一个字节都比不上「别添乱」重要。</li>
+</ol>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5895,11 +6915,35 @@ echo &quot;{ \&quot;pid\&quot;: $PID, \&quot;exe\&quot;: \&quot;$EXE\&quot;, \&q
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>去重键：一个签名怎么把一万条报告收成一条</h3>
+<p>去重（聚类）是收集服务器的第一使命。设计要点是<strong>签名里不能含任何随机成分</strong>：</p>
+<pre class="code" data-label="text"><code class="c">签名 = hash(build-id, 信号, 帧1&quot;函数名+偏移&quot;, 帧2&quot;函数名+偏移&quot;, ...)
+例：  hash(7f3a9c..., SIGSEGV, &quot;process_order+0xf18&quot;, &quot;main_loop+0x2c1&quot;)
+     → f3a91c
+</code></pre>
+<p>逐个成分看为什么：</p>
 <ul>
-<li>去重键：build-id + 信号 + 栈顶若干帧的哈希（去掉地址随机化影响），而不是完整 core；先符号化再聚类。</li>
-<li>必须限流与配额：崩溃风暴（同一版本批量重启）会瞬间打满带宽与存储；客户端侧也要有退避重试。</li>
-<li>符号管理：按 build-id 索引 debug 文件归档（<code class="c">objcopy --only-keep-debug</code> 产物），符号化失败要明确记录，不能拿错版本 debug 文件硬翻（1.4.4 / 6.1）。</li>
+<li><strong>build-id</strong>：区分版本。v2.4.0 和 v2.4.1 里同名函数的偏移可能不同，混在一起聚类会出假签名。</li>
+<li><strong>信号</strong>：SIGSEGV 和 SIGABRT 的同一栈顶是两回事（一个是野指针，一个是主动断言）。</li>
+<li><strong>函数名+偏移，而不是地址</strong>：ASLR 让每次加载的基址不同，原始地址完全没有稳定性。</li>
+<li><strong>只取栈顶 2~5 帧</strong>：取太深，尾部帧（main、libc_start_main）大家都一样，反而稀释差异；取太浅（只 1 帧），<code class="c">free</code>、<code class="c">memcpy</code> 这类公共函数会把不同 bug 错误合并。</li>
 </ul>
+<h3>限流与配额：挡住崩溃风暴</h3>
+<p>最危险的时刻恰恰是你最需要报告的时刻：一个有 bug 的版本被推送到全集群，同一秒几万台机器一起崩。没有限流的服务器会被自己的「救命通道」打死。三层防线：</p>
+<ol>
+<li><strong>服务器侧</strong>：按签名计数，同一签名每分钟只收 N 份全量、其余只收计数；按客户端 IP/token 配额，防止单台机器的死循环重启把带宽打满。</li>
+<li><strong>客户端侧</strong>：退避重试（1s、2s、4s……加上随机抖动），上报失败不进死循环；本地只保留最近 K 份报告，避免磁盘被崩溃风暴写满。</li>
+<li><strong>存储侧</strong>：全量 core 进冷存储并设保留期，签名计数与元数据进热库——查询「这个签名烧了多少台机器」永远不该翻全量文件。</li>
+</ol>
+<h3>符号管理：build-id 是唯一的配对新引</h3>
+<p>符号化的正确性完全取决于 debug 文件与二进制的配对。工程上的做法：</p>
+<pre class="code" data-label="shell"><code class="c"># 发版时把符号从二进制里剥出来单独归档：
+objcopy --only-keep-debug app app.debug
+objcopy --strip-debug app
+# 目录按 build-id 索引：
+/symbols/7f/3a9c1e.../app.debug
+</code></pre>
+<p>收到报告 → 读 build-id → 按索引取 debug 文件 → <code class="c">addr2line</code>/<code class="c">gdb</code> 符号化。<strong>符号化失败必须明确记录</strong>（<code class="c">symbolization_failed: build-id not found</code>），绝不能拿相邻版本的 debug 文件硬翻——函数偏移差几个字节，行号就会错得离谱（1.4.4 / 6.1），而这种错误不会被任何人发现，只会把开发引向错误的位置。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -5956,10 +7000,24 @@ v2.4.1  ▏▆▆▆▆▆▆▆▆▆▆ 3.2%   ← 发布拐点一目了然
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>三个落地动作：工单、告警、趋势</h3>
+<p>集成器存在的意义是把「一堆文件」变成「三个动作」：</p>
+<ol>
+<li><strong>新签名 → 自动工单</strong>。签名库里没见过的 hash 一出现，立刻建单，字段从报告里自动填好：签名、build-id、栈顶、复现输入链接。开发打开工单时<strong>不需要再向任何人要任何东西</strong>——这是和「core 躺在目录里等人捡」的本质区别。</li>
+<li><strong>已知签名 → 告警阈值</strong>。同一个老 bug 的 count 突然翻倍，说明它在向更多机器扩散，或者某个触发条件被打开了。告警条件应该写在「签名 × 版本 × count 增长率」上，而不是「任何崩溃都告警」——后者一周之内就会被所有人静音。</li>
+<li><strong>版本 → 崩溃率趋势</strong>。把「每小时崩溃数 / 在线机器数」按版本画出来，发布的拐点肉眼可见。这是回答「这次发布是否变坏了」的唯一量化依据。</li>
+</ol>
+<h3>和前后章节怎么接上</h3>
 <ul>
-<li>落地动作：按栈顶签名自动开工单并附上复现输入与构建号；把新签名接进告警；把「每个版本的崩溃率」做成趋势，回归时对比。</li>
-<li>与 Ch8 8.2 / Ch18 18.3 呼应：新崩溃签名 = 一条待补的回归用例；趋势异常 = 监控告警的输入。</li>
-<li>隐私与合规：core 可能含用户数据，上传前脱敏、存储加密、设置保留期与访问审计。</li>
+<li><strong>Ch8（重现错误）</strong>：每个新签名都是一条「待补的回归用例」。工单关闭的动作不应该是「修好了」，而应该是「复现输入进了测试套件，先红后绿」。</li>
+<li><strong>Ch18（监控）</strong>：趋势看板回答「什么时候开始不对」，崩溃报告回答「具体是哪一行崩的」。两者共用「版本」这个维度才能对上——监控告诉你 3 点开始异常，报告告诉你异常里 80% 是签名 f3a91c。</li>
+</ul>
+<h3>隐私与合规：core 是内存，内存里有用户的一切</h3>
+<p>崩溃那一刻进程在干什么，core 里就有什么：解开的密钥、用户的 token、刚收到的请求体。这不是理论风险——上传链路、存储桶、工单附件任何一环裸奔，都是一次数据泄露事件。底线：</p>
+<ul>
+<li><strong>上传前脱敏</strong>：客户端可配置剔除指定内存段（比如保存密钥的 mmap 区域不进 coredump_filter）。</li>
+<li><strong>存储加密 + 保留期</strong>：全量 core 加密存放，默认保留 30~90 天自动删除，超期需要人工审批延长。</li>
+<li><strong>访问审计</strong>：谁下载了哪份 core、什么时间，要可查。调试数据享受和用户数据同级的管控等级。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -6016,10 +7074,56 @@ void crash_handler(int sig, void *fault_addr) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>上报链三段，一段都不能断</h3>
+<p>把整章串成一条链：</p>
+<pre class="code" data-label="text"><code class="c">客户端                服务器                  集成器
+core_pattern 管道 ──→ 去重/限流/符号化 ──→ 工单/告警/趋势
+「接住 + 写标签」     「归堆 + 配对符号」     「变成有人看的动作」
+</code></pre>
+<p>每一段都有自己的失败模式：客户端在崩溃风暴里写爆磁盘，服务器在风暴里被打死，集成器把报告堆成没人看的坟场。设计任何一段时，先问「这段挂了，下游会怎样」——客户端挂了，服务器收到残缺报告；服务器挂了，集成器对着空数据库告警；集成器挂了，前两段白干。</p>
+<h3>嵌入式退化路径：每一级放弃什么、保住什么</h3>
+<p>资源受限设备按「离理想链多远」分级退化，每级都要明确代价：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>级别</th>
+<th>场景</th>
+<th>保留</th>
+<th>放弃</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完整链</td>
+<td>有稳定网络的网关类设备</td>
+<td>全量 core + 完整链路</td>
+<td>—</td>
+</tr>
+<tr>
+<td>摘要上报</td>
+<td>流量计费的 4G/NB-IoT 设备</td>
+<td>信号、故障地址、build-id、几帧栈</td>
+<td>变量值、堆内容</td>
+</tr>
+<tr>
+<td>本地落盘</td>
+<td>完全离线，定期人工维护</td>
+<td>环形日志里的文本摘要（掉电不丢）</td>
+<td>实时性——下次巡检才知道崩过</td>
+</tr>
+<tr>
+<td>仅重启</td>
+<td>无存储可写的极端场景</td>
+<td>看门狗复位保活</td>
+<td>一切现场信息</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意最后一级是<strong>调试意义上的裸奔</strong>：设备活着，但为什么死过永远没人知道。量产设备通常同时禁用远程调试（Ch16），摘要上报就是唯一通道——这也是为什么上面的例子里 100 字节的文本要带上 build-id：那是日后把它翻译回函数名的唯一钥匙。</p>
+<h3>本模块对应</h3>
 <ul>
-<li>三段：客户端（core_pattern 管道 + 摘要）、服务器（去重/限流/符号化）、集成器（工单/告警/趋势）。</li>
-<li>嵌入式退化：现场没网、没串口暴露时，退化为「本地落盘 + 下次维护取出」或只上报摘要文本；量产设备通常禁用远程调试（Ch16）。</li>
-<li>本模块对应：symptom/Ch2 <code class="c">2.4</code> 讲本地 core 配置（<code class="c">ulimit -c</code> / <code class="c">core_pattern</code>），Ch1/Ch6 讲 core 内容与符号配对。</li>
+<li>symptom/Ch2 <code class="c">2.4</code>：本地 core 配置（<code class="c">ulimit -c</code> / <code class="c">core_pattern</code>）的操作细节。</li>
+<li>Ch1 / Ch6：core 内容与符号配对——本章的「build-id」在那里展开。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -6090,11 +7194,31 @@ cleanup:
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>RAII 到底「自动」在哪</h3>
+<p>RAII 的名字唬人，机制一句话：<strong>资源的寿命 = 对象的寿命</strong>。以 C++ 为例：</p>
+<pre class="code" data-label="cpp"><code class="c">void handle() {
+    std::lock_guard&lt;std::mutex&gt; lk(mu);   // 构造：加锁
+    std::ifstream f(&quot;cfg&quot;);               // 构造：打开文件
+    if (bad()) return;                    // 提前返回也没关系
+    // ...
+}                                         // 析构：关文件、解锁，顺序与构造相反
+</code></pre>
+<p>关键在于析构函数的调用<strong>不依赖任何一条代码路径</strong>——它是编译器织进函数的「收尾代码」，正常返回、提前 return、抛异常都会触发。所以 RAII 消灭的bug类别非常明确：<strong>路径遗漏型泄漏</strong>。上面的多分支例子里漏掉的两次 <code class="c">free</code>，在 RAII 世界里根本没有写对写错的机会。</p>
+<h3>纯 C 的三件套：没有析构，就用纪律补上</h3>
+<p>C 没有析构函数，但可以逼近同样的结构性安全：</p>
+<ol>
+<li><strong>单一出口</strong>：函数只有末尾一个释放点，所有错误分支 <code class="c">goto cleanup</code>。新增分支的人看到满屏 <code class="c">goto cleanup</code>，想自己写个 <code class="c">free</code> 都难。</li>
+<li><strong>逆序释放</strong>：cleanup 段按获取的反序释放（先申请的后释放），和 C++ 析构顺序天然一致。多个资源时尤其重要——<code class="c">fd</code> 依赖 <code class="c">buf</code> 时，先关 <code class="c">fd</code> 再 <code class="c">free(buf)</code>。</li>
+<li><strong>所有权写进注释</strong>：每个返回资源的函数，注释里必须写「caller owns」还是「borrowed」。「谁该 free」不该是个需要读实现才能回答的问题。</li>
+</ol>
+<p>GCC 扩展 <code class="c">__attribute__((cleanup))</code> 是第四条腿——变量离开作用域自动调指定函数，等于 C 版的析构。代价是可移植性，嵌入式 GCC 工具链下完全可用。</p>
+<h3>与 Ch18 的呼应：把整类 bug 从设计里删掉</h3>
+<p>RAII 是 Ch18「尽量不要调试」在资源管理上的完整落地。对比一下两种心态：</p>
 <ul>
-<li>C++ 里是构造时获取、析构时释放（RAII / <code class="c">unique_ptr</code> / <code class="c">lock_guard</code>）；纯 C 没有析构，用「所有权 + 单一出口 + goto cleanup」近似。</li>
-<li>典型 C 写法：所有错误分支 <code class="c">goto cleanup</code>，cleanup 段统一按逆序释放并置 NULL；每个资源获取点都要能回答「失败时谁回收」。</li>
-<li>与 Ch18 18.4 呼应：这是「尽量不要调试」在资源管理上的落地——把整类 bug 从设计里删掉，而不是靠事后排查。</li>
+<li><strong>排查心态</strong>：泄漏了 → 上 valgrind → 找到漏的那行 → 补上 free。下次新同事加一个分支，再漏一次。</li>
+<li><strong>设计心态</strong>：让「漏」在结构上不可能发生——能 RAII 的 RAII，不能的强制单一出口。review 时查的是结构，不是每行有没有忘。</li>
 </ul>
+<p>前者每个 bug 都要烧一次人力，后者一次性投入、永久免疫这一类 bug。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="2">
 <li><strong>RAII 在纯 C 里怎么落地</strong>：书 <code class="c">14.1</code> 讲 C++ 的构造函数/析构函数自动配对；C 没有这套语法，对应写法是 <strong>单一出口 + <code class="c">goto cleanup</code></strong>、所有权写进函数注释、以及 GCC 的 <code class="c">__attribute__((cleanup))</code>。本模块 <a href="https://github.com/cshonor/hft-embedded-linux-study/blob/main/symptom/chapter-07-case-study/notes/04-leak-valgrind.md">Ch7 实战 <code class="c">7.4</code></a> 里的下单程序就是「多分支提前 return 漏了一次 <code class="c">free</code>」的典型。</li>
@@ -6159,11 +7283,51 @@ cleanup:
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>第一步：RSS 曲线先判真假</h3>
+<p>「内存涨了」和「泄漏了」之间隔着分配器。ptmalloc 的 bin 会缓存释放的小块、mmap 阈值（2.1）决定大块是否归还，所以 RSS 是一条<strong>历史水位线</strong>，不是当前用量。区分方法只有一个——让曲线自己说话：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>曲线形态</th>
+<th>结论</th>
+<th>物理含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>涨 → 平台 → 怎么压都不动</td>
+<td>缓存/水位</td>
+<td>bin 攒够复用块，进入稳态</td>
+</tr>
+<tr>
+<td>随请求数线性涨、无上界</td>
+<td>真泄漏</td>
+<td>每个请求都丢一块，桶底有洞</td>
+</tr>
+<tr>
+<td>阶梯状、和发版/流量高峰对齐</td>
+<td>按需扩容</td>
+<td>正常业务行为</td>
+</tr>
+</tbody>
+</table></div>
+<p>关键变量是<strong>横轴</strong>：RSS 对「请求数/任务数」作图才有意义。对时间作图会混淆流量变化（夜里 RSS 不涨只是因为没请求）。判据：<code class="c">RSS ≈ a + b×请求数</code>，b&gt;0 且压不出平台 → 真泄漏，此时才轮到工具出场。</p>
+<h3>第二步：valgrind 四类 lost 怎么读</h3>
+<p><code class="c">--leak-check=full --show-leak-kinds=all</code> 把「没释放」分成四档，判定优先级完全不同：</p>
 <ul>
-<li>三步：① 看 RSS 是否随「请求次数」单调增长且回落不了；② 区分分配器缓存（ptmalloc bin / mmap 阈值，见 2.1）；③ 用 LSan/valgrind 找仍可达但未释放的块。</li>
-<li>valgrind 四类：<code class="c">definitely lost</code>（真泄漏）、<code class="c">indirectly lost</code>（因父块丢失而连带）、<code class="c">possibly lost</code>（指针指向块中间）、<code class="c">still reachable</code>（程序结束仍被全局指针持有，未必是 bug）。</li>
-<li>持有链：用 Ch11 水平搜索 + 垂直搜索反查「谁还指着它」，判断是容器没清、回调没注销、还是缓存无淘汰策略。</li>
+<li><strong>definitely lost</strong>：没有任何指针指向这块内存。真泄漏，必须修。</li>
+<li><strong>indirectly lost</strong>：块本身没人指，是因为指向它的父块（比如链表头）已经 lost。修好 definitely 的，这一类通常自动消失——<strong>所以修 bug 从 definitely 开始，别被间接项的数量吓到</strong>。</li>
+<li><strong>possibly lost</strong>：有指针指向块的<strong>中间</strong>而非开头。可能是合法的内嵌指针（指向结构体成员），也可能是算错地址的漏。需要人工看分配点判断，工具给不了答案。</li>
+<li><strong>still reachable</strong>：退出时仍被全局/静态指针持有。常见于有意的全局缓存、单例、注册表。<strong>默认不当 bug</strong>，除非它的量在涨。</li>
 </ul>
+<h3>第三步：从「谁申请的」到「谁还拿着」</h3>
+<p>LSan/valgrind 给的是<strong>分配栈</strong>——它只回答「哪一行 malloc 的」。但泄漏的本质是<strong>持有链</strong>：谁本该释放却没释放。用 Ch11 的方法反查：</p>
+<ol>
+<li><strong>水平搜索</strong>：在 core/堆 dump 里找出所有指向该地址范围的指针，列出持有者清单。</li>
+<li><strong>垂直搜索</strong>：顺着持有者往上找，直到容器/全局对象——<code class="c">g_pending 哈希表 → 第 47 号桶 → 条目 → 泄漏块</code>。</li>
+<li><strong>定性</strong>：容器没清（注销路径漏 erase）、回调没注销（事件源还挂着）、还是缓存无淘汰策略（设计上只进不出）。</li>
+</ol>
+<p>三种原因的修法完全不同：补 erase、补注销、加淘汰。只补分配点那一行的 free，往往治标不治本。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="5">
 <li><strong>长跑服务看「按分配栈聚合」而不是看总量</strong>：书 <code class="c">14.2</code> 的落点。valgrind <code class="c">--gen-suppressions</code> / massif、<code class="c">/proc/&lt;pid&gt;/smaps_rollup</code> 定时采样、或在 malloc 包装里记调用栈，都是同一思路的不同实现。</li>
@@ -6245,10 +7409,57 @@ SUMMARY: AddressSanitizer: 128 byte(s) leaked in 1 allocation(s).
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>四件工具，各管一段</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>怎么用</th>
+<th>回答的问题</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LSan</td>
+<td><code class="c">-fsanitize=address</code> + <code class="c">ASAN_OPTIONS=detect_leaks=1</code>，或单独 <code class="c">-fsanitize=leak</code></td>
+<td>退出时哪些块不可达 + 分配栈</td>
+<td>需重编译，~2× 慢</td>
+</tr>
+<tr>
+<td>valgrind memcheck</td>
+<td><code class="c">--leak-check=full --show-leak-kinds=all</code></td>
+<td>四类 lost 的完整分类</td>
+<td>10–30× 慢，禁上生产</td>
+</tr>
+<tr>
+<td>massif</td>
+<td><code class="c">valgrind --tool=massif</code> + <code class="c">ms_print</code></td>
+<td>堆随时间/请求数的曲线，谁在涨</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>mtrace / LD_PRELOAD 钩子</td>
+<td><code class="c">MALLOC_TRACE</code> 环境变量或自写 malloc 包装</td>
+<td>malloc/free 配对流水，定位不配对的分配点</td>
+<td>开销可控，可用于预发</td>
+</tr>
+</tbody>
+</table></div>
+<p>选型逻辑很直白：<strong>要能重编译就用 LSan（最快拿到分配栈），不能就 valgrind；想看「涨的是哪部分」就 massif；想常驻监控就自写钩子</strong>。四者的关系不是互斥而是纵深——LSan 定位到模块，massif 确认时间行为，钩子留在预发环境防回归。</p>
+<h3>从分配栈回到源码后，必须回答的三个问题</h3>
+<p>拿到 <code class="c">load_config leak.c:5</code> 这样的分配栈，排查才刚开始。对着源码依次问：</p>
+<ol>
+<li><strong>谁该释放？</strong> 函数注释里写了 caller owns 吗？<code class="c">g_cache</code> 挂全局，是设计如此还是没人认领？</li>
+<li><strong>有没有路径绕过了释放点？</strong> 提前 return、异常、goto 跳错标签——对照 14.1 的多分支模式逐条查。</li>
+<li><strong>容器的注销路径清了吗？</strong> 对象挂进哈希表/链表的那一刻起，释放责任就转移给了容器；容器析构或条目摘除路径有没有处理它？</li>
+</ol>
+<p>三个问题都有明确答案，泄漏点才真正闭环。只改分配点那一行，等下一个分支、下一个容器出现，同样的漏法还会再来。</p>
+<h3>生产与回放的分工</h3>
+<p>7×24 服务的铁律是<strong>生产只做观测，不做插桩</strong>：</p>
 <ul>
-<li>工具：LSan（<code class="c">ASAN_OPTIONS=detect_leaks=1</code> 或 <code class="c">-fsanitize=leak</code>）、valgrind <code class="c">--leak-check=full --show-leak-kinds=all</code>、massif 看堆随时间曲线、<code class="c">MALLOC_TRACE</code>/<code class="c">mtrace</code> 或 <code class="c">LD_PRELOAD</code> 钩子记录 malloc/free 配对。</li>
-<li>报告读到分配栈后，回到源码确认所有权：谁该释放、有没有提前 return 绕过、容器是否在注销时清理。</li>
-<li>长跑/7×24 服务：先在回放环境用 LSan 跑一遍（Ch18 盘前防线），生产只留内存水位监控与按需 dump；不要在生产开全量插桩。</li>
+<li><strong>回放/预发环境</strong>：LSan 跑全量回归（Ch18 盘前防线的固定项），valgrind 定期抽查。</li>
+<li><strong>生产</strong>：只留两条——RSS 水位监控（14.2 的曲线判据）和「必要时手动 <code class="c">gdb -p</code> dump 堆」。开全量插桩的 10–30× 减速会改变时序，把竞争藏起来、把延迟打爆，等于在事故现场蒙住眼睛做实验。</li>
 </ul>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
@@ -6317,10 +7528,58 @@ Day 3  回归：新增用例「10 万请求后 RSS 增幅 &lt; 5%」进 CI，
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>把整章走一遍：六步闭环</h3>
+<pre class="code" data-label="text"><code class="c">① 监控发现 RSS 增长（14.2 曲线判据）
+② 区分缓存 vs 真泄漏（压测 + 平台判定）
+③ LSan 定位分配点（14.3 报告读法）
+④ Ch11 水平/垂直搜索找持有链
+⑤ 修所有权（不是修那一行 free）
+⑥ 回归用例 + 盘前 LSan 进 CI
+</code></pre>
+<p>注意每一步的输入都是上一步的结论，跳步必翻车：跳过②直接上 LSan，会把分配器缓存当泄漏追一下午；跳过④只修③指出的行，下一个分支再漏一次。<strong>闭环的终点不是「这次修好了」，是「此类问题进不了主干」</strong>——例子里 Day 3 的 CI 用例才是真正的修复完成线。</p>
+<h3>与 Ch3 的对照：两种内存病，两套打法</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Ch3 硬破坏</th>
+<th>Ch14 慢性失血</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>症状</td>
+<td>当场崩、数据被改写</td>
+<td>RSS 缓慢爬坡，几天才出事</td>
+</tr>
+<tr>
+<td>本质</td>
+<td>写了不该写的地址</td>
+<td>该 free 的没 free</td>
+</tr>
+<tr>
+<td>工具思路</td>
+<td>当场拦（ASan redzone、canary）</td>
+<td>趋势 + 持有链（LSan、massif）</td>
+</tr>
+<tr>
+<td>时间尺度</td>
+<td>纳秒到毫秒（从破坏到崩）</td>
+<td>小时到天（从泄漏到 OOM）</td>
+</tr>
+<tr>
+<td>修复哲学</td>
+<td>定位到指令</td>
+<td>定位到所有权规则</td>
+</tr>
+</tbody>
+</table></div>
+<p>混淆两者的典型错误：拿 ASan 去跑三天找泄漏（杀鸡用屠龙刀还追不上），或者拿 LSan 的退出报告去解释一次随机段错误（驴唇不对马嘴）。</p>
+<h3>本模块补位清单</h3>
 <ul>
-<li>闭环：监控发现增长 → 区分缓存/真泄漏 → LSan 找分配点 → Ch11 找持有链 → 修所有权 → 回归用例 + 盘前 LSan。</li>
-<li>与 Ch3 对照：硬破坏靠「当场拦」（ASan/canary），慢性失血靠「趋势 + 持有链」；两者工具不同、时间尺度也不同。</li>
-<li>本模块补位：LSan、valgrind 四类 lost、<code class="c">goto cleanup</code> 单一出口、以及 symptom/Ch7 的多分支漏 free 实战 demo。</li>
+<li>LSan 旗标与报告口径（Ch3 ASan 篇展开）。</li>
+<li>valgrind 四类 lost 的判定优先级（14.2）。</li>
+<li>纯 C 的 RAII 近似：<code class="c">goto cleanup</code> 单一出口（14.1），symptom/Ch7 有完整实战 demo。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -6386,11 +7645,59 @@ void on_read_done(void *arg, int val) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>协程帧里到底装了什么</h3>
+<p>普通函数的栈帧随 return 销毁；协程的帧要在「暂停 → 恢复」之间活下来，只能放堆上。帧的内容，对照着 C++ 代码看就清楚：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>帧成员</th>
+<th>对应源码里的什么</th>
+<th>为什么必须保活</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>局部变量</td>
+<td><code class="c">a</code>、<code class="c">b</code></td>
+<td>暂停后还要接着算 <code class="c">a + b</code></td>
+</tr>
+<tr>
+<td>参数副本</td>
+<td><code class="c">s</code> 的引用/拷贝</td>
+<td>恢复后还要用 <code class="c">s.async_read()</code></td>
+</tr>
+<tr>
+<td>promise 对象</td>
+<td>见 15.3</td>
+<td>返回值和异常的「信箱」</td>
+</tr>
+<tr>
+<td>恢复点编号</td>
+<td>编译器生成</td>
+<td>恢复时知道从哪个 <code class="c">co_await</code> 后面继续</td>
+</tr>
+<tr>
+<td>挂起中的 awaiter</td>
+<td><code class="c">co_await</code> 的操作对象</td>
+<td>恢复时从 <code class="c">await_resume()</code> 取结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>帧默认由编译器 <code class="c">operator new</code> 分配（可自定义，嵌入式里常换成分配器或静态池）。<strong>这就意味着协程帧有 Ch14 意义上完整的泄漏问题</strong>：句柄（<code class="c">coroutine_handle</code>）丢了，帧就再也 <code class="c">destroy</code> 不掉。</p>
+<h3>三个关键字各干什么</h3>
 <ul>
-<li>协程帧包含局部变量、参数副本、promise 对象与恢复点信息；由编译器分配在堆上（可自定义 <code class="c">operator new</code>），因此有生命周期与泄漏问题（呼应 Ch14）。</li>
-<li><code class="c">co_await</code> 触发暂停，控制权回到调用者/resumer；<code class="c">co_return</code> 走 promise 的 <code class="c">return_value</code>/<code class="c">return_void</code>；句柄 <code class="c">coroutine_handle</code> 负责 <code class="c">resume()</code>/<code class="c">destroy()</code>。</li>
-<li>纯 C 对应物：显式状态机 struct + <code class="c">switch(state)</code> + 回调，帧由自己分配，生命周期自己管——更啰嗦但完全可见、可调试。</li>
+<li><strong><code class="c">co_await expr</code></strong>：把 <code class="c">expr</code> 交给 awaiter，问自己三件套（15.3 展开）；真要暂停时，编译器把当前状态写进帧、把恢复点编号更新，然后<strong>函数直接 return</strong>——控制权回到调用者/resumer。这是理解一切协程 bug 的关键：暂停 = 真的返回了。</li>
+<li><strong><code class="c">co_return v</code></strong>：不是普通 return。它调 promise 的 <code class="c">return_value(v)</code> 把结果存进「信箱」，然后走 <code class="c">final_suspend()</code> 决定帧是立即销毁还是再吊一口气。</li>
+<li><strong><code class="c">coroutine_handle</code></strong>：帧的遥控器。<code class="c">resume()</code> 让协程从恢复点继续跑，<code class="c">destroy()</code> 销毁帧。谁拿着句柄，谁就对帧的生死负责。</li>
 </ul>
+<h3>纯 C 对应物：一切显式，一切可见</h3>
+<p>C 没有编译器帮忙，上面每个概念都落到具体代码：</p>
+<pre class="code" data-label="text"><code class="c">协程帧        →  自己 typedef 的 ctx struct，malloc/free 自己管
+恢复点编号     →  state 字段 + switch(state)
+co_await      →  发起异步操作后 return，回调带 ctx 指针
+resume()      →  回调函数被事件循环调用
+</code></pre>
+<p>代价是啰嗦（每加一个暂停点就要加一个 state）；回报是<strong>调试完全透明</strong>——<code class="c">bt</code> 不断（回调都在真实栈上），帧的生死翻 heap 就能看到。理解了右边，左边编译器变的魔术就再也不神秘。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -6451,11 +7758,28 @@ void on_read_done(void *arg, int val) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>暂停期间：局部引用/指针指向的对象可能被释放（Ch3/Ch12.6）、共享状态可能被别的协程改（Ch7 的 data race 思维，但没有 OS 线程参与）、重入可能导致同一帧被并发 resume。</li>
-<li>调试困难：gdb 的 <code class="c">bt</code> 只认当前真实调用栈，被打包进堆的状态不在栈上，调用链看起来是断的；这不是栈损坏（别去 Ch3 查）。</li>
-<li>务实做法：在 <code class="c">promise_type</code> 回调与每个切分点前后记录阶段号 + 协程 ID + 结构化日志，自己重建逻辑调用链（Ch7 7.4 / Ch18 18.3）。</li>
-</ul>
+<h3>暂停期间能发生的三类坏事</h3>
+<p><code class="c">co_await</code> 那一刻函数真的返回了，控制权在调度器手里，可能几毫秒也可能几分钟才回来。这段「我不在」的时间里：</p>
+<ol>
+<li><strong>引用对象被杀</strong>（Ch3 / Ch12.6）：暂停前拿到的引用、指针、迭代器，恢复时指向的内存可能已被释放——例子里的 <code class="c">ord</code> 就是。这和 Ch12.6 的生命周期问题是同一类，只是「凶手」从回调换成了兄弟协程。</li>
+<li><strong>共享状态被改</strong>（Ch7 思维）：单线程协程没有 OS 级的数据竞争，但<strong>逻辑竞态</strong>一模一样——恢复时期待 <code class="c">cache</code> 里还有那条记录，其实已被另一个协程淘汰。TSan 不报（没有真线程交错），所以更隐蔽。</li>
+<li><strong>重入</strong>：某个事件源错误地把同一个 handle <code class="c">resume()</code> 了两次，同一帧被并发推进——帧里的局部变量被两条执行路径同时读写。</li>
+</ol>
+<p>三类问题有一个统一的排查句式：<strong>「我暂停期间，谁会动我手上的东西？」</strong> 逐帧回答完，问题基本就定位了。</p>
+<h3>为什么 bt 看起来断了，而且不是栈坏了</h3>
+<p>gdb 的 <code class="c">bt</code> 显示的是 CPU 当前真实的调用栈：</p>
+<pre class="code" data-label="text"><code class="c">#0 handle()  ← 恢复后的协程体
+#1 scheduler::resume()
+#2 main()
+</code></pre>
+<p>发起协程的 <code class="c">dispatch_request()</code> 不在这条链上——它早就 return 了，逻辑上的「谁发起的」只存在于堆帧的恢复点编号里。所以 <code class="c">bt</code> 看起来「断了一截」。<strong>关键判别</strong>：这现象是正常的协程行为，不是栈被踩。如果误判成 Ch3 的栈损坏去查越界写，方向就完全反了——越界写会有 ASan 红区报警，协程断链不会。</p>
+<h3>务实做法：自己重建逻辑调用链</h3>
+<p>既然工具链指望不上，就把信息留在日志里（Ch7 7.4 / Ch18 18.3 的方法论直接搬过来）：</p>
+<pre class="code" data-label="text"><code class="c">[coro 7] enter handle, stage=PRE_SEND, ord=0x55f2a0
+[coro 7] co_await send_confirm          ← 暂停前最后一条
+[coro 7] resume, stage=POST_SEND, ord=0x55f2a0  ← 恢复时验证地址仍有效
+</code></pre>
+<p>每个切分点前后记阶段号 + 协程 ID + 关键指针值。出事时把日志按协程 ID 一筛，「它走到哪个 stage、手上拿着什么」一目了然——逻辑调用链是自己造出来的，不等 gdb 施舍。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -6521,11 +7845,58 @@ void on_read_done(void *arg, int val) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>promise_type：编译器替你打的五个电话</h3>
+<p>编译器把协程体改写成状态机时，遇到关键节点就去调 <code class="c">promise_type</code> 的对应接口。理解它们的最好方式是「编译器什么时候打哪个电话」：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>时机</th>
+<th>调用</th>
+<th>返回值的作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>协程创建时</td>
+<td><code class="c">get_return_object()</code></td>
+<td>造出返回给调用者的句柄包装（<code class="c">task</code>）</td>
+</tr>
+<tr>
+<td>创建后、跑第一行前</td>
+<td><code class="c">initial_suspend()</code></td>
+<td><code class="c">suspend_always</code> = 先别跑；<code class="c">suspend_never</code> = 立刻开跑</td>
+</tr>
+<tr>
+<td><code class="c">co_return v</code></td>
+<td><code class="c">return_value(v)</code></td>
+<td>把结果存进「信箱」，等调用者取</td>
+</tr>
+<tr>
+<td>协程体内抛出未捕获异常</td>
+<td><code class="c">unhandled_exception()</code></td>
+<td>把异常存进信箱或记录，不让它飞出状态机</td>
+</tr>
+<tr>
+<td>函数体走完后</td>
+<td><code class="c">final_suspend()</code></td>
+<td><code class="c">suspend_always</code> = 帧留着等人 destroy（常见）；<code class="c">suspend_never</code> = 立即销毁</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意 <code class="c">unhandled_exception</code> 是<strong>强制存在</strong>的——协程体里没有调用栈可以一路 unwind 到调用者（暂停过的帧早不在栈上了），异常必须有个地方接住，否则 <code class="c">std::terminate</code>。</p>
+<h3>awaiter 三件套：<code class="c">co_await</code> 背后的三次问答</h3>
+<p>每次 <code class="c">co_await expr</code>，编译器对 <code class="c">expr</code> 的 awaiter 连问三句：</p>
+<pre class="code" data-label="cpp"><code class="c">bool await_ready()          // ①「结果已经好了吗？」是 → 直接 await_resume，不暂停
+void await_suspend(handle)  // ②「那我把 handle 交给你，记得安排人来 resume」
+T    await_resume()         // ③「醒了，把结果给我」
+</code></pre>
 <ul>
-<li><code class="c">promise_type</code> 关键接口：<code class="c">get_return_object()</code>、<code class="c">initial_suspend()</code>、<code class="c">final_suspend()</code>、<code class="c">return_value()/return_void()</code>、<code class="c">unhandled_exception()</code>；<code class="c">initial_suspend</code> 用 <code class="c">suspend_never</code> 表示「立刻开跑」。</li>
-<li>awaiter 三件套：<code class="c">await_ready()</code>（要不要跳过暂停）、<code class="c">await_suspend(handle)</code>（安排恢复）、<code class="c">await_resume()</code>（恢复后取值）；这里最容易写出「安排了但没人 resume」的泄漏。</li>
-<li>调试价值：在这些回调里打日志，等于给协程装了黑匣子（15.2）；gdb 对协程帧的支持随版本差异很大，别只依赖 <code class="c">bt</code>。</li>
+<li>①返回 true 的典型情况：数据已在缓存里——这次 <code class="c">co_await</code> 零成本，根本没暂停。</li>
+<li>②是<strong>责任转移点</strong>：handle 交出去了，谁来 resume 就由 awaiter 安排（注册到事件循环、挂到定时器）。<strong>这里最容易写出「安排了但没人 resume」</strong>——handle 存在某个被遗忘的容器里，帧永远吊在堆上，就是 Ch14 意义上的泄漏。</li>
+<li>③同时是异常的「投递点」：暂停期间出的错，常在这里以异常形式扔回给协程体。</li>
 </ul>
+<h3>调试价值：黑匣子要自己装</h3>
+<p>gdb 对协程帧的支持随版本和库差异巨大（有的版本能 <code class="c">info coroutines</code>，大多数场景下不行），所以可靠手段是在 promise 回调和切分点打日志（15.2 已示范）。<code class="c">promise_type</code> 是天然的埋点位置：<strong>出生、返回、异常、临终，四个事件全在这五个函数里</strong>，加日志不用碰业务代码一行。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -6583,10 +7954,41 @@ void HAL_UART_RxCpltCallback(UART_Handle *h) {
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>带走三条，条条能用在 C 里</h3>
+<ol>
+<li><strong>切分点思维</strong>：凡是「控制权交出去还会回来」的边界——DMA 回调、定时器中断、RTOS 任务让出、事件循环回调——都用同一句问法：「我不在的这段时间，谁动了我手上的东西？」这一句覆盖了 15.2 的全部精华，且完全不依赖 C++。</li>
+<li><strong>状态机等价物</strong>：协程帧 = 手写 ctx struct + state 字段。理解了这个等价关系，再看任何「异步封装库」都能拆出它的帧和恢复点，不会被语法糖唬住。</li>
+<li><strong>日志重建调用链</strong>：<code class="c">bt</code> 只认真实调用栈，凡是逻辑调用链被打断的场景（回调、中断、任务切换），都靠阶段号 + ID 的结构化日志自己重建（Ch7 7.4 / Ch18 18.3）。</li>
+</ol>
+<h3>跳掉什么，为什么敢跳</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>跳掉</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">promise_type</code> 接口细节</td>
+<td>只服务于 C++20 协程本身，纯 C 没有对应物</td>
+</tr>
+<tr>
+<td>C++20 协程库（asio / libunifex）</td>
+<td>依赖 C++ 工具链与运行时，嵌入式裸机不引入</td>
+</tr>
+<tr>
+<td>协程帧的对象布局（Ch4 4.2）</td>
+<td>属于 C++ ABI 细节，调试时靠日志已足够</td>
+</tr>
+</tbody>
+</table></div>
+<p>跳读的判据不是「难」，而是「能不能迁移到主线」。这三项离开 C++ 编译器就不存在，而三条带走的思维在纯 C 项目里天天用。</p>
+<h3>去向</h3>
 <ul>
-<li>带走：切分点思维（暂停期间共享对象与生命周期）、状态机等价物、日志重建调用链；这三条在事件驱动、DMA 回调、RTOS 任务里都适用。</li>
-<li>跳掉：<code class="c">promise_type</code> 细节、C++20 协程库（asio / libunifex）、对象布局细节（Ch4 4.2）。</li>
-<li>去向：C++ 主线看 04-cpp 模块；异步状态机看 FreeRTOS/Zephyr 事件与回调笔记；调试手法回 Ch7 / Ch18。</li>
+<li>C++ 主线 → 04-cpp 模块。</li>
+<li>异步状态机的嵌入式落地 → FreeRTOS/Zephyr 的事件与回调笔记。</li>
+<li>调试手法（竞态思维、日志体系）→ 回 Ch7 / Ch18 精读。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -6647,10 +8049,28 @@ Breakpoint 1, ring_push (r=0xfffffffff008, v=42) at ring.c:17
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>命令骨架：三步连上</h3>
+<pre class="code" data-label="shell"><code class="c"># 目标端（二选一）：
+gdbserver :2345 ./app              # 让 gdbserver 从头启动进程
+gdbserver :2345 --attach &lt;pid&gt;     # attach 到已在跑的进程
+
+# 主机端：
+gdb-multiarch ./app                # ① 同一次编译的带 -g ELF
+(gdb) set sysroot /opt/pi-rootfs   # ② 告诉它目标侧库在哪
+(gdb) target remote 192.168.31.109:2345   # ③ 连
+</code></pre>
+<p>三步各有分工：①给主机 gdb 一份「地图」（符号、行号）；②补齐地图里「共享库」那一层（libc、ld 的符号在目标侧文件里）；③才是真正建立控制通道。之后 <code class="c">break</code>/<code class="c">continue</code>/<code class="c">next</code>/<code class="c">print</code> 全部照常，唯一要记住的是<strong>不能用 <code class="c">run</code></strong>——进程由 gdbserver 掌管，重开要重启 gdbserver。</p>
+<h3>谁在干什么：RSP 协议的分工</h3>
+<p>主机 gdb 和 gdbserver 之间跑的是 RSP（Remote Serial Protocol），一种纯文本包协议。分工一句话说清：</p>
 <ul>
-<li>命令骨架：目标端 <code class="c">gdbserver :2345 ./app</code>（或 <code class="c">gdbserver :2345 --attach &lt;pid&gt;</code>）；主机端 <code class="c">gdb-multiarch ./app</code> → <code class="c">set sysroot &lt;目标根文件系统&gt;</code> → <code class="c">target remote 192.168.31.109:2345</code>。</li>
-<li>架构必须匹配：AArch64 目标用 <code class="c">gdb-multiarch</code> 或 <code class="c">aarch64-linux-gnu-gdb</code>，必要时 <code class="c">set architecture aarch64</code>；拿 x86_64 的 gdb 连上去，寄存器布局解错、<code class="c">bt</code> 全是乱码。</li>
-<li>sysroot 提供目标侧共享库，否则 gdb 找不到 <code class="c">libc</code>/<code class="c">ld</code> 的符号，动态链接相关帧无法解析；Pi 5 上可用挂载的 rootfs 或 <code class="c">set solib-search-path</code>。</li>
+<li><strong>gdbserver（目标侧）</strong>：只做「手」——读内存、写内存、读寄存器、下断点（写 int3）、单步。它<strong>完全不需要符号</strong>，所以目标侧放的是 stripped 二进制。</li>
+<li><strong>主机 gdb（本地）</strong>：做「脑」——解析 DWARF、把 <code class="c">break ring_push</code> 翻译成地址、把寄存器值翻译成源码变量。所以主机侧必须拿着<strong>同一次编译</strong>的带 <code class="c">-g</code> ELF。</li>
+</ul>
+<p>「同一次编译」四个字是最高频翻车点：随便找一份同名但不同构建的 ELF，地址布局可能完全不同，<code class="c">break main</code> 会落到函数中间，程序一 continue 就崩。</p>
+<h3>架构匹配与 sysroot：两个最常见的「连上了但不对」</h3>
+<ul>
+<li><strong>架构不匹配</strong>：拿 x86_64 的 gdb 连 aarch64 目标，RSP 包照样能通（协议无关架构），但寄存器编号解错——aarch64 的 x0 被当成 x86 的 rax 读，<code class="c">bt</code> 满屏乱码。对策：用 <code class="c">gdb-multiarch</code>，或交叉工具链自带的 <code class="c">aarch64-linux-gnu-gdb</code>，实在不行 <code class="c">set architecture aarch64</code>。</li>
+<li><strong>sysroot 缺失</strong>：<code class="c">bt</code> 里凡是经过 libc 的帧全是 <code class="c">??</code>。原因是 gdb 需要目标侧 <code class="c">libc.so</code> 的文件来解析它的符号与 eh_frame。对策：把目标根文件系统挂到主机（NFS/scp 拷贝都行）后 <code class="c">set sysroot</code>，或退一步 <code class="c">set solib-search-path</code> 只给库目录。验证方法：连上后 <code class="c">info sharedlibrary</code>，看每行是不是 <code class="c">Yes</code> 带路径。</li>
 </ul>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
@@ -6719,11 +8139,48 @@ Breakpoint 1, ring_push (r=0xfffffffff008, v=42) at ring.c:17
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>组成：目标机跑 Visual Studio Remote Debugger（msvsmon），主机 VS 通过 <code class="c">Attach to Process</code> 选远程连接；认证、防火墙端口与版本匹配是主要坑。</li>
-<li>与 16.1 的差别：协议与工具链不通用（不是 RSP/gdbserver），符号是 PDB 而非 DWARF，崩溃转储是 .dmp 而非 ELF core。</li>
-<li>本仓库取向：⚪ 跳过操作细节；Windows 侧底层机制可对照 01.7-platform-toolchain 的 LLDB/WinDbg 与张银奎《软件调试》。</li>
-</ul>
+<h3>组成：还是「远端代理 + 本地 IDE」</h3>
+<p>剥掉品牌差异，msvsmon 的工作流和 gdbserver 完全同构：</p>
+<pre class="code" data-label="text"><code class="c">目标机：跑 Visual Studio Remote Debugger（msvsmon.exe），监听端口
+主机：  VS → Debug → Attach to Process → 连接类型选 Remote → 填目标地址 → 选进程
+</code></pre>
+<p>主要坑位也和 gdbserver 世界一一对应，只是换了个形态：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>坑</th>
+<th>gdbserver 世界</th>
+<th>msvsmon 世界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连不上</td>
+<td>端口/ptrace 权限（Yama）</td>
+<td>认证模式（Windows 认证 vs 无认证）、防火墙端口</td>
+</tr>
+<tr>
+<td>符号对不上</td>
+<td>要同一次编译的 ELF + sysroot</td>
+<td>要同一次编译的 PDB，且 VS 的版本要和 msvsmon 匹配</td>
+</tr>
+<tr>
+<td>架构错配</td>
+<td>x86 gdb 连 aarch64</td>
+<td>x64 进程要用 x64 的 msvsmon</td>
+</tr>
+</tbody>
+</table></div>
+<h3>和 16.1 的四层差别</h3>
+<p>「远程调试」这个<strong>场景</strong>是共享的，底下四层实现全部不同：</p>
+<ol>
+<li><strong>代理</strong>：gdbserver ↔ msvsmon，互不通信。</li>
+<li><strong>协议</strong>：RSP（公开、文本） ↔ VS 私有协议。</li>
+<li><strong>符号格式</strong>：DWARF（ELF 的 <code class="c">.debug_*</code> 段） ↔ PDB（独立文件，PE 里只存 PDB 的路径与签名）。Ch1 讲的 <code class="c">-g</code>/<code class="c">.debug_info</code> 知识在 Windows 侧整体替换成「PDB 有没有生成、加载路径对不对」。</li>
+<li><strong>崩溃转储</strong>：ELF core（gcore / core_pattern） ↔ <code class="c">.dmp</code>（MiniDump）。Ch11 那套 core 分析工具在 Windows 侧的对应物是 WinDbg。</li>
+</ol>
+<h3>本仓库取向</h3>
+<p>⚪ 跳读：只带走「两套实现、一个思想」这一句。真要碰 Windows 侧底层（PDB 结构、WinDbg、LLDB 在 Windows 的角色），对照 01.7-platform-toolchain 与张银奎《软件调试》。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -6776,10 +8233,55 @@ Breakpoint 1, ring_push (r=0xfffffffff008, v=42) at ring.c:17
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>什么时候用，什么时候碰都不能碰</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>能不能用远程调试</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子没显示器/没本地 gdb</td>
+<td>✅ 主要用途</td>
+<td>Pi 5、交叉编译目标的常态</td>
+</tr>
+<tr>
+<td>目标架构与主机不同</td>
+<td>✅</td>
+<td>gdb-multiarch + sysroot 就是为此而生</td>
+</tr>
+<tr>
+<td>回放/测试环境复现</td>
+<td>✅</td>
+<td>进程停多久都没人受伤</td>
+</tr>
+<tr>
+<td>生产交易主进程</td>
+<td>❌ <strong>永不</strong></td>
+<td>断点 = 全场线程冻结，见上面的故障链</td>
+</tr>
+<tr>
+<td>现场无网无串口的量产设备</td>
+<td>❌ 物理不可达</td>
+<td>回到 Ch13 的崩溃上报链</td>
+</tr>
+</tbody>
+</table></div>
+<h3>为什么 attach 一下就成事故</h3>
+<p><code class="c">gdb -p</code> 的本质是 ptrace，断点命中或 attach 时<strong>目标进程所有线程同时停</strong>（SIGSTOP 语义）。对一个 p99 延迟 8μs 的系统，停 36 秒意味着什么：</p>
 <ul>
-<li>适用场景：板子没显示器/没本地 gdb、目标架构与主机不同、回放环境复现；不适用场景：生产交易主进程、现场无网无串口的量产设备。</li>
-<li>硬纪律：<strong>禁止对 HFT 交易主进程 ptrace/attach</strong> —— 每次断点都让线程停顿，风控与行情线程超时就是事故；生产靠 Ch13 崩溃上报 + Ch18 日志监控 + 06.7 旁路观测。</li>
-<li>落点：书 16.1 作引子，真机上 gdbserver 启动、端口、架构、sysroot、target remote 的坑看 4.3 实测 gdb;内核侧看 05.6 KGDB 连接篇。</li>
+<li>行情线程收不到数据 → 超时告警，触发降级；</li>
+<li>风控心跳丢失 → 熔断预案误判启动；</li>
+<li>对端柜台判定掉线 → 连接全部重连，状态要重建。</li>
+</ul>
+<p>调试者看到的是「敲了个 bt」，系统经历的是一次完整的外部故障。<strong>停顿即事故</strong>，所以生产环境只有三类合法观测：Ch13 的崩溃报告（进程已死才介入）、Ch18 的结构化日志（一直在写，不需要停）、06.7 的 eBPF 旁路观测（内核侧采样，不碰进程）。</p>
+<h3>本仓库落点</h3>
+<ul>
+<li>书 16.1 只给概念流程；真机细节（gdbserver 启动、端口、架构匹配、sysroot、target remote）看 4.3 实测 gdb。</li>
+<li>内核侧远程调试（KGDB 串口/网口连接）看 05.6 KGDB 连接篇——用户态 gdbserver 管不了内核态。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -6839,11 +8341,53 @@ PID   USER  COMMAND
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>namespace：pid（只看到自己的进程树）、mount（自己的根文件系统）、net（自己的网卡/端口）、uts/ipc/user；cgroup 管 CPU/内存/pids 上限与 OOM。</li>
-<li>直接影响调试：<code class="c">ps</code> 里看不到宿主机进程、<code class="c">/proc</code> 是容器视图、<code class="c">localhost:2345</code> 只在容器网络命名空间里、<code class="c">/proc/sys/kernel/core_pattern</code> 是内核全局值。</li>
-<li>与 Ch6 6.3 呼应：maps 仍是真实的进程内存地图，但路径与 pid 号是容器内视角。</li>
-</ul>
+<h3>namespace：七种「眼镜」，每种遮掉一块</h3>
+<p>容器进程的「世界」由它加入的一组 namespace 决定。和调试直接相关的几个：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>namespace</th>
+<th>进程看到什么</th>
+<th>调试上的坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pid</td>
+<td>只有自己的进程树，自己是 pid 1</td>
+<td>宿主的 4821 = 容器里的 1，<code class="c">ps</code>/<code class="c">kill</code> 两边号对不上</td>
+</tr>
+<tr>
+<td>mount</td>
+<td>自己的根文件系统</td>
+<td>容器里的 <code class="c">/usr/lib/libx.so</code> 和宿主同路径不同文件</td>
+</tr>
+<tr>
+<td>net</td>
+<td>自己的网卡、自己的端口表</td>
+<td>容器里 <code class="c">localhost:2345</code> 和宿主的 <code class="c">localhost:2345</code> 是两张网</td>
+</tr>
+<tr>
+<td>user</td>
+<td>uid 0 可能映射成宿主普通用户</td>
+<td>容器里「root」不一定能 ptrace（17.3）</td>
+</tr>
+<tr>
+<td>uts / ipc</td>
+<td>自己的 hostname / 共享内存</td>
+<td>两个容器的 IPC 对象互相不可见</td>
+</tr>
+</tbody>
+</table></div>
+<p>「换眼镜」这个说法精确在哪里：<strong>进程是同一个，内核是同一个，只是查表时走了不同的命名空间表</strong>。所以宿主机上 <code class="c">strace -p 4821</code> 永远有效（内核视角），容器里看到的「全世界」反而是局部的。</p>
+<h3>cgroup：眼镜之外的「笼子」</h3>
+<p>namespace 决定<strong>看得见什么</strong>，cgroup 决定<strong>能用多少</strong>：CPU 配额、内存上限、pids 数量上限。调试相关性最高的就一件事——<strong>cgroup OOM</strong>：进程内存超过上限时内核直接 SIGKILL，这就是 17.4 里 Exit Code 137 / OOMKilled 的来源。它和应用自身的泄漏是两回事：可能是 limit 设小了，应用毫发无损地被处决。</p>
+<h3>调试动作的三条推论</h3>
+<ol>
+<li><strong>pid 号要翻译</strong>：宿主 <code class="c">ps</code> 拿的号，进容器用之前先想清楚在哪一侧。<code class="c">/proc/&lt;pid&gt;/status</code> 里的 <code class="c">NSpid</code> 一行直接给出两侧编号映射。</li>
+<li><strong><code class="c">/proc</code> 是容器视图</strong>：容器里读 <code class="c">/proc/meminfo</code> 看到的是宿主总量（它不在 namespace 里！），但读 <code class="c">/proc/&lt;pid&gt;/maps</code> 是该进程的——所以 Ch6 6.3 的 maps 分析在容器里照用，只是 pid 和路径是容器内视角。</li>
+<li><strong>内核全局值容器改不动</strong>：<code class="c">core_pattern</code>、大部分 <code class="c">/proc/sys</code> 是内核级，容器里看得见、写不动。Ch13 的 core 上报链路因此必须部署在<strong>宿主侧</strong>，容器只负责崩。</li>
+</ol>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -6898,10 +8442,26 @@ libcalc.so =&gt; /usr/lib/libcalc.so        # 路径一样，内容已是宿主�
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>三个制造「版本错乱」的机制</h3>
+<p>跑起来的文件系统是三层拼出来的：<strong>镜像层（只读、分层）+ 可写层（容器自己的）+ 挂载卷（宿主目录盖上来）</strong>。错乱全出在这三层的接缝上：</p>
+<ol>
+<li><strong>卷挂载覆盖镜像内容</strong>。<code class="c">-v /opt/legacy-libs:/usr/lib</code> 一挂，镜像里 COPY 进去的 v2 库被宿主的 v1 整个盖住。链接器按路径找库，路径对了、文件错了——这是 12.5「链接错库」的容器版，只是凶手从 LD_LIBRARY_PATH 换成了 mount。</li>
+<li><strong>只读根 + 应用写文件</strong>。<code class="c">--read-only</code> 跑的容器里，应用写日志、写 core 全失败，而且失败方式各异：有的直接崩（写入没检查返回值）、有的静默丢日志（查问题时发现「怎么什么记录都没有」）。</li>
+<li><strong>entrypoint 脚本偷偷改环境</strong>。<code class="c">ENTRYPOINT ["./start.sh"]</code> 里的 <code class="c">export</code>、<code class="c">exec</code> 链会改写环境变量和工作目录——你以为进程拿到的是 deployment 里配的变量，实际被脚本覆盖了一半。</li>
+</ol>
+<h3>排查三板斧：看「实际」而不是「应该」</h3>
+<p>「版本错乱」类问题的共同特征是<strong>你以为的和实际跑的不是一份</strong>。所以排查动作全部围绕「看实际」：</p>
+<pre class="code" data-label="shell"><code class="c">docker inspect &lt;cid&gt;        # Mounts（卷把谁盖了）、Env（实际环境变量）、Entrypoint
+cat /proc/1/cmdline         # 容器里真正跑起来的命令行
+cat /proc/&lt;pid&gt;/maps        # .so 的实际路径 + 设备号/inode——
+ldd /usr/bin/app            # 和镜像里的文件对比 inode，不同即被覆盖
+</code></pre>
+<p>判据一句话：<strong>路径对不代表文件对</strong>，maps 里的设备号/inode 和镜像层文件对不上，就是被挂载盖了。</p>
+<h3>与评测主线的呼应</h3>
+<p>「baseline 容器保持原状、变更走一次性 <code class="c">--rm</code> 容器」和这一节是同一条纪律的两面：</p>
 <ul>
-<li>风险点：宿主卷挂到镜像里同路径会覆盖库/配置（12.5 链接问题的容器版）、只读根导致 core/日志写不进去、entrypoint 脚本改变了环境变量。</li>
-<li>排查：<code class="c">docker inspect</code> 看 Mounts / Env / Entrypoint、<code class="c">cat /proc/1/cmdline</code>、<code class="c">ldd</code> + <code class="c">/proc/&lt;pid&gt;/maps</code> 确认实际加载的 .so。</li>
-<li>与评测主线呼应：baseline 容器保持原状、代码变更一律在一次性 <code class="c">--rm</code> 容器里执行，正是为了避免把「环境」和「补丁」混在一起。</li>
+<li><strong>环境和补丁必须分得开</strong>——在 baseline 里装个 strace，就分不清评测结果是补丁的效果还是环境变化的效果；</li>
+<li><strong>现场必须可复现</strong>——一次性容器退出即焚，下一次从镜像重新来，任何「顺手改的」都活不过容器生命周期，这正是可复现性的强制保证。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -6963,11 +8523,29 @@ futex(0x7f9c2a, FUTEX_WAIT_PRIVATE, 2, NULL        # 通了一一它在等锁
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>三道闸门：为什么「别人进程看不得」</h3>
+<p><code class="c">ptrace</code>（strace/gdb attach 的底层）在容器里要连过三关，任何一关拦截都是 <code class="c">Operation not permitted</code>：</p>
+<ol>
+<li><strong>capabilities</strong>：Linux 把 root 的权力拆成几十块，「ptrace 别的进程」是 <code class="c">CAP_SYS_PTRACE</code>。Docker 默认 capability 集合里<strong>没有它</strong>——容器里的 root 也只是「部分 root」。</li>
+<li><strong>seccomp</strong>：系统调用过滤器。Docker 默认 profile 直接拦截 <code class="c">ptrace</code> 这个 syscall，进程连请求都发不出去。</li>
+<li><strong>Yama <code class="c">ptrace_scope</code></strong>：宿主内核的额外限制。<code class="c">=1</code> 时只能 attach 自己的子进程；<code class="c">=2</code> 时连子进程都要 capability。这是宿主全局值（17.1 的「内核全局」又一例），容器改不了，只能认。</li>
+</ol>
+<p>三关各自的放行方式：<code class="c">--cap-add=SYS_PTRACE</code>（精准开一块，<strong>不是 <code class="c">--privileged</code></strong>）、<code class="c">--security-opt seccomp=unconfined</code>（或自定义 profile 只放行 ptrace）、<code class="c">ptrace_scope</code> 只能在宿主侧调。</p>
+<h3>perf 和 eBPF：另外两把锁</h3>
 <ul>
-<li><code class="c">ptrace</code> 需要 <code class="c">SYS_PTRACE</code> capability（默认 Docker 不带）+ 不被 seccomp 过滤；Yama <code class="c">ptrace_scope=1</code> 还限制只能 attach 子进程。宿主与容器要一致放行。</li>
-<li><code class="c">perf_event_paranoid</code> 限制 perf/性能计数器；eBPF 需要 <code class="c">CAP_BPF</code>/<code class="c">CAP_SYS_ADMIN</code>（视内核版本），且依赖宿主 BTF（12.4）。</li>
-<li>排查顺序：<code class="c">capsh --print</code> 看 capabilities → <code class="c">cat /proc/sys/kernel/yama/ptrace_scope</code> → <code class="c">docker inspect</code> 看 SeccompProfile/CapAdd → 再决定是加权限还是改用旁路观测。</li>
+<li><strong>perf</strong>：受 <code class="c">/proc/sys/kernel/perf_event_paranoid</code> 控制（宿主侧）。值越高限制越严：<code class="c">=2</code> 时非特权用户只能测自己的进程，<code class="c">=3</code> 时几乎全禁。容器里想用 perf，通常要 <code class="c">CAP_PERFMON</code>（新内核）或 <code class="c">CAP_SYS_ADMIN</code>（老内核）+ 宿主 paranoid 值配合。</li>
+<li><strong>eBPF</strong>：新内核（5.8+）用 <code class="c">CAP_BPF</code> + <code class="c">CAP_PERFMON</code> 细分，老内核一刀切要 <code class="c">CAP_SYS_ADMIN</code>。还有一个硬依赖绕不过去：<strong>BTF 来自宿主内核</strong>（12.4）——Pi 5 那种 <code class="c">DEBUG_INFO_NONE=y</code> 的内核，容器里权限给满也跑不了 CO-RE 程序，这是宿主决定的，和容器配置无关。</li>
 </ul>
+<h3>排查顺序：四步走，别乱猜</h3>
+<pre class="code" data-label="shell"><code class="c"># ① 我有哪些 capability？
+capsh --print | grep -i ptrace
+# ② Yama 卡在哪档？
+cat /proc/sys/kernel/yama/ptrace_scope
+# ③ seccomp 用了哪个 profile？
+docker inspect &lt;cid&gt; | grep -i seccomp
+# ④ 以上都行还不通 → 看 dmesg 有没有 audit 拒绝记录
+</code></pre>
+<p>走完四步再决策：能加权限就精准加（CapAdd + 自定义 seccomp），加不了就换路——Ch13 崩溃上报拿 core、宿主侧 eBPF 旁路、或在一次性复现容器里放开权限重跑。<strong>换工具解决不了权限问题</strong>：strace 换 ltrace，一样被 ptrace 闸门挡在门外。</p>
 <h2>书里没讲、本模块补了什么</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -7043,11 +8621,51 @@ Last State: Terminated
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>现象：<code class="c">kubectl get pods</code> 里 RESTARTS 一直涨、状态 CrashLoopBackOff；日志只有启动几行，通常来不及看现场。</li>
-<li>排查：<code class="c">kubectl logs --previous</code> 拿上一次崩溃的日志、<code class="c">kubectl describe pod</code> 看 Last State / Exit Code / OOMKilled、把 core 或退出信号接到 Ch13 上报链。</li>
-<li>常见根因：缺配置/环境变量、依赖服务未就绪、只读根写日志失败、OOMKill（cgroup 内存上限，未必是泄漏，见 14.2）、以及 entrypoint 命令写错。</li>
-</ul>
+<h3>为什么「循环」里永远看不到现场</h3>
+<p>CrashLoopBackOff 的结构本身就是反调试的：容器启动 → 崩 → 编排器按退避策略（10s、20s、40s……上限 5 分钟）重启 → 又崩。你任何时刻 <code class="c">kubectl logs</code> 看到的都是<strong>刚重启没几秒的新容器</strong>——干净的启动横幅，什么都没有。案发现场在<strong>上一个容器</strong>里，而它已经退出。所以第一条铁律：<code class="c">kubectl logs --previous</code>，直接去翻上一个容器的尸体。</p>
+<h3>Exit Code 分流：一个数字定方向</h3>
+<p><code class="c">kubectl describe pod</code> 的 <code class="c">Last State</code> 是分流表：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Exit Code</th>
+<th>含义</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>应用自己退出（config error、初始化失败）</td>
+<td>查配置/依赖，看 <code class="c">--previous</code> 日志</td>
+</tr>
+<tr>
+<td>137</td>
+<td>128+9 = SIGKILL</td>
+<td>配合 <code class="c">Reason: OOMKilled</code> → cgroup 内存上限（17.1）</td>
+</tr>
+<tr>
+<td>139</td>
+<td>128+11 = SIGSEGV</td>
+<td>段错误，接 Ch13 core 上报链，走 Ch3/Ch6 分析</td>
+</tr>
+<tr>
+<td>143</td>
+<td>128+15 = SIGTERM</td>
+<td>被正常终止（可能是 liveness 探针判定后杀的，见 17.5）</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意 <strong>OOMKilled ≠ 内存泄漏</strong>：cgroup 上限到了就杀，应用可能只是在 limit 内设小了配额的情况下正常工作。判泄漏要用 14.2 的曲线，不是看 137 就下结论。</p>
+<h3>五大根因与各自的一眼判据</h3>
+<ol>
+<li><strong>缺配置/环境变量</strong>：<code class="c">--previous</code> 日志里直接写着 <code class="c">not set, aborting</code>。最常见，查 deployment/env。</li>
+<li><strong>依赖服务未就绪</strong>：日志停在「connecting to db...」然后超时退出。修 readiness 依赖，不是修应用。</li>
+<li><strong>只读根写文件失败</strong>：<code class="c">--read-only</code> 容器里应用试图写日志/写 pid 文件直接崩。看 17.2 的 Mounts 与只读设置。</li>
+<li><strong>OOMKill</strong>：Exit 137 + Reason OOMKilled。先查 limit 是否合理，再按 14.2 判是否真泄漏。</li>
+<li><strong>entrypoint 写错</strong>：<code class="c">docker inspect</code> 的 Entrypoint 和 <code class="c">cat /proc/1/cmdline</code> 对不上预期——命令本身就没跑起来。</li>
+</ol>
+<p>最后，<strong>每次崩溃都是一条报告</strong>：把 core/退出信号接进 Ch13 的上报链，CrashLoopBackOff 的每一次循环都自动聚类成签名，而不是靠人肉翻五次 <code class="c">--previous</code>。</p>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -7106,10 +8724,48 @@ Thread 3: pthread_mutex_lock → ... → feed_lock_held_by=?      ← 持有者�
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>「活着但不干活」的五张脸</h3>
+<p>liveness failure 难查在没有尸体：进程在、端口在、CPU 甚至在动，就是不响应。按出现频率排：</p>
+<ol>
+<li><strong>死锁</strong>（7.5）：所有工作线程堵在互斥锁上，CPU 0%。经典面孔。</li>
+<li><strong>线程池耗尽</strong>：所有线程都在等下游响应，队列里的请求堆积——不是锁死了，是「线程都派出去了没人回来」。</li>
+<li><strong>事件循环被长 syscall 堵住</strong>：单线程事件循环（Node、nginx worker 模型）里有人调了个阻塞操作，整个循环冻结，表现和死锁一样但只有一个线程。</li>
+<li><strong>内存压力导致停顿</strong>：GC 长暂停、或频繁 page fault 换页（容器 limit 逼近时的抖动）。</li>
+<li><strong>探针路径本身依赖下游</strong>：<code class="c">/healthz</code> 里查了数据库，数据库挂了 → 探针失败 → 应用被重启。<strong>应用是无辜的，探针设计有罪</strong>。</li>
+</ol>
+<h3>CPU 分流：0% 和 100% 是两条完全不同的路</h3>
+<p>这是本篇最值钱的一个判据：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>CPU</th>
+<th>含义</th>
+<th>工具</th>
+<th>找什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td>全体阻塞（等锁/等 IO）</td>
+<td><code class="c">thread apply all bt</code>、<code class="c">strace -p</code></td>
+<td><code class="c">futex</code>/<code class="c">__lll_lock_wait</code>（等锁）还是 <code class="c">read</code>/<code class="c">poll</code>（等 IO）</td>
+</tr>
+<tr>
+<td>100%</td>
+<td>在跑但不出活（死循环/热点/GC）</td>
+<td>perf、top -H</td>
+<td>热点函数（12.3 的方法）</td>
+</tr>
+</tbody>
+</table></div>
+<p>走混了的代价：拿 perf 去烧一个 CPU 0% 的死锁进程，采样全在内核等待态，报告一片空白，白白得出「没有热点」的错误结论。</p>
+<h3>三层观测在容器里怎么用（Ch12 呼应）</h3>
+<p>容器内不能 attach（17.3 的三道闸门）时，由内向外退：</p>
 <ul>
-<li>典型：死锁（7.5）、线程池耗尽、事件循环被阻塞在长 syscall、GC/内存压力导致停顿、或健康检查路径依赖的下游挂了。</li>
-<li>手法：容器内不能 attach 时，先靠 <code class="c">kubectl describe</code> 看探针失败类型与时间点，再用 Ch18 的监控（p99、队列深度、线程数）定位「从什么时候开始不对」；复现环境里用 <code class="c">strace -p</code> 或 <code class="c">thread apply all bt</code>。</li>
-<li>与 Ch12 三层观测呼应：卡在哪个 syscall（strace）、CPU 是否在跑（perf）、以及宿主侧旁路（eBPF）。</li>
+<li><strong>第一层（容器内）</strong>：复现容器里放开权限，<code class="c">strace -p</code> 看卡在哪个 syscall，<code class="c">thread apply all bt</code> 看每个线程在等谁。</li>
+<li><strong>第二层（编排器）</strong>：<code class="c">kubectl describe</code> 的探针失败类型与时间点，配合 Ch18 监控里的 p99 延迟、队列深度、线程数，先回答「从什么时候开始不对」——时间点对齐部署记录，常常直接指到某次发版。</li>
+<li><strong>第三层（宿主旁路）</strong>：eBPF 在宿主侧对容器进程做采样（06.7），不 attach、不停进程，绕过全部容器权限问题。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -7169,10 +8825,51 @@ Thread 3: pthread_mutex_lock → ... → feed_lock_held_by=?      ← 持有者�
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>三层根因，按层排查</h3>
+<p>容器里的怪现象先过一遍决策树再动手，三层由外到内：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>根因类型</th>
+<th>典型症状</th>
+<th>入口动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一、权限</td>
+<td>namespace / capability / seccomp</td>
+<td>strace/gdb 报 <code class="c">Operation not permitted</code></td>
+<td>17.3 四步：<code class="c">capsh</code> → <code class="c">ptrace_scope</code> → seccomp → audit</td>
+</tr>
+<tr>
+<td>二、环境</td>
+<td>镜像层被卷覆盖、env 被 entrypoint 改写</td>
+<td>工具能跑，但行为和生产/源码对不上</td>
+<td>17.2 三板斧：<code class="c">docker inspect</code> → <code class="c">/proc/1/cmdline</code> → maps 的 inode</td>
+</tr>
+<tr>
+<td>三、应用</td>
+<td>崩溃/死锁/泄漏——容器是无辜的</td>
+<td>在宿主机上跑也一样坏</td>
+<td>回 Ch3/Ch7/Ch14，该怎么查怎么查</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>顺序不能反</strong>：先排除权限（不然工具说不了话），再排除环境（不然工具说的是别的话），最后才轮到应用 bug。直接在第三层开查，等于默认前两层的输入都可信。</p>
+<h3>一条纪律：现场不可变</h3>
+<p>「baseline 容器保持原状，调试与代码变更一律在一次性 <code class="c">--rm</code> 容器里做」——这条纪律同时服务于两个目标：</p>
 <ul>
-<li>三类根因：namespace/capability（工具跑不了）、镜像/卷/entrypoint（版本错乱）、应用本身（崩溃/死锁/泄漏）。</li>
-<li>一条纪律：baseline 容器保持原状，调试与代码变更一律在一次性 <code class="c">--rm</code> 容器里做——这正是评测主线的核心约束，也符合「不改现场」的调试原则。</li>
-<li>去向：容器深入 04/08 相关模块、eBPF 旁路观测 06.7-bpf-observability、core 上报 Ch13。</li>
+<li><strong>可比性</strong>（评测视角）：装了调试工具的 baseline 不再是 baseline，之后所有对比作废；</li>
+<li><strong>不改现场</strong>（调试视角）：查问题的前提是当时的状态还在，往现场里装东西、改配置，等于边勘察案发现场边擦指纹。</li>
+</ul>
+<p>一次性容器的价值不只是「干净」，而是<strong>强制可复现</strong>：任何改动随容器退出而消失，下次从镜像重来，环境永远等于定义它的那份 Dockerfile。</p>
+<h3>去向</h3>
+<ul>
+<li>容器深入 → 04/08 相关模块。</li>
+<li>eBPF 旁路观测（绕过容器权限的正确姿势）→ 06.7-bpf-observability。</li>
+<li>容器崩了怎么办 → Ch13 上报链。</li>
 </ul>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
@@ -7232,11 +8929,24 @@ cc1: all warnings being treated as errors
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>三道防线，按成本从低到高排</h3>
+<p><strong>第一道：编译告警（零运行时成本）</strong>。最小组合 <code class="c">-Wall -Wextra -Werror</code>，新代码零告警起步。按风险加选：</p>
 <ul>
-<li>最小组合：<code class="c">-Wall -Wextra -Werror</code>（新代码零告警）、<code class="c">-Wconversion</code> / <code class="c">-Wshadow</code> 按需、CI 里跑 ASan/UBSan/TSan（对应 Ch3/Ch7/Ch10）。</li>
-<li>不变式用 <code class="c">assert</code> 表达但<strong>不能带副作用</strong>（5.1 / 18.4）；Release 里 <code class="c">-DNDEBUG</code> 会整条删掉，外部非法输入要用错误码而不是断言。</li>
-<li>嵌入式补充：<code class="c">-fstack-protector</code>（3.4）、<code class="c">-fno-strict-aliasing</code> / <code class="c">-fwrapv</code> 明确「别利用这些 UB」（5.4），以及 build-id + 独立 debug 文件归档（6.1）。</li>
+<li><code class="c">-Wconversion</code>：隐式窄化（<code class="c">int64</code> → <code class="c">int</code>），HFT 里价格/数量字段的隐形杀手；</li>
+<li><code class="c">-Wshadow</code>：局部变量遮住外层同名变量，「改的是哪个 total」类 bug 的源头；</li>
+<li><code class="c">-Wformat=2</code> / <code class="c">-Wnull-dereference</code>：格式化串与空指针解引用，编译期能抓的崩溃。</li>
 </ul>
+<p>为什么必须 <code class="c">-Werror</code>：没有它，告警混在构建输出里被翻页，等于没开。例子里的未初始化 <code class="c">total</code> 就是这样漏进 Release 的。</p>
+<p><strong>第二道：sanitizer（测试期成本，CI 固定项）</strong>。ASan（越界/UAF，Ch3）、UBSan（未定义行为）、TSan（data race，Ch7）三者覆盖<strong>不同类别</strong>，不存在「开了一个就够」。对应关系展开在 10.6。</p>
+<p><strong>第三道：assert 表达的不变式（Debug 成本）</strong>。断言只回答「我的内部假设还成立吗」，两条铁律：①不能带副作用（18.4 的 <code class="c">assert(write(...)&gt;0)</code> 反例）；②外部非法输入不能用断言挡——Release 里 <code class="c">-DNDEBUG</code> 会把 <code class="c">assert</code> 整条删掉，输入校验必须走错误码。</p>
+<h3>嵌入式补充：三个「明确告诉编译器」的旗标</h3>
+<p>嵌入式代码和硬件直接打交道，有几类 UB 是「编译器有权利用，但你赌不起」的（5.4 展开）：</p>
+<ul>
+<li><code class="c">-fstack-protector</code>（3.4）：栈金丝雀，溢出覆写返回地址时当场拦下；</li>
+<li><code class="c">-fno-strict-aliasing</code>：明确「别拿严格别名规则优化我的类型双关」——嵌入式里 <code class="c">uint32_t*</code> 强转读寄存器是日常；</li>
+<li><code class="c">-fwrapv</code>：明确「有符号溢出按补码回绕」——定时器差值计算全靠这个语义。</li>
+</ul>
+<p>外加工程侧一件事：build-id + 独立 debug 文件归档（6.1），让每个版本的符号永远找得回来——这是 Ch13 上报链能符号化的前提。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol>
 <li><strong><code class="c">-Wall -Wextra -Werror</code> 是零成本的第一道防线</strong>（书 <code class="c">18.1</code>）。再按需加 <code class="c">-Wconversion</code> / <code class="c">-Wshadow</code> / <code class="c">-Wformat=2</code> / <code class="c">-Wnull-dereference</code>。遗留代码渐进接入：先只对新增文件开 <code class="c">-Werror</code>，别一次性把老代码的告警全变成编译失败。</li>
@@ -7323,11 +9033,48 @@ int main(void) { return 0; }
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>实验代码 vs 最小复现：同一个动作，两种目的</h3>
+<p>8.1 的最小复现和这里的实验代码是同一个动作的两面，区分清楚才知道什么时候用哪个：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>实验代码（18.2）</th>
+<th>最小复现（8.1）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>触发时机</td>
+<td>写代码<strong>之前</strong>，语义拿不准</td>
+<td>bug <strong>已经发生</strong>，要缩小包围圈</td>
+</tr>
+<tr>
+<td>回答的问题</td>
+<td>「我以为的语义对不对」</td>
+<td>「哪段代码是元凶」</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>volatile 到底会不会被优化</td>
+<td>十万行工程里哪几行导致崩溃</td>
+</tr>
+</tbody>
+</table></div>
+<p>共同要求：保留触发条件与构建选项（编译器版本、<code class="c">-O</code> 档、架构），否则结论无法复现、无法迁移。</p>
+<h3>合格实验代码的三条标准</h3>
+<ol>
+<li><strong>一眼看完</strong>：20 行上下，超过 50 行说明把两件事混在一个实验里了。</li>
+<li><strong>只测一件事</strong>：例子里 volatile 与非 volatile 两个分支，唯一变量就是「加不加 volatile」——要是顺带换了编译器版本，结论就废了。</li>
+<li><strong>输出可判定</strong>：打印 <code class="c">sizeof</code>/<code class="c">offsetof</code>/寄存器值/反汇编，让答案非黑即白。「感觉没优化」不是结论，<code class="c">ldr</code> 在不在循环里才是。</li>
+</ol>
+<h3>诚实口径：「未实跑」三个字值千金</h3>
+<p>实验结论的可信度完全取决于环境。编译器版本、<code class="c">-O</code> 档、目标架构、内核，任何一个变了结论都可能翻转（volatile 例子里 <code class="c">-O0</code> 下两个分支的行为根本没有差别）。所以本仓库笔记的口径是：</p>
 <ul>
-<li>与 8.1 最小复现同源：区别是这里验证「语义假设」，那里复现「已发生的 bug」；两者都要求保留触发条件与构建选项。</li>
-<li>实验代码要能一眼看完、只测一件事、输出可判定（打印 sizeof/offsetof/寄存器值/返回值），并明确标注「未实跑」还是「已在 Pi 5 实跑」——本仓库笔记一直按这个口径写。</li>
-<li>嵌入式价值：MMIO 位操作、宏展开（<code class="c">-g3</code> 的 <code class="c">macro expand</code>）、对齐与大小端、volatile 语义，都适合用最小程序验证，而不是翻手册猜。</li>
+<li>实跑了 → 写明「已在 Pi 5（gcc 14.2, -O2, aarch64）实跑」；</li>
+<li>没实跑 → 明确标「未实跑」，读者就知道这是按语义推导、上板前要复核。</li>
 </ul>
+<p>把推导当实测写进笔记，等于在知识库里埋假情报——以后照着做的人会在目标平台上付出远超 20 行的代价。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="3">
 <li><strong><code class="c">18.2</code> 的「简短实验代码」就是最小复现</strong>：对一个库函数语义不确定时，写 20 行独立程序验证，而不是在大工程里加日志反复猜。本模块 <a href="chapter-01.html#ch-1">1.3</a> 与 <a href="chapter-01.html#s-8-3">书 Ch8 <code class="c">8.3.1 分治法</code></a> 是同一个动作的两面。</li>
@@ -7391,21 +9138,55 @@ int main(void) { return 0; }
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>监控：回答「何时开始不对」</h3>
+<p>监控的职责边界一句话：<strong>它不定位 bug，它给排查划定起点</strong>。该盯的指标，按「能发现哪类问题」分：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>能抓到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p99/p999 延迟</td>
+<td>渐进回归、毛刺（例子里 14:03 的拐点）</td>
+</tr>
+<tr>
+<td>队列深度</td>
+<td>消费速度跟不上生产的背压</td>
+</tr>
+<tr>
+<td>错误计数</td>
+<td>突变 → 崩溃类；缓慢爬升 → 资源类</td>
+</tr>
+<tr>
+<td>内存水位</td>
+<td>Ch14 的慢性失血</td>
+</tr>
+<tr>
+<td>线程数</td>
+<td>线程泄漏（创建没 join）</td>
+</tr>
+<tr>
+<td>重启次数</td>
+<td>Ch17 的 CrashLoopBackOff</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么趋势比阈值重要：内存水位从 40% 爬到 80% 用了一周——固定阈值报警时只剩 20% 的余量；趋势对比（本周 vs 上周、本版本 vs 上版本）在 40%→45% 时就能看出斜率变了。<strong>阈值是事故通知，趋势是事故预报</strong>。</p>
+<h3>日志：结构化五件套与「可关」</h3>
+<p>日志的价值不是「出事后翻」，是让上面那条延迟曲线背后有东西可查。每条日志至少带五件：</p>
+<pre class="code" data-label="text"><code class="c">时间戳 | 线程/协程 ID | 单调序号 | build-id | 阶段号
+</code></pre>
 <ul>
-<li>指标：p99/p999 延迟、吞吐、错误计数、队列深度、内存水位、线程数、GC/重启次数；趋势比单点阈值更重要。</li>
-<li>日志：结构化（时间、线程/协程 ID、单调序号、build-id、阶段号），生产档只留错误级 + 指标，回放档才开全量（7.4）；日志锁/IO 会改时序，别用 printf 排查竞态。</li>
-<li>与 Ch13 对齐：崩溃签名、版本维度崩溃率、监控异常三者用同一个 build-id 与时间戳关联，才能从「指标异常」跳到「哪一行崩了」。</li>
+<li><strong>单调序号</strong>：多线程下时间戳同值不保证顺序，序号才能还原真实先后；</li>
+<li><strong>build-id</strong>：同一条日志在不同构建下语义可能不同，版本维度的前提；</li>
+<li><strong>阶段号</strong>：15.2 的协程切分点、长流程的中间态，全靠它重建逻辑调用链。</li>
 </ul>
-<h3>18.3.1 日志</h3>
-<ul>
-<li>官方目录给的定位：分级、结构化、可关。</li>
-<li>放进本篇的位置：它服务于 <code class="c">18.3 日志和监控</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
-<h3>18.3.2 监控</h3>
-<ul>
-<li>官方目录给的定位：指标与告警。</li>
-<li>放进本篇的位置：它服务于 <code class="c">18.3 日志和监控</code>，不另起一篇；读纸书时按这个编号找。</li>
-</ul>
+<p>「可关」不是可选项：生产档只留错误级 + 指标，回放档才开全量（7.4）。原因直白——日志的锁和 IO 会<strong>改变时序</strong>，用 <code class="c">printf</code> 排查竞态等于一边观测一边干扰现场；低延迟路径的规矩是无锁 ring buffer + 事后批量落盘 + 编译期开关。</p>
+<h3>三件套怎么对齐成一条链</h3>
+<p>监控异常（18.3）→ 崩溃报告（Ch13）→ 定位到行（Ch6/Ch11），这条链能走通的前提是三者用<strong>同一套坐标</strong>：build-id 定版本，时间戳定时刻。例子里的推理链「14:03:07 拐点 → 14:02:55 发布 v2.4.1 → 按 build-id 过滤慢查询 → 新加的 ORDER BY」，每一跳都靠坐标对齐。缺了 build-id，监控和报告就是两张对不上的地图。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="4">
 <li>
@@ -7488,11 +9269,28 @@ assert(n &gt; 0);      /* 断言只表达不变式；副作用放外面 */
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
+<h3>所有权：让「忘了释放」在结构上不可能发生</h3>
+<p>14.1 的 RAII 纪律在这里收口为编码规范级的三条：</p>
+<ol>
+<li>每次资源获取，当场回答「失败时谁回收」——答不上来的获取点不许合入。</li>
+<li>统一 <code class="c">goto cleanup</code> 单一出口，按获取逆序释放；新增分支的人想绕都绕不开。</li>
+<li>HFT 核心路径<strong>禁运行时 <code class="c">malloc</code></strong>：预分配池 + 定长 ring buffer。这一条的收益是双份——泄漏路径从设计上没了（无 malloc 就无 free 可漏），分配延迟的毛刺也没了（最坏情况延迟可预测，p99 才有意义）。</li>
+</ol>
+<h3>断言纪律：-DNDEBUG 删除的是整条语句</h3>
+<p>例子里 <code class="c">assert((n = write(fd, buf, len)) &gt; 0)</code> 的灾难链值得再看一遍机制：<code class="c">assert</code> 是宏，<code class="c">-DNDEBUG</code> 时展开为 <code class="c">((void)0)</code>——<strong>圆括号里的整个表达式一起消失</strong>，write 从来没发生过。这不是「断言失效」，是「代码消失」。所以规则只有一条：副作用放外面，断言里只写纯判断。</p>
+<pre class="code" data-label="C"><code class="c">int n = write(fd, buf, len);   /* 副作用独立成句 */
+assert(n &gt; 0);                 /* 断言只表达不变式 */
+</code></pre>
+<p>对照检查法：把代码里每个 <code class="c">assert(...)</code> 的括号内容拷出来问一句「它单独执行会不会改变世界」——会，就是定时炸弹（5.1 还有更多编译器利用 UB 的例子）。</p>
+<h3>并发设计：把竞态从设计里删掉</h3>
+<p>Ch7 教的是竞态怎么查，本节教的是怎么让它没有生存土壤，按代价从低到高：</p>
 <ul>
-<li>所有权：每次资源获取都能回答「失败时谁回收」，统一 <code class="c">goto cleanup</code> 单一出口（14.1）；核心路径禁运行时 <code class="c">malloc</code>，用预分配池 + 定长 ring buffer，同时消灭泄漏与分配毛刺。</li>
-<li>断言纪律：<code class="c">assert(expr)</code> 只表达不变式；<code class="c">assert(write(fd,...) &gt; 0)</code> 在 <code class="c">-DNDEBUG</code> 下<strong>真的不会写</strong>（5.1）。</li>
-<li>并发设计：固定锁顺序（7.5）、无锁结构、线程局部状态、消息传递，把竞态从设计里删掉；嵌入式再加显式对齐、volatile 与寄存器访问封装（Ch1/4.1）。</li>
+<li><strong>固定锁顺序</strong>（7.5）：全系统一张「锁获取顺序表」，破坏循环等待条件，死锁直接不存在；</li>
+<li><strong>线程局部状态</strong>：能不进共享区的数据就不进，<code class="c">__thread</code>/TLS 把「共享」这个前提拿掉；</li>
+<li><strong>消息传递代替共享内存</strong>：队列传所有权，而不是多线程盯同一块数据；</li>
+<li><strong>无锁结构</strong>：最后的选择，不是首选——正确性证明成本高，只放在被 profile 证明是热点的路径上。</li>
 </ul>
+<p>嵌入式侧再加三条：显式对齐（4.1）、<code class="c">volatile</code> 语义（18.2 的实验）、寄存器访问封装成宏/内联函数（Ch1）——裸机上「共享」的一方是中断和 DMA，竞态思维同样适用（15.4 的切分点）。</p>
 <h2>原「逐章笔记」要点归位</h2>
 <ol start="6">
 <li><strong><code class="c">18.4</code> 里最容易被忽略的一条：<code class="c">assert</code> 不能带副作用</strong>。<code class="c">-DNDEBUG</code> 会让整个 <code class="c">assert(expr)</code> 消失，<code class="c">assert(write(fd, ...) &gt; 0)</code> 在 Release 里就<strong>真的没写</strong>。这正是 <a href="#intro">书 Ch5 Debug vs Release</a> 和 <a href="https://github.com/cshonor/hft-embedded-linux-study/blob/main/symptom/chapter-02-crash/notes/07-debug-vs-release-build.md">2.7</a> 的现场。</li>
@@ -7554,11 +9352,30 @@ assert(n &gt; 0);      /* 断言只表达不变式；副作用放外面 */
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
 <h2>这个知识点拆开看</h2>
-<ul>
-<li>事前：编译告警清零 → ASan/UBSan/TSan 回放 → 历史行情/输入回放验证 p99 → 监控与风控告警可用 → 日志开关处于生产档。</li>
-<li>事后：Ch13 上报取现场 → Ch6/Ch11 读 core → Ch8 分治与保留历史 → 修复 → 回归用例 → 更新防线。</li>
-<li>两条贯穿全书的诚实口径：调试信息不进固件 .bin（1.1/6.1）；生产交易进程不 attach、不打断（16.3），只做旁路观测。</li>
-</ul>
+<h3>事前防线：五步盘前 Checklist</h3>
+<p>每一步对应前面一章的方法，全部过一遍才算「把 bug 挡在门外」：</p>
+<ol>
+<li><strong>编译告警清零</strong>（18.1）：<code class="c">-Wall -Wextra -Werror</code>，新代码零告警。</li>
+<li><strong>ASan/UBSan/TSan 回放</strong>（Ch3/Ch7/Ch10）：CI 固定项，跑历史输入全量回归。</li>
+<li><strong>回放验证 p99</strong>（12.3/14.2）：性能行为也是正确性的一部分，延迟曲线对比上一版本。</li>
+<li><strong>监控与风控告警可用</strong>（18.3）：告警通道本身先测试——防线挂了没人知道，等于没有。</li>
+<li><strong>日志开关处于生产档</strong>（18.3）：错误级 + 指标，全量只留在回放环境。</li>
+</ol>
+<h3>事后流程：从报警到补门</h3>
+<pre class="code" data-label="text"><code class="c">监控告警（18.3）
+ → Ch13 上报链取现场（core + build-id + 触发输入）
+ → Ch6/Ch11 读 core（maps、水平/垂直搜索）
+ → Ch8 分治定位 + 保留历史
+ → 修复
+ → 回归用例进 CI（先红后绿）
+ → 更新防线（编码规范/checklist 加一条）
+</code></pre>
+<p>例子里的 UAF 走的就是这条路。注意最后两步才是「修完」的定义：<strong>没有回归用例的修复是赊账，没有防线更新的事故是浪费</strong>——同一个洞，下一行代码还会掉进去。</p>
+<h3>两条贯穿全书的诚实口径</h3>
+<ol>
+<li><strong>调试信息不进固件 .bin</strong>（1.1/6.1）：debug 段不占 FLASH，符号和镜像分开归档，靠 build-id 配对。嵌入式量产的第一课。</li>
+<li><strong>生产交易进程不 attach、不打断</strong>（16.3）：停顿即事故。生产只有旁路观测（日志、监控、eBPF），交互式调试只属于回放/测试环境。</li>
+</ol>
 <h2>坑点速查</h2>
 <div class="tbl-wrap"><table>
 <thead>
