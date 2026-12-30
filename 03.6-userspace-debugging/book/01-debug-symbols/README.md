@@ -71,17 +71,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| `-g0` / `-g1` / `-g2` / `-g3` 的**等级差异** | 书 1.1 讲 DWARF 格式，不讲编译选项分级。[2.1](../../symptom/chapter-02-crash/notes/01-gdb-intro-build.md) 引 GCC《Debugging Options》官方逐字原文，并纠正两处常见错记 |
-| `-g3` 下宏在 gdb 里的行为 | `info macro` / `macro expand` / 表达式里自动展开宏 / 宏作用域按当前栈帧源码行，配 GDB 官方 *C Preprocessor Macros* 章 |
-| 多个 `-g*` 选项不叠加、`-ggdb3` 才是「GDB 格式 + level 3」 | 同上，易混 5 组逐条辨误 |
-| 嵌入式 Flash 口径 | `.debug_*` 不带 `SHF_ALLOC`，`objcopy -O binary` 产出的 `.bin` 里没有它，**调试信息不占固件 Flash/RAM**，变大的是主机 ELF / CI 归档 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - 交易进程的线上二进制常是 `-O2` 且剥离符号的；出事后靠**单独的 debug 文件**（`objcopy --only-keep-debug` + `.gnu_debuglink`）配合 core 做后期分析，正对应书 `1.4.4 后期分析`。

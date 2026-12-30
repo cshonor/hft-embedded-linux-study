@@ -66,18 +66,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **TSan / Helgrind** | 书 `7.3` 用 gdb 手工调；[4.3](../../symptom/chapter-04-concurrency/notes/03-threadsanitizer.md) 给编译器插桩报告 |
-| **确定性可复现的 demo** | `c4_1_data_race.c` 裸自增、`c4_2_deadlock.c` AB-BA + 看门狗自证 |
-| **rr 逆向调试的实战口径** | [4.2](../../symptom/chapter-04-concurrency/notes/02-rr-reversible-debugging.md)（书 `8.4.1` 只给概念） |
-| **零起点入口** | `4.0′` 从「退出码 0 但结果错」讲起 |
-| HFT 场景 | 错单、盘前 TSan 防线、`g_running` 布尔标志也要 `atomic_int` 的实测 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **错单往往来自竞态不是逻辑错**：两个线程同时改订单状态，最终值取决于谁后写。这类 bug 不崩、不报错、只是钱不对，最危险。

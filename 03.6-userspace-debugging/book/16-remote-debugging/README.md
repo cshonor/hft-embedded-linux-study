@@ -52,19 +52,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **`gdb-multiarch` / 架构匹配** | 书 `16.1` 只给流程；本模块点明 x86 gdb 连 aarch64 会寄存器解错 |
-| **`sysroot` / `solib-search-path`** | 断不进 libc 的根因与配置，书未展开 |
-| **Pi 5 真实平台参数** | hostname / IP / AArch64 / NOPASSWD sudo，见 [4.3 实测 gdb](../../../01.7-platform-toolchain/04-linux-gnu/4.3-实测gdb.md) |
-| **`ptrace` 权限 / seccomp / Yama** | [5.4 attach 篇](../../symptom/chapter-05-behavior/notes/04-attach-running-process.md) 与 [Ch17](../17-containers/README.md) |
-| **`continue` 语义、静态链接规避** | 上板实操经验，书 2 页装不下 |
-| **与 KGDB 的边界** | [05.6 Ch11](../../../05.6-kernel-debugging/chapter-11-kgdb/) |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **嵌入式板端**：Pi 5 有网络、有 NOPASSWD sudo，是本仓库 eBPF / 用户态调试的实战平台；`gdbserver` 是「板子不方便装整套 gdb + 源码」时的标准解法。注意 Pi 5 内核 `DEBUG_INFO_NONE=y` 缺 BTF 影响的是 **CO-RE / eBPF**，不影响用户态 gdbserver。

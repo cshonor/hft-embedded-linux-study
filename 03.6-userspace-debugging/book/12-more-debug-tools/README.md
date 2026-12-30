@@ -65,19 +65,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **ltrace 系统化** | 书只讲 strace；[5.3](../../symptom/chapter-05-behavior/notes/03-ltrace-library-calls.md) 讲 PLT/GOT 拦截与三份可跑 demo |
-| **attach 运行中进程**（`-p` / `ptrace` 权限 / fork 跟随） | [5.4](../../symptom/chapter-05-behavior/notes/04-attach-running-process.md) |
-| **火焰图、自写采样器实测** | 书 `12.3` 约 1 页；[6.2](../../symptom/chapter-06-performance/notes/02-flamegraph.md) 与 `c6_2_self_sampler.c`（`slow_sqrt` 占 87.8% 热点表） |
-| **访存顺序 11.2× 差距** | `c6_1_cache_miss.c` 实测 |
-| **零起点入口** | `5.0′` / `6.0′` 两篇解剖课 |
-| 命令权威 | strace / perf / rr 官方手册，书教思路不列全命令 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **「多余 syscall」在低延迟里是钱**：一次本可避免的 `gettimeofday` / `read` 就是几百纳秒；strace `-c` 统计能直接把这类浪费揪出来，配合 `vdso` / 批量读取优化。

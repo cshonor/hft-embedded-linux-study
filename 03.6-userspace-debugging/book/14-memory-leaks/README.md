@@ -57,19 +57,6 @@ Ch3 讲「把别人的内存写坏」（硬破坏），这一章讲「自己申�
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **LSan / `detect_leaks` 的 CI 用法** | 书 `14.3` 未提 LSan；本模块 Ch3 的 ASan 篇给出旗标与报告口径 |
-| **valgrind 四类 `lost` 的中文逐行解释** | [3.1](../../symptom/chapter-03-memory/notes/01-valgrind-memcheck.md)，书只给概念 |
-| **UBSan 不管泄漏、TSan 不管内存** | [3.3 UBSan](../../symptom/chapter-03-memory/notes/03-undefinedbehaviorsanitizer.md)、[4.3 TSan](../../symptom/chapter-04-concurrency/notes/03-threadsanitizer.md) 的三工具选型速记表 |
-| **`free` 后 RSS 不降的 glibc arena 解释** | 书 `14.2` 未展开；本模块在 Ch2 堆数据结构里解释 ptmalloc 的 `M_MMAP_THRESHOLD` / arena 不归还 |
-| **massif 堆剖析 / `smaps_rollup` 采样** | 书用自研思路，本模块给出 Linux 现成观测点 |
-| **纯 C 的 RAII 替代写法** | `goto cleanup` + `__attribute__((cleanup))` + 所有权注释，书以 C++ 为主 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **嵌入式长跑设备最怕小泄漏**：一小时漏 4 KB，看着没事，跑三个月就是 8 MB+，在没有 swap 的板子上直接 OOM 重启。这类问题在本地跑 10 分钟测不出来，必须靠「按分配点聚合 + 加速压测」外推。

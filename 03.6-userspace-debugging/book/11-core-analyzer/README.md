@@ -56,17 +56,6 @@ Core Analyzer 是作者自研的工具，把这些查询做成命令。对多数
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| Core Analyzer 是作者自研工具，**不是通用标准** | 本模块用 gdb `find` / `x/` + valgrind 达成同类查询，避免绑定单一工具 |
-| 扫描范围怎么定 | [Ch6](../06-process-image/README.md) 的 `/proc/<pid>/maps` 与 `info proc mappings` |
-| 零起点 core 读法 | [2.0′ 第一次段错误](../../symptom/chapter-02-crash/notes/00a-first-segfault.md) → [2.5](../../symptom/chapter-02-crash/notes/05-load-core-backtrace.md) 一条链 |
-| 现代工具（ASan / LSan）替代堆遍历 | [Ch10](../10-memory-debug-tools/README.md) · [Ch14 内存泄漏](../14-memory-leaks/README.md) |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **线上大 core 的水平搜索很贵**：几十 GB 的 core 扫一遍指针值耗时可观，实践里先按 `maps` 缩小到堆区 / 全局区，再查关键地址。

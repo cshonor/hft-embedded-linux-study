@@ -56,18 +56,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **本地 core 的完整配置链** | 书直接假定报告已经生成；[2.4](../../symptom/chapter-02-crash/notes/04-core-dump-config.md) 补 `ulimit` / `core_pattern` / `systemd-coredump` 逐项实测口径 |
-| **`core_pattern` 管道 = 本地调试接上报的开关** | 本模块点明这层衔接，书里三层架构没有落到 Linux 具体机制 |
-| **调试段分离 / build-id / 符号服务器** | [4.4 ELF 与 DWARF](../../../01.7-platform-toolchain/04-linux-gnu/4.4-ELF与DWARF.md) 讲清 `.debug_*` 不带 `SHF_ALLOC`，`objcopy -O binary` 不进固件 |
-| **async-signal-safe 的硬约束** | 书没强调；这是自己写崩溃处理器最容易翻车的地方 |
-| **嵌入式现场约束** | 板子常没有网络 / 没有写 flash 的余量，通常用「少量日志 + 复位前写一小段 RAM/备份寄存器」代替完整上报 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **量产嵌入式设备**：现场没有串口、没有 gdbserver、OTA 前也拿不回设备，崩溃上报几乎是唯一手段；但板端带宽与 flash 有限，通常只上报栈顶若干帧 + build-id，符号化放在服务器。

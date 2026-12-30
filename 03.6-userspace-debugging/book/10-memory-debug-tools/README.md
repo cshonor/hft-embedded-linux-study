@@ -57,18 +57,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **valgrind memcheck** | 书 `10.1–10.3` 未系统讲；[3.1](../../symptom/chapter-03-memory/notes/01-valgrind-memcheck.md) + `c3_1_mem_bugs.c` 实测 |
-| **UBSan** | 书无专章；[3.3](../../symptom/chapter-03-memory/notes/03-undefinedbehaviorsanitizer.md) 四种 UB 实测（`1<<40` 得 256） |
-| **`-O1` 把 UAF 优化掉**的诚实标注 | [Ch3 README](../../symptom/chapter-03-memory/) |
-| **LLVM 官方旗标 / 报告格式** | 书 2024 年出版，仍以 [LLVM ASan 文档](https://clang.llvm.org/docs/AddressSanitizer.html) 为准 |
-| HFT 盘前防线 | [Ch18](../18-avoid-debugging/README.md) 把「工具跑一遍」制度化 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **盘前全量跑 sanitizer 是低成本高收益**：把 ASan + UBSan + TSan 各跑一遍构建，几分钟就能拦掉一类会让盘中静默出错的 bug。这比事后从 core 反推便宜得多。

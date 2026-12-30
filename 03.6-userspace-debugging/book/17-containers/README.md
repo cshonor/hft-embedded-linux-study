@@ -60,19 +60,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **`--cap-add=SYS_PTRACE --security-opt seccomp=unconfined` 具体口径** | 书 `17.3` 只说「容器里调试有差异」；本模块给出放行命令与根因 |
-| **`nsenter` / `kubectl debug` / `docker cp` 三种送工具方式** | 书未展开 distroless 场景 |
-| **cgroup v2 `memory.events` 的 `oom_kill`** | 「无故被杀」的判定证据，书两个故事侧重 K8s 事件 |
-| **`core_pattern` 是宿主全局 sysctl** | 本模块点明，避免读者在容器里白改 |
-| **「不要在 baseline 容器里装工具」的工程纪律** | 见下节，与仓库评测主线直接相关 |
-| **eBPF 无侵入观测替代 ptrace** | [06.7](../../../06.7-bpf-observability/) |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **嵌入式**：板子一般跑裸机或精简 Linux，不跑 K8s；这一章的隔离概念主要用于「开发/复现环境」，不是板端调试。

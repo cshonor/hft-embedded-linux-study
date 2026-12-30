@@ -78,17 +78,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| core 生成的**系统配置**（`core_pattern` 管道、`systemd-coredump`） | 书讲格式不讲怎么让系统吐出 core；[2.4](../../symptom/chapter-02-crash/notes/04-core-dump-config.md) 给完整配置 |
-| 「调试信息不占固件 Flash」辨误 | [4.4 ELF 与 DWARF](../../../01.7-platform-toolchain/04-linux-gnu/4.4-ELF与DWARF.md)（`.debug_*` 无 `SHF_ALLOC`） |
-| strace / ltrace 的**系统化五篇** | 书 `6.3.5`–`6.3.9` 讲拦截原理，不给工具化流程；Ch5 五篇 + 3 份 demo |
-| AArch64 / Pi 5 远程 gdbserver | [Ch16 远程调试](../16-remote-debugging/README.md) 与 [4.3 实测 gdb](../../../01.7-platform-toolchain/04-linux-gnu/4.3-实测gdb.md) |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **线上崩溃不留 core 等于没现场**：交易进程常设 `RLIMIT_CORE=0` 或 core 太大被裁，出事后只能靠日志猜。正确做法是 core 走 `core_pattern` 管道到专用存储，并保留同次构建的带符号 ELF。

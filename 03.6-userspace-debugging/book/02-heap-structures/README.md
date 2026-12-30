@@ -59,17 +59,6 @@
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| **valgrind memcheck** | 书 Ch10 讲 `MALLOC_CHECK_` / ASan / AccuTrak，未系统讲 valgrind；[3.1](../../symptom/chapter-03-memory/notes/01-valgrind-memcheck.md) + `c3_1_mem_bugs.c` 实测 |
-| **ASan 的 redzone / shadow memory 模型** | 书 `10.2` 只给用法；[3.0′](../../symptom/chapter-03-memory/notes/00-first-asan-report.md) 逐行拆报告四段式 |
-| **`-O1` 会把 UAF 优化掉** | [Ch3 内存 README](../../symptom/chapter-03-memory/) 实测：case 3 在 `-O1` 下 exit 0、零报告，说明「没报错」不等于「没 bug」 |
-| 零起点入口 | 书预设「有 C/C++ 基础」；[3.0′](../../symptom/chapter-03-memory/notes/00-first-asan-report.md) 从退出码 0 的越界讲起 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **低延迟交易系统常不用默认 ptmalloc**：改用内存池 / 定长对象池 / jemalloc / TCMalloc，减少锁竞争与分配抖动。书 `2.1.2 TCMalloc`、`2.1.3 多个堆`正好解释这类选型的动机。

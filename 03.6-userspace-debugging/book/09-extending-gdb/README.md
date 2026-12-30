@@ -57,17 +57,6 @@ gdb 自带的 `print` 对简单类型够用，但遇到 `std::vector`、链表�
 
 ---
 
-## 书里没讲、本模块补了什么
-
-| 缺口 | 补位 |
-|------|------|
-| 本模块目前**没写 GDB 脚本实战** | 标「进阶待补」，不冒充有实操 |
-| 命令权威 | [《Debugging with GDB》官方手册](https://sourceware.org/gdb/current/onlinedocs/gdb.html/) 的 Python API 章 |
-| `-g3` 宏与脚本配合 | [2.1](../../symptom/chapter-02-crash/notes/01-gdb-intro-build.md) 的 `-ex "info macro ..."` 批处理写法 |
-| AArch64 / sysroot 设置 | [Ch16](../16-remote-debugging/README.md) 与 05.6 KGDB 连接 |
-
----
-
 ## HFT / 嵌入式关联（章级）
 
 - **core 自动分类**：线上每天几百个 core，用 `gdb -batch -x classify.gdb` 批量提取「崩在哪个模块、`bt` 首帧、`errno`」，再聚合统计——这是 `9.1.6` 的直接工业用法。
