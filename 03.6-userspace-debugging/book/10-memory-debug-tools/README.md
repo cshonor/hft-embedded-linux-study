@@ -1,8 +1,6 @@
 # 第 10 章 内存调试工具（书 p207–235）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 9 章](../09-extending-gdb/README.md) · [book/ 索引](../README.md) · [第 11 章](../11-core-analyzer/README.md) →
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-03-memory](../../symptom/chapter-03-memory/)
 > **本章规模**：6 个二级小节 → 6 篇笔记；0 个三级小节收进所属篇内 `###`。
 
 ---

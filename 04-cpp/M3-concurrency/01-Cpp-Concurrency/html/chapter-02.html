@@ -340,12 +340,17 @@ t.join();              // 等待完成
 <h3>RAII 守卫</h3>
 <pre class="code" data-label="cpp"><code class="c">class joining_thread {
     std::thread t;
-public: ~joining_thread() { if(t.joinable()) t.join(); }
+public:
+    explicit joining_thread(std::thread th) : t(std::move(th)) {}
+    joining_thread(joining_thread&amp;&amp;) = default;   // 有析构就必须显式要回移动，否则塞不进容器
+    ~joining_thread() { if (t.joinable()) t.join(); }
 };
 </code></pre>
-<p>保证所有路径（含异常）都安全收尾。</p>
+<p>保证所有路径（含异常）都安全收尾。两个必写点：<strong>析构里先判 <code class="c">joinable()</code></strong>（空线程裸 <code class="c">join</code> 会 terminate），
+<strong>移动要显式 <code class="c">= default</code></strong>（详见 <a href="chapter-11.html#s-04">2.4</a> 的错误 4/5 与实测记录）。</p>
 <h3>硬件并发数</h3>
-<p><code class="c">std::thread::hardware_concurrency()</code> 返回硬件线程数——决定线程池大小的参考。</p>
+<p><code class="c">std::thread::hardware_concurrency()</code> 返回硬件线程数——决定线程池大小的参考，但只是<strong>hint</strong>：
+可能返回 0、看不见容器配额/CPU 亲和性、异构核（P 核 + E 核）一起数（M1 实测详见 <a href="chapter-11.html#s-05">2.5</a>）。</p>
 <h2>HFT 关联</h2>
 <ul>
 <li><strong>固定线程 + 绑核</strong>：HFT 不在热路径创建/销毁线程（开销 + 抖动），而是启动时建固定线程池 + <code class="c">pthread_setaffinity</code> 绑核，消除调度抖动。</li>
@@ -415,8 +420,11 @@ error: member reference base type 'std::thread (Functor (*)())' is not a structu
 <p>换个角度看你本来的意图：<code class="c">std::thread t(...)</code> 你想写的是<strong>定义一个对象 <code class="c">t</code>、调它的构造函数</strong>
 （构造即启动——构造函数执行 = 线程起跑，没有"建好再 start"两步）；
 编译器却读成了「声明一个名叫 <code class="c">t</code> 的函数」——<code class="c">t</code> 连对象都不是。
-注意歧义<strong>只在实参写成 <code class="c">类型名()</code> 时存在</strong>：lambda 写法 <code class="c">t([]{...})</code> 以 <code class="c">[</code> 开头，
-语法上不可能是声明，小括号也安全；统一用 <code class="c">{}</code> 是养成习惯后免疫一切形式。</p>
+注意歧义<strong>不止</strong>出在实参写成 <code class="c">类型名()</code> 时：只要括号内整体能读成「类型 + 声明符」就中招。
+<code class="c">Functor()</code> 是"类型名 + 空声明符"；<code class="c">std::thread(func)</code> 是"类型名 + 括号化声明符 <code class="c">(func)</code>"，
+<strong>有名字也照样是声明</strong>（实测与修法见 <a href="chapter-11.html#s-04">2.4 错误 4</a>）。
+lambda 写法 <code class="c">t([]{...})</code> 以 <code class="c">[</code> 开头，语法上不可能是声明，小括号才安全；
+统一用 <code class="c">{}</code> 是养成习惯后免疫一切形式。</p>
 <p>修法两种：多套一层括号 <code class="c">t((Functor()))</code>（参数位置不再是合法声明形式），
 或直接用 <code class="c">{}</code>——<strong><code class="c">{}</code> 语法上不能声明函数，必然是构造对象</strong>，本节例程统一用 <code class="c">{}</code> 的原因。
 lambda 以 <code class="c">[</code> 开头没有歧义，小括号也安全，但统一 <code class="c">{}</code> 养成习惯可免疫。
@@ -1585,6 +1593,24 @@ t3 = joining_thread([] { another_task(); });
 
 // 所有方式：析构时自动 join，异常路径也安全
 </code></pre>
+<blockquote>
+<p><strong>方式 3 有前提（2026-11-11 实测）</strong>：<code class="c">operator=(joining_thread&amp;&amp;) = default</code> 落到成员上就是
+<code class="c">std::thread</code> 的移动赋值，而它的契约是「目标<strong>还 joinable</strong> → 直接 <code class="c">terminate()</code>」。
+所以 <code class="c">t3 = ...</code> 只对<strong>空壳</strong>成立；拿一个线程已经在跑的守卫去接新线程 = 进程当场死：</p>
+<p><code class="c">a 里已有活线程，现在对 a 做移动赋值…
+  线程 1 干活
+  线程 2 干活
+退出码=134        ← libc++abi: terminating</code></p>
+<p>要支持"覆盖已有线程"，移动赋值得手写（先收旧的、再接新的）：</p>
+<p><code class="c">cpp
+joining_thread&amp; operator=(joining_thread&amp;&amp; o) noexcept {
+    if (this != &amp;o) {
+        if (t.joinable()) t.join();   // 先收自己的（会阻塞到旧线程结束，这是语义不是 bug）
+        t = std::move(o.t);           // 此刻目标已非 joinable，安全
+    }
+    return *this;
+}</code></p>
+</blockquote>
 <h3>C++20 std::jthread</h3>
 <pre class="code" data-label="cpp"><code class="c">// C++20：标准化的 joining_thread + 协作式中断
 #include &lt;stop_token&gt;
@@ -1613,7 +1639,7 @@ public:
     // 没有 delete 拷贝构造！
 };
 
-bad_guard g1(std::thread(func));
+bad_guard g1{std::thread(func)};   // 花括号：别再写成 (std::thread(func))，那是函数声明，见错误 4
 bad_guard g2 = g1;  // 拷贝！
 // g1 和 g2 析构时都尝试 join 同一线程 → 第二个 join 是 UB
 </code></pre>
@@ -1648,6 +1674,45 @@ std::jthread t([](std::stop_token st) {
 });
 </code></pre>
 <p><strong>修复</strong>：在循环条件检查 <code class="c">stop_requested()</code>，或用 <code class="c">stop_callback</code> 注册回调来打断阻塞。</p>
+<h3>错误 4：<code class="c">scoped_thread t(std::thread(func));</code> —— 一个对象都没造出来</h3>
+<p>某课程幻灯片的"使用"示例就长这样，把守卫类写成 <code class="c">scoped_thread</code>：</p>
+<pre class="code" data-label="cpp"><code class="c">class scoped_thread {
+    std::thread t;
+public:
+    explicit scoped_thread(std::thread t_) : t(std::move(t_)) {}
+    ~scoped_thread() { t.join(); }
+};
+
+scoped_thread t(std::thread(func));    // ← 这行不是&quot;用临时 std::thread 构造 t&quot;
+</code></pre>
+<p>编译器把它读成<strong>函数声明</strong>：实参位置 <code class="c">std::thread(func)</code> 里的 <code class="c">(func)</code> 是合法的
+<strong>括号化声明符</strong>，整段等价于</p>
+<pre class="code" data-label="cpp"><code class="c">scoped_thread t(std::thread func);   // t = 形参 std::thread、返回 scoped_thread 的函数
+</code></pre>
+<p>——<strong>没有对象、没有线程、也没有 join</strong>，一行注释都不报。</p>
+<p>clang 23.1 实测（给构造函数加计数器，正常应为 1）：</p>
+<pre class="code" data-label="code"><code class="c">mvp.cpp:17:20: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]
+   17 |     scoped_thread t(std::thread(func));
+      |                    ^~~~~~~~~~~~~~~~~~~
+ctor_count = 0（0 = 这行根本没构造对象）
+</code></pre>
+<p><strong>这比 <a href="chapter-11.html#s-01">2.1</a> 的 <code class="c">std::thread t(Functor())</code> 更隐蔽</strong>：那次括号里只有
+类型名，这次括号里<strong>有名字</strong>（<code class="c">func</code>），看着完全像实参——恰恰因为有名字，
+<code class="c">std::thread (func)</code> 才更像一条合法的参数声明。</p>
+<p><strong>修复</strong>：<code class="c">scoped_thread t{std::thread(func)};</code>（<code class="c">{}</code> 在语法上不可能是函数声明），
+或双括号 <code class="c">t((std::thread(func)))</code>。</p>
+<h3>错误 5：加了析构函数，这个守卫就"不能移动"了</h3>
+<p>幻灯片标题写的是"移动语义与所有权"，但上面那个类实测：</p>
+<pre class="code" data-label="code"><code class="c">is_copy_constructible = 0
+is_move_constructible = 0
+is_move_assignable    = 0
+</code></pre>
+<p>构造函数里 <code class="c">std::move</code> 只解决了"把 thread 挪进来"，<strong>类本身一动都不能动</strong>。
+原因不是 <code class="c">std::thread</code> 不可移动（它只移不拷），而是
+<strong>声明了析构函数 → 隐式移动构造/移动赋值不再生成</strong>
+（生成规则表见 <a href="https://github.com/cshonor/hft-embedded-linux-study/blob/main/M0-entry-syntax/01-C++Primer/ch13-copy-control/13.5-五个特殊成员函数与可移动性.md">13.5 五个特殊成员函数</a> §二）。
+后果很实在：工厂函数返回不了它、<code class="c">std::vector</code> 塞不进它、<code class="c">std::move</code> 也救不回来。</p>
+<p><strong>修复</strong>：<code class="c">= default</code> 显式要回移动（拷贝仍 <code class="c">= delete</code>）；移动赋值要手写，见上面"方式 3"。</p>
 <h2>守卫能安全工作的两个前提</h2>
 <h3>前提 1：空线程不能 join —— 永远先 <code class="c">joinable()</code></h3>
 <p><code class="c">std::thread</code> 默认构造出来是<strong>空线程</strong>，只占了位置、没有线程在跑：</p>
@@ -1674,6 +1739,134 @@ public:
 </ul>
 <p>一正一反：<code class="c">join()</code> 是唯一能把"线程活着"严格包进"数据活着"之内的操作——<code class="c">detach</code> 撒手后这层咬合就断了（见 <a href="chapter-11.html#s-01">2.1 线程生命周期</a> 的错误 2 与实验 2 双平台实测）。这也是 <code class="c">jthread</code> 析构同样选择 request_stop + join 的原因：<strong>用确定性换等待</strong>。</p>
 <p><strong>多线程扩展</strong>：数量运行时决定就装容器——<code class="c">std::vector&lt;std::thread&gt;</code>（thread 只能 move，用 <code class="c">emplace_back</code> 造进去），析构里循环 join 全部。原则不变：谁拥有线程谁负责了结，跟数量无关。完整形态（任务队列 + 停止标志）见 <a href="chapter-11.html#s-01">9.1 线程池</a>。</p>
+<h2>实测记录：把一张幻灯片上的 <code class="c">scoped_thread</code> 逐条打坏（2026-11-11，macOS arm64 / clang 23.1 / libc++）</h2>
+<p>起因是课程幻灯片的这一段（本体 + 用法）：</p>
+<pre class="code" data-label="cpp"><code class="c">class scoped_thread {
+    std::thread t;
+public:
+    explicit scoped_thread(std::thread t_) : t(std::move(t_)) {}
+    ~scoped_thread() { t.join(); }      // 析构时自动 join
+};
+
+scoped_thread t(std::thread(func));     // 离开作用域自动回收
+</code></pre>
+<p>四条断言，全部真跑：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>断言</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>那行"用法"根本没构造对象</td>
+<td><code class="c">-Wvexing-parse</code> 警告 + 构造计数器 <code class="c">ctor_count = 0</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>非 joinable 时析构无条件 join</td>
+<td><code class="c">terminate</code>，退出码 <strong>134</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>类不可拷贝也不可移动（却在讲移动语义）</td>
+<td>三个 trait 全 <strong>0</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>默认移动赋值吃掉正在跑的线程</td>
+<td>目标 joinable → <code class="c">terminate</code>，退出码 <strong>134</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>第 2 条的原文（传入 <code class="c">std::thread empty;</code> 后出作用域）：</p>
+<pre class="code" data-label="code"><code class="c">构造完成，马上离开作用域…
+libc++abi: terminating due to uncaught exception of type std::__1::system_error:
+    thread::join failed: Invalid argument
+退出码=134
+</code></pre>
+<p>析构函数隐式 <code class="c">noexcept</code>，异常出不去 → <code class="c">std::terminate</code>。所以"一律
+<code class="c">if (t.joinable()) t.join();</code>"不是风格偏好，是<strong>不写就会在某个空线程路径上猝死</strong>。</p>
+<h3>三版对照</h3>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>幻灯片 <code class="c">scoped_thread</code></th>
+<th>原书 <code class="c">scoped_thread</code>（Williams §2.1.3）</th>
+<th>本节 <code class="c">joining_thread</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非 joinable 怎么处理</td>
+<td>析构裸 <code class="c">join()</code> → terminate</td>
+<td><strong>构造时</strong>检查，<code class="c">throw std::logic_error("No thread")</code></td>
+<td>析构 <code class="c">if (joinable())</code></td>
+</tr>
+<tr>
+<td>空构造</td>
+<td>无</td>
+<td>无</td>
+<td><code class="c">= default</code></td>
+</tr>
+<tr>
+<td>直接接可调用体</td>
+<td>无（必须先造 <code class="c">std::thread</code>）</td>
+<td>无</td>
+<td>变参构造 <code class="c">template&lt;F, Args...&gt;</code></td>
+</tr>
+<tr>
+<td>移动构造</td>
+<td><strong>没有</strong>（被析构连坐）</td>
+<td>拷贝 <code class="c">= delete</code>，移动未写</td>
+<td><code class="c">= default</code></td>
+</tr>
+<tr>
+<td>移动赋值</td>
+<td>无</td>
+<td>未写</td>
+<td><code class="c">= default</code>（目标 joinable 会 terminate，见"方式 3"）</td>
+</tr>
+<tr>
+<td><code class="c">join()</code> / <code class="c">detach()</code> / <code class="c">joinable()</code></td>
+<td>无</td>
+<td>无</td>
+<td>有</td>
+</tr>
+</tbody>
+</table></div>
+<p>取舍很清楚：<strong>要"错就早死"用原书版</strong>（问题暴露在创建点）；<strong>要能空构造、能进容器用本节版</strong>；
+幻灯片那版两头不靠——既移动不了，又在析构期才炸。</p>
+<h3>修正版（跑通，退出码 0）</h3>
+<pre class="code" data-label="cpp"><code class="c">class scoped_thread {
+    std::thread t;
+public:
+    explicit scoped_thread(std::thread t_) noexcept : t(std::move(t_)) {}
+    ~scoped_thread() { if (t.joinable()) t.join(); }
+
+    scoped_thread(const scoped_thread&amp;)            = delete;
+    scoped_thread&amp; operator=(const scoped_thread&amp;) = delete;
+    scoped_thread(scoped_thread&amp;&amp;) noexcept = default;
+    scoped_thread&amp; operator=(scoped_thread&amp;&amp; o) noexcept {
+        if (this != &amp;o) {
+            if (t.joinable()) t.join();   // 先收自己的
+            t = std::move(o.t);
+        }
+        return *this;
+    }
+};
+</code></pre>
+<p>实测覆盖：花括号正常构造、传入空 <code class="c">std::thread</code>（不炸）、工厂返回后移动构造、
+<code class="c">vector::push_back</code> 移动入容器——1/2/3/4 号线程全部打印并 join，退出码 0。</p>
+<blockquote>
+<p>一句话收尾：<strong>C++20 起不要手写这个类</strong>，<code class="c">std::jthread</code> 析构就是
+<code class="c">request_stop() + join()</code>；留在 C++11/17 才需要这三件套——
+<code class="c">joinable()</code> 判断、<code class="c">noexcept</code> 移动、拷贝 <code class="c">= delete</code>。</p>
+</blockquote>
 <h2>和 C 的区别</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1782,6 +1975,37 @@ Task task;
 <p>HFT 通常自建退出流程：发停止信号→等超时→记录未完成的线程→强制退出。</p>
 <p>复习：jthread 适合"正常退出"场景。HFT 需要更健壮的异常退出机制。</p>
 </details>
+<h3>Q5: 下面两行，哪一行真的启动了线程？</h3>
+<pre class="code" data-label="cpp"><code class="c">scoped_thread a(std::thread(func));   // ①
+scoped_thread b{std::thread(func)};   // ②
+</code></pre>
+<details>
+<summary>答案与复习指引</summary>
+<p><strong>只有 ②</strong>。① 是 most vexing parse：<code class="c">(std::thread(func))</code> 被读成参数声明
+<code class="c">std::thread func</code>，<code class="c">a</code> 是函数声明——一个对象都不存在，<code class="c">func</code> 永远不会跑。</p>
+<p>判据不是"括号里有没有名字"：<code class="c">std::thread(func)</code> 里的 <code class="c">(func)</code> 本身就是合法的括号化声明符，
+所以带名字也照样中招。<strong>统一用 <code class="c">{}</code></strong> 才是免疫写法。</p>
+<p>复习：错误 4 的实测（<code class="c">-Wvexing-parse</code> + <code class="c">ctor_count = 0</code>）。</p>
+</details>
+<h3>Q6: 为什么这个守卫塞不进 <code class="c">vector</code>？</h3>
+<pre class="code" data-label="cpp"><code class="c">std::vector&lt;scoped_thread&gt; v;
+v.push_back(scoped_thread{std::thread(func)});   // 编译失败
+</code></pre>
+<details>
+<summary>答案与复习指引</summary>
+<p>因为类<strong>不可移动</strong>：<code class="c">std::thread</code> 成员让它不可拷贝，而<strong>用户声明的析构函数</strong>让隐式
+移动构造/移动赋值都不生成（13.5 §二），于是 <code class="c">push_back</code> 的移动重载也没得用。</p>
+<p>报错原文（clang 23.1 / libc++）：</p>
+<pre class="code" data-label="code"><code class="c">error: call to implicitly-deleted copy constructor of 'scoped_thread'
+    ::new ((void*)__p) _Up(std::forward&lt;_Args&gt;(__args)...);
+</code></pre>
+<p>注意它骂的是<strong>拷贝构造</strong>：没有移动构造时，<code class="c">push_back(T&amp;&amp;)</code> 退而求其次用拷贝，
+而拷贝早被 <code class="c">std::thread</code> 成员删掉了——"说 copy 不说 move"是这类报错最常见的迷惑点。</p>
+<p>修复：<code class="c">scoped_thread(scoped_thread&amp;&amp;) noexcept = default;</code> 显式要回移动，
+移动赋值要手写（先 <code class="c">if (joinable()) join()</code> 收掉旧的再接管），否则默认版本在
+目标还活着时会走 <code class="c">std::thread::operator=</code> 的 terminate 分支。</p>
+<p>复习：错误 5 + "方式 3 有前提"那段实测（退出码 134）。</p>
+</details>
 <hr />
 <h2>参考与延伸</h2>
 <ul>
@@ -1795,7 +2019,7 @@ Task task;
 <p>第 2 章 · 上一节：<a href="chapter-11.html#s-04">2.4 RAII 守卫</a> · 下一章：<a href="chapter-03.html#intro">第 3 章 共享数据</a></p>
 </blockquote>
 <h2>这节讲什么</h2>
-<p><code class="c">std::thread::hardware_concurrency()</code> 返回硬件线程数——决定线程池大小的参考值。但它只是参考，实际最优线程数受多种因素影响。</p>
+<p><code class="c">std::thread::hardware_concurrency()</code> 返回硬件线程数——决定线程池大小的参考值。但它只是<strong>一句 hint</strong>：可能返回 0、看不见容器配额与 CPU 亲和性、在异构核（P 核 + E 核）上把两种核一起数。实际最优线程数受多种因素影响。</p>
 <h2>为什么要学这个（先建立直觉）</h2>
 <p>C 程序员可能用 <code class="c">sysconf</code> 或 <code class="c">/proc/cpuinfo</code> 获取 CPU 核心数：</p>
 <pre class="code" data-label="C"><code class="c">// C：获取 CPU 核心数
@@ -1828,6 +2052,12 @@ unsigned int n = std::thread::hardware_concurrency();
 if (n == 0) n = 4;  // fallback
 std::cout &lt;&lt; &quot;Recommended threads: &quot; &lt;&lt; n &lt;&lt; '\n';
 </code></pre>
+<blockquote>
+<p>标准原文（<code class="c">[thread.thread.static]</code>）只有一句实质约束：
+<strong>"This value should be considered only a hint."</strong> —— 它是提示，不是承诺；
+数值"无法计算 / 没有良定义"时，实现<strong>应当返回 0</strong>。
+下面所有的坑都从这一句长出来：0 要兜底，而容器配额、亲和性、异构核它一概不管。</p>
+</blockquote>
 <h3>线程数选择策略</h3>
 <pre class="code" data-label="cpp"><code class="c">unsigned choose_thread_count(bool cpu_intensive, bool io_intensive) {
     unsigned hw = std::thread::hardware_concurrency();
@@ -1898,7 +2128,141 @@ unsigned n = std::thread::hardware_concurrency();
 // Docker 限制 2 核，但返回 64（宿主机核心数）
 // 开 64 个线程 → 严重过度订阅
 </code></pre>
-<p><strong>修复</strong>：容器环境用 <code class="c">sysconf(_SC_NPROCESSORS_ONLN)</code> 或读 cgroup 限制。</p>
+<p><strong>修复</strong>：<code class="c">sysconf(_SC_NPROCESSORS_ONLN)</code> <strong>解决不了这个问题</strong>——它返回"在线 CPU 数"，
+同样是宿主机的数（glibc 读 <code class="c">/sys/devices/system/cpu/online</code>，不看 cgroup 配额）。
+"我实际能用几个 CPU"得自己算，两件事取小：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>限制来源</th>
+<th>怎么查</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU 亲和性 / cpuset</td>
+<td>Linux <code class="c">sched_getaffinity(0, …)</code> → <code class="c">CPU_COUNT(...)</code></td>
+<td><code class="c">taskset</code>、k8s <code class="c">cpuset.cpus</code></td>
+</tr>
+<tr>
+<td>cgroup v2 配额</td>
+<td><code class="c">/sys/fs/cgroup/cpu.max</code> → <code class="c">&lt;quota&gt; &lt;period&gt;</code>，<code class="c">max</code> 表示不限</td>
+<td><code class="c">--cpus=2</code> 落成 <code class="c">200000 100000</code>（= 2 核）</td>
+</tr>
+<tr>
+<td>cgroup v1 配额</td>
+<td><code class="c">cpu.cfs_quota_us</code> ÷ <code class="c">cpu.cfs_period_us</code></td>
+<td>老发行版 / k8s 旧集群</td>
+</tr>
+</tbody>
+</table></div>
+<p>顺带一提：Go 1.25 才给 <code class="c">GOMAXPROCS</code> 加了 cgroup 感知、JVM 有 <code class="c">UseContainerSupport</code>——
+都说明"标准接口看不见容器"是这一层的共性坑，不是 C++ 独有。</p>
+<h2>异构核：8 个逻辑核 ≠ 8 份算力（2026-11-11 实测，Apple M1 / macOS arm64 / clang 23.1）</h2>
+<p>上面讲的是 x86 的 SMT：<strong>1 个物理核出 2 个同质逻辑核</strong>，共享执行单元。ARM 这边是另一回事——
+big.LITTLE / Apple Silicon 是<strong>异构</strong>：快核 + 慢核，指令集相同、宽度和频率差一截。
+<code class="c">hardware_concurrency()</code> 把两类核<strong>一起数给你</strong>，不给区分。</p>
+<p>本机 <code class="c">sysctl</code> 实测（M1，无 SMT）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>芯片</td>
+<td><code class="c">machdep.cpu.brand_string</code></td>
+<td>Apple M1</td>
+</tr>
+<tr>
+<td>逻辑核</td>
+<td><code class="c">hw.ncpu</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td>物理核</td>
+<td><code class="c">hw.physicalcpu</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><strong>P 核</strong></td>
+<td><code class="c">hw.perflevel0.physicalcpu</code></td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td><strong>E 核</strong></td>
+<td><code class="c">hw.perflevel1.physicalcpu</code></td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td><code class="c">hardware_concurrency()</code></td>
+<td>—</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意这张表的错位：<code class="c">physicalcpu</code> 也是 8（Apple 把每个核算 1 个物理核），
+所以"按物理核数配线程"在这里照样得到 8——<strong>但其中 4 个是 E 核</strong>。</p>
+<h3>实测：4 线程 vs 8 线程（固定 300ms，4 条独立 xorshift 链，<code class="c">-O2</code>）</h3>
+<pre class="code" data-label="code"><code class="c">4 线程 × 300ms，各线程完成块数：8180 8183 8234 8311     ← 4 个线程，调度器倾向放 P 核
+8 线程 × 300ms，各线程完成块数：7600 7601 7612 7637 7676 7771 7786 7930
+</code></pre>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>4 线程</th>
+<th>8 线程</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单线程吞吐（块/300ms）</td>
+<td>≈ 9000</td>
+<td>≈ 7400</td>
+<td><strong>−18%</strong></td>
+</tr>
+<tr>
+<td>总算力</td>
+<td>3.6 万</td>
+<td>5.9 万</td>
+<td><strong>+64%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>两个结论，方向相反但都对：</p>
+<ol>
+<li><strong>吞吐型</strong>任务该用满 8 个——E 核确实在贡献算力（反推 E 核单核约 P 核的 65%）。</li>
+<li><strong>延迟敏感</strong>任务该按 4 配线程——多开的那 4 个线程会被调度到 E 核，单个任务的完成时间被拉长。</li>
+</ol>
+<h3>一个容易误判的方法论坑</h3>
+<p>我第一版实验用"每线程做等量工作、比各自耗时"，结果 8 个线程耗时几乎一样（1.04x～1.10x 的近平分布），
+<strong>看不出异构</strong>。原因是 macOS 调度器会把线程在 P/E 之间来回迁移：一条线程在 300ms 里既跑过 P 也跑过 E，
+平均值被抹平了——<strong>差的是平均值，不是极值</strong>。所以判断异构核不能看"最慢线程有多慢"，
+必须做<strong>同负载的 A/B 对比</strong>（4 线程 vs 8 线程的单线程吞吐）。</p>
+<h3>拿 P 核数个数的代码（本机实测 8 / 4）</h3>
+<pre class="code" data-label="cpp"><code class="c">#include &lt;sys/sysctl.h&gt;
+#include &lt;thread&gt;
+
+static unsigned p_core_count() {
+    int v = 0; size_t len = sizeof(v);
+    if (sysctlbyname(&quot;hw.perflevel0.physicalcpu&quot;, &amp;v, &amp;len, nullptr, 0) == 0 &amp;&amp; v &gt; 0)
+        return static_cast&lt;unsigned&gt;(v);
+    return std::thread::hardware_concurrency();   // 老系统 / 同质核：退回提示值
+}
+</code></pre>
+<p>实测输出：<code class="c">hardware_concurrency() = 8</code>、<code class="c">hw.perflevel0.physicalcpu(P核) = 4</code>。</p>
+<blockquote>
+<p><strong>Linux 侧（未实测，仅给口径）</strong>：Pi 5 是 4×Cortex-A76 <strong>同质</strong>核，<code class="c">nproc</code> 与
+<code class="c">hardware_concurrency()</code> 预期都是 4，不存在本节问题；ARM 服务器（Graviton 等）目前也以同质为主。
+真遇到异构 Linux，<code class="c">/sys/devices/system/cpu/cpu*/cpu_capacity</code> 是内核暴露的算力权重，
+调度器（EAS）就是按它决策的——这一条没在本机验证过。</p>
+</blockquote>
 <h2>和 C 的区别</h2>
 <div class="tbl-wrap"><table>
 <thead>
@@ -1926,16 +2290,23 @@ unsigned n = std::thread::hardware_concurrency();
 </tr>
 <tr>
 <td>语义</td>
-<td>在线处理器数</td>
-<td>硬件并发支持的线程数</td>
+<td>在线处理器数（含 E 核，不看 cgroup/affinity）</td>
+<td>硬件线程上下文数，<strong>仅为提示</strong></td>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p>别把左边那列当"容器里的正确答案"：两者在容器里读到的是<strong>同一个错数</strong>（宿主机核数）。
+要真实可用的 CPU，Linux 上得查 <code class="c">sched_getaffinity</code> + cgroup（见错误 3 那张表）。</p>
+</blockquote>
 <h2>HFT 关联</h2>
 <ul>
 <li><strong>HFT 不依赖 <code class="c">hardware_concurrency</code></strong>：HFT 固定线程数 + 绑核，手动指定哪个线程跑在哪个核。运行时检测不可靠（容器/NUMA/热迁移）。</li>
 <li><strong>NUMA 感知</strong>：多路服务器有 NUMA——跨 NUMA 节点访问内存延迟翻倍。HFT 线程绑核 + 内存绑定到同 NUMA 节点。</li>
 <li><strong>超线程对 HFT 不友好</strong>：同一物理核的两个超线程共享 L1/L2 cache 和执行单元，互相干扰。HFT 通常禁用超线程或只用一半线程绑物理核。</li>
+<li><strong>异构核按 P 核配线程</strong>：Apple Silicon / ARM big.LITTLE 上 <code class="c">hardware_concurrency()</code> 把 E 核一起数进去，
+  实测 M1 开 8 线程单线程吞吐降 18%、总算力却升 64%——延迟敏感路径按 <code class="c">hw.perflevel0.physicalcpu</code>（=4）配；
+  macOS 没有绑核 API，唯一杠杆是<strong>少开线程</strong>（不开，就没有线程会被迁到 E 核）。</li>
 </ul>
 <h2>代码自测</h2>
 <h3>Q1: 下列代码在 8 核 16 线程 CPU 上返回什么？</h3>
@@ -1963,11 +2334,12 @@ for (unsigned i = 0; i &lt; n; i++)
 <details>
 <summary>答案与复习指引</summary>
 <p><strong>过度订阅</strong>。函数返回宿主机的 64 核，但容器只分配 2 核。创建 64 个线程会严重竞争 CPU，每个线程只能分到 1/32 核的算力。</p>
-<p>修复：容器中读 cgroup CPU 配额：</p>
-<pre class="code" data-label="shell"><code class="c">cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us  # 配额
-cat /sys/fs/cgroup/cpu/cpu.cfs_period_us  # 周期
-# 线程数 = quota / period
+<p>修复：容器里要查"实际能用的核"，不是查宿主机。cgroup v2 读配额：</p>
+<pre class="code" data-label="shell"><code class="c">cat /sys/fs/cgroup/cpu.max        # 例：200000 100000 → 2 核；&quot;max&quot; 表示不限
+cat /sys/fs/cgroup/cpuset.cpus.effective   # 实际允许的 CPU 列表
 </code></pre>
+<p>v1 老环境是 <code class="c">cpu.cfs_quota_us ÷ cpu.cfs_period_us</code>；代码里也可以用
+<code class="c">sched_getaffinity(0, …)</code> + <code class="c">CPU_COUNT</code> 拿亲和性集合——两者取小才是真实可用并发度。</p>
 <p>复习：<code class="c">hardware_concurrency()</code> 在容器中不可靠——返回宿主机核心数而非容器配额。</p>
 </details>
 <h3>Q4: 为什么 HFT 禁用超线程？</h3>
@@ -1979,6 +2351,16 @@ cat /sys/fs/cgroup/cpu/cpu.cfs_period_us  # 周期
 3. <strong>LLC（L3）</strong>：跨超线程的 cache line 互相干扰</p>
 <p>HFT 需要确定性——超线程导致的 cache 干扰引入不可预测的延迟波动。禁用超线程 + 每物理核绑一个 HFT 线程，获得最稳定的延迟。</p>
 <p>复习：超线程提升吞吐量但牺牲单线程延迟确定性。HFT 选确定性。</p>
+</details>
+<h3>Q5: M1 上 <code class="c">hardware_concurrency()</code> 返回 8，按它开线程池有什么问题？</h3>
+<details>
+<summary>答案与复习指引</summary>
+<p>8 = <strong>4 个 P 核 + 4 个 E 核</strong>（<code class="c">hw.perflevel0.physicalcpu</code> / <code class="c">hw.perflevel1.physicalcpu</code> 各为 4），
+不是 8 个等价核。实测（固定 300ms 吞吐）：4 线程时每线程 ≈9000 块，8 线程时 ≈7400 块——
+<strong>单线程吞吐 −18%</strong>，总算力 +64%。</p>
+<p>所以：吞吐型可以开 8；<strong>延迟敏感必须按 4 配</strong>，否则多出来的线程会被调度到 E 核上跑。
+判据不是"看最慢线程"，而是同负载 A/B 对比 4 vs 8 的单线程吞吐（迁移会把极值抹平）。</p>
+<p>复习：错误 3 之后的「异构核」整节，含 <code class="c">sysctlbyname("hw.perflevel0.physicalcpu")</code> 取 P 核数。</p>
 </details>
 <hr />
 <h2>参考与延伸</h2>

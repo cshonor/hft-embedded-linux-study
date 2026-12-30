@@ -1,8 +1,6 @@
 # 第 14 章 内存泄漏（书 p269–275）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 13 章](../13-crash-reporting/README.md) · [book/ 索引](../README.md) · [第 15 章](../15-coroutines/README.md) →
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-03-memory](../../symptom/chapter-03-memory/)
 > **本章规模**：4 个二级小节 → 4 篇笔记；0 个三级小节收进所属篇内 `###`。
 
 ---

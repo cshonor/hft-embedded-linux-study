@@ -1,8 +1,6 @@
 # 第 2 章 堆数据结构（书 p29–42）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 1 章](../01-debug-symbols/README.md) · [book/ 索引](../README.md) · [第 3 章](../03-memory-corruption/README.md) →
-> **读/跳**：🟡 选读 · 了解机制与工具边界即可，遇到对应症状再回来细看。 · 对应按症状层：[symptom/chapter-03-memory](../../symptom/chapter-03-memory/)
 > **本章规模**：3 个二级小节 → 3 篇笔记；3 个三级小节收进所属篇内 `###`。
 
 ---

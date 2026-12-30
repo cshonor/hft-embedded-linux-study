@@ -1,8 +1,6 @@
 # 第 8 章 更多调试方法（书 p180–192）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 7 章](../07-multithreaded-debugging/README.md) · [book/ 索引](../README.md) · [第 9 章](../09-extending-gdb/README.md) →
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-01-methodology](../../symptom/chapter-01-methodology/)
 > **本章规模**：5 个二级小节 → 5 篇笔记；11 个三级小节收进所属篇内 `###`。
 
 ---

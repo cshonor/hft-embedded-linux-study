@@ -1,8 +1,6 @@
 # 第 5 章 优化后的二进制（书 p102–141）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 4 章](../04-object-layout/README.md) · [book/ 索引](../README.md) · [第 6 章](../06-process-image/README.md) →
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-02-crash](../../symptom/chapter-02-crash/)
 > **本章规模**：6 个二级小节 → 6 篇笔记；4 个三级小节收进所属篇内 `###`。
 
 ---

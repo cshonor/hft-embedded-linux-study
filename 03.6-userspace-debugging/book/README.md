@@ -1,6 +1,5 @@
 # 《高效 C/C++ 调试》逐小节笔记（book/ · 新手系统主线）
 
-> 📖 **主书**：《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717 · 定价 99 元 · 正文 18 章 + 附录 A/B/C，目录止于 p309
 > **章节号 / 小节号 / 页码**逐字核自[清华社官方目录页](https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=10204101)；书目信息核自[官方图书详情页](https://www.tup.tsinghua.edu.cn/booksCenter/book_10204101.html)
 > **这一层是「按书读」**：从 Ch1 到 Ch18 顺序读，一章一目录、一个知识点一篇。**另一层是「按症状查」**：[`../symptom/`](../symptom/) 下 7 章 37 篇深度笔记 + 7 套 `code/` 实验（18 个 C demo），出问题时反查工具。两层怎么对上见 [BOOK-MAP](../BOOK-MAP.md)。
 

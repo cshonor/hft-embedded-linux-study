@@ -1,8 +1,6 @@
 # 第 3 章 内存损坏（书 p43–68）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 2 章](../02-heap-structures/README.md) · [book/ 索引](../README.md) · [第 4 章](../04-object-layout/README.md) →
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-03-memory](../../symptom/chapter-03-memory/)
 > **本章规模**：5 个二级小节 → 5 篇笔记；7 个三级小节收进所属篇内 `###`。
 
 ---

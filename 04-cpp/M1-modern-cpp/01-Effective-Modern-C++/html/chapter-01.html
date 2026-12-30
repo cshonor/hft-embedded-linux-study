@@ -404,6 +404,48 @@ f(3.14);           // T = double
 2. 根据 <code class="c">ParamType</code> 的形态（引用？万能引用？按值？）调整最终类型</p>
 <p>关键：<strong><code class="c">T</code> 的推导结果不仅取决于 <code class="c">expr</code>，还取决于 <code class="c">ParamType</code> 长什么样。</strong> 下面三种形态分别讲，最后一节深挖"为什么推导看不见 <code class="c">&amp;</code>"——语言层与实现层的分层，以及四种常见说法的勘误。</p>
 <hr />
+<h2>术语分层：模板参数、模板实参、函数形参别混</h2>
+<p>三个词在讨论推导时极易混用，先钉准：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>英文</th>
+<th>是什么</th>
+<th>例子（<code class="c">f(42)</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>模板参数</strong></td>
+<td>template parameter</td>
+<td><code class="c">template&lt;...&gt;</code> 尖括号里的占位符</td>
+<td><code class="c">T</code></td>
+</tr>
+<tr>
+<td><strong>模板实参</strong></td>
+<td>template argument</td>
+<td>调用时实际替换 <code class="c">T</code> 的具体类型</td>
+<td><code class="c">int</code></td>
+</tr>
+<tr>
+<td><strong>函数形参</strong></td>
+<td>function parameter</td>
+<td>函数括号里声明的变量</td>
+<td><code class="c">param</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>三者关系一句话：<code class="c">ParamType</code> 是<strong>由模板参数构造出来的类型模式</strong>——<code class="c">T&amp;</code> = <code class="c">T</code> 加引用修饰、<code class="c">const T&amp;</code> = <code class="c">T</code> 加 const 加引用、<code class="c">T&amp;&amp;</code> = <code class="c">T</code> 加右值引用修饰。推导的本质是：<strong>让 <code class="c">ParamType</code> 去匹配实参表达式 <code class="c">expr</code> 的类型，反解出 <code class="c">T</code></strong>（模板实参），然后把 <code class="c">T</code> 代回 <code class="c">ParamType</code> 得到 <code class="c">param</code> 的最终类型。</p>
+<pre class="code" data-label="cpp"><code class="c">template&lt;class T&gt;        // T = 模板参数（占位符）
+void f(T&amp; param);        // param = 函数形参，其类型 T&amp; 就是 ParamType
+
+const int x = 42;
+f(x);                    // ParamType(T&amp;) 匹配 expr 类型(const int) → 反解 T = const int（模板实参）
+                         // 代回 ParamType：param 的类型 = const int&amp;
+</code></pre>
+<p>为什么 <code class="c">ParamType</code> 的形状重要：反解规则由它决定——<code class="c">T&amp;</code> 保 const 剥引用、<code class="c">T</code> 剥顶层 const、<code class="c">T&amp;&amp;</code> 触发万能引用规则。同一个实参换个 <code class="c">ParamType</code> 写法，反解出的 <code class="c">T</code> 就不同，这正是下面三种形态全部分歧的根源。</p>
+<hr />
 <h2>形态一：ParamType 是引用（<code class="c">T&amp;</code>）</h2>
 <p><strong>一句话直觉：</strong> 形参是引用时，实参的"引用性"被剥掉，const 被保留进 T。</p>
 <pre class="code" data-label="cpp"><code class="c">template&lt;class T&gt;
@@ -1222,6 +1264,21 @@ int main() {
 }
 </code></pre>
 <p><code class="c">decltype</code> 是<strong>完全不加工</strong>的那一个：<code class="c">auto</code> 永远走"按值"那套（除非你自己写 <code class="c">&amp;</code>），<code class="c">decltype</code> 则 <code class="c">const int&amp;</code> 进去就 <code class="c">const int&amp;</code> 出来。</p>
+<h3>"不求值"的运行时证据</h3>
+<p><code class="c">decltype(foo())</code> 拿到的是 <code class="c">foo</code> 的返回类型，<code class="c">foo</code> 不会被调用——用带副作用的函数 + 计数器可实测证明（clang 23.1.0，<code class="c">-std=c++17 -Wall</code>）：</p>
+<pre class="code" data-label="cpp"><code class="c">int g_calls = 0;
+int foo() { ++g_calls; return 42; }
+
+int main() {
+    static_assert(is_same_v&lt;decltype(foo()), int&gt;);  // 纯类型查询
+    std::printf(&quot;calls before: %d\n&quot;, g_calls);      // 0
+    decltype(foo()) r = 0;                           // foo 不执行
+    std::printf(&quot;calls after : %d\n&quot;, g_calls);      // 仍 0
+    int real = foo();                                // 真调用才 +1
+    std::printf(&quot;calls real  : %d\n&quot;, g_calls);      // 1
+}
+</code></pre>
+<p>实测输出 <code class="c">calls before: 0</code> / <code class="c">calls after: 0</code> / <code class="c">calls real: 1</code>——和 <code class="c">sizeof</code> 一样，<code class="c">decltype</code> 的操作数是<strong>不求值上下文</strong>，纯编译期查询，零运行时开销。另外混合算术提升照常生效：<code class="c">decltype(a + d)</code>（<code class="c">int</code> + <code class="c">double</code>）推成 <code class="c">double</code>（<code class="c">static_assert</code> 实测通过）。</p>
 <h3>加括号陷阱的机制</h3>
 <p><code class="c">decltype(x) a = 1;</code> 是 <code class="c">int</code>，而 <code class="c">decltype((x)) b = x;</code> 是 <code class="c">int&amp;</code>——<code class="c">x</code> 是"未加括号的变量名"走分支一，<code class="c">(x)</code> 是<strong>表达式</strong>走分支二，左值给 <code class="c">int&amp;</code>。<code class="c">decltype(auto)</code> 用在变量声明上同样踩坑（实测：<code class="c">decltype(auto) a = x;</code> 是 <code class="c">int</code>，<code class="c">decltype(auto) b = (x);</code> 是 <code class="c">int&amp;</code>）。注意 <code class="c">decltype(cx)</code> 与 <code class="c">decltype((cx))</code> 都是 <code class="c">const int&amp;</code>，但机制不同（声明类型 vs 左值表达式）——巧合掩盖机制，别记特例，记两条分支。</p>
 <hr />
@@ -1384,7 +1441,7 @@ vb[0] is bool? 0 sizeof=16
 <h2>常见错误（新手踩坑）</h2>
 <ol>
 <li><strong><code class="c">decltype((x))</code> 当 <code class="c">decltype(x)</code> 用</strong>。定义变量时 <code class="c">decltype((x)) y = ...;</code> 会推成引用，绑错对象甚至改到不想改的东西。</li>
-<li><strong>以为 <code class="c">decltype</code> 会求值</strong>。<code class="c">decltype</code> 的操作数是不求值上下文，<code class="c">decltype(getRef())</code> 不会真的调用——和 <code class="c">sizeof</code> 一样，纯编译期查询。</li>
+<li><strong>以为 <code class="c">decltype</code> 会求值</strong>。<code class="c">decltype</code> 的操作数是不求值上下文，<code class="c">decltype(getRef())</code> 不会真的调用——和 <code class="c">sizeof</code> 一样，纯编译期查询。运行时可实测：给 <code class="c">foo()</code> 加全局计数器，<code class="c">decltype(foo()) r = 0;</code> 前后计数器都是 0（见上文运行时证据）。</li>
 <li><strong>用 <code class="c">auto</code> 写转发包装器</strong>。<code class="c">auto f(T&amp;&amp; x) { return g(std::forward&lt;T&gt;(x)); }</code> 把 <code class="c">g</code> 返回的引用剥成值，调用方拿到拷贝。转发必须用 <code class="c">decltype(auto)</code>。</li>
 <li><strong><code class="c">return (x);</code></strong>。在 <code class="c">decltype(auto)</code> 函数里 = 返回局部引用 = 悬垂。有 <code class="c">-Wreturn-stack-address</code> 兜底，但别把安全网当设计。</li>
 <li><strong>在求值上下文调用 <code class="c">std::declval</code></strong>。它只有声明没有定义，libc++ 直接 <code class="c">static_assert</code> 拦下（<code class="c">can only be used in an unevaluated context</code>）。</li>

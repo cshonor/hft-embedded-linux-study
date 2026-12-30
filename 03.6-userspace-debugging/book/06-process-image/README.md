@@ -1,8 +1,6 @@
 # 第 6 章 进程镜像（书 p142–170）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 5 章](../05-optimized-binary/README.md) · [book/ 索引](../README.md) · [第 7 章](../07-multithreaded-debugging/README.md) →
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-02-crash](../../symptom/chapter-02-crash/)
 > **本章规模**：4 个二级小节 → 4 篇笔记；11 个三级小节收进所属篇内 `###`。
 
 ---

@@ -694,12 +694,141 @@ static_assert(square(4) == 16);
 <li><strong><code class="c">#include</code></strong>、<strong><code class="c">#ifdef</code></strong> 条件编译（头文件守卫、平台分支）——这些不是「用 const 替代常量宏」要消灭的对象。</li>
 <li>与 <a href="https://github.com/cshonor/hft-embedded-linux-study/blob/main/item01-视C++为一个语言联邦.md">条款 1</a> 一致：预处理器属于 <strong>C 子集工具</strong>，该用时用，但<strong>业务常量和小函数</strong>别再用 <code class="c">#define</code> 凑合。</li>
 </ul>
+<h3>典型正当用途：条件编译日志开关（TheCherno #55 同款）</h3>
+<pre class="code" data-label="cpp"><code class="c">#include &lt;iostream&gt;
+
+#if PR_DEBUG == 1
+#define LOG(x) std::cout &lt;&lt; x &lt;&lt; std::endl
+#elif defined(PR_RELEASE)
+#define LOG(x)                          // 空宏
+#endif
+
+int main() {
+    LOG(&quot;Hello&quot;);
+}
+</code></pre>
+<p>原理：<code class="c">#if/#elif/#endif</code> 在<strong>预处理阶段</strong>判定，Release 下 <code class="c">LOG(x)</code> 展开为空，连字符串字面量都不进二进制——这是宏<strong>至今无法被 <code class="c">inline</code>/<code class="c">constexpr</code> 替代</strong>的少数场景之一：</p>
+<pre class="code" data-label="code"><code class="c">// clang -DPR_RELEASE -E 实测：main 里只剩一个分号
+int main()
+{
+                ;
+}
+</code></pre>
+<p>对比 <code class="c">inline</code> 函数版日志：参数必须<strong>先求值</strong>再进入函数体，<code class="c">if (level &gt;= DEBUG)</code> 的运行期判断省不掉字符串格式化开销；宏是<strong>源码级消失</strong>，零开销。所以选型口诀里那句「<code class="c">#include</code>/条件编译 → 宏（仅此领域）」是有实测依据的。</p>
+<blockquote>
+<p>现代替代：spdlog / fmt 这类库用<strong>编译期日志级别 + 宏包装</strong>做同样的事（宏只负责"要不要调用"，真正的格式化交给类型安全函数），比裸 <code class="c">std::cout</code> 更可控。C++20 起可用 <code class="c">std::source_location</code> 自动补 <code class="c">文件:行号</code>（见下文 <a href="#c20-之后define-还剩下哪些活路">「C++20 之后 <code class="c">#define</code> 还剩下哪些活路」</a>）。</p>
+<p>C 语言侧的同类体系（预定义符号、<code class="c">#define</code>、<code class="c">#if</code> 条件编译）见 <a href="../../../../01-c-language/02-advanced-pointers-and-memory/html/chapter-14.html#s-14-3">Pointers on C §14.3 条件编译</a>——两种语言的预处理指令几乎一致，差别主要在"该不该用宏"这一层。</p>
+</blockquote>
+<h3>这个写法的五个坑（实测 clang）</h3>
+<p><strong>坑 1：两个分支都不成立 → <code class="c">LOG</code> 未定义，直接编译失败</strong></p>
+<pre class="code" data-label="cpp"><code class="c">// 没传任何 -D：#if PR_DEBUG == 1 → 0 == 1 假（未定义标识符在 #if 里按 0 处理）
+// #elif defined(PR_RELEASE) → 也假 → LOG 从未定义
+LOG(&quot;Hello&quot;);   // 实测 error: use of undeclared identifier 'LOG'
+</code></pre>
+<p><strong>坑 2：<code class="c">-DPR_DEBUG=0</code> 同样编译失败</strong>。<code class="c">#elif</code> 只查 <code class="c">PR_RELEASE</code>，<code class="c">PR_DEBUG=0</code> 落在"两个都不成立"的空隙里。<strong>修正</strong>：补一个 <code class="c">#else</code> 兜底（默认关日志），或改写为 <code class="c">#if defined(PR_DEBUG) &amp;&amp; PR_DEBUG</code>。</p>
+<p><strong>坑 3：不要依赖 <code class="c">-DPR_DEBUG</code>（不带 <code class="c">=1</code>）</strong></p>
+<p>clang/gcc 下 <code class="c">-D name</code> 等价于 <code class="c">-D name=1</code>，实测能过；但这不是所有工具链的保证（部分嵌入式编译器/自定义构建里 <code class="c">-D</code> 可能定义为空），此时 <code class="c">#if PR_DEBUG == 1</code> 变成 <code class="c">#if == 1</code> → 预处理期语法错误。<strong>统一显式写 <code class="c">-DPR_DEBUG=1</code></strong>，CMake 里同理。</p>
+<p><strong>坑 4：空宏会把实参整个吞掉——Debug/Release 行为不一致</strong></p>
+<pre class="code" data-label="cpp"><code class="c">int n = 0;
+LOG(++n);              // Debug: 打印 1，n = 1；Release: n = 0（++n 从未执行）
+</code></pre>
+<p>实测：Debug 输出 <code class="c">1 / n = 1</code>，Release 输出 <code class="c">n = 0</code>。<strong>铁律：日志宏的实参里绝不能有副作用</strong>（<code class="c">++i</code>、带状态的函数调用），否则 Release 版静默改变程序行为——这类 bug 只在发布后出现，最难查。</p>
+<p><strong>坑 5：两个宏同时定义时 Debug 赢</strong>。<code class="c">#if/#elif</code> 只取第一个成立的分支，构建脚本必须保证二者互斥，否则"以为在 Release"实际却在打日志。</p>
+<h3>宏体本身的两个坑（与条件编译无关，但同款日志宏必踩）</h3>
+<p><strong>坑 A：<code class="c">std::endl</code> 是「换行 + 强制 flush」，不是「更优雅的 <code class="c">\n</code>」</strong></p>
+<pre class="code" data-label="cpp"><code class="c">std::cout &lt;&lt; x &lt;&lt; std::endl;   // 每次都 flush 一次缓冲区
+std::cout &lt;&lt; x &lt;&lt; '\n';        // 只换行，交给缓冲区攒着批量写
+</code></pre>
+<p>实测（clang -O2，20 万行重定向到 <code class="c">/dev/null</code>）：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>耗时</th>
+<th>折合每行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">'\n'</code></td>
+<td>47.0 ms</td>
+<td>≈ 0.24 µs</td>
+</tr>
+<tr>
+<td><code class="c">std::endl</code></td>
+<td><strong>232.8 ms</strong></td>
+<td>≈ 1.16 µs（<strong>慢约 5 倍</strong>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>日志宏一旦在热路径开着，<code class="c">endl</code> 的 flush 就是延迟尖峰来源。<strong>日志宏体一律用 <code class="c">'\n'</code>，只在真正需要立刻落盘时（崩溃前、跨进程可见）才显式 flush。</strong></p>
+<p><strong>坑 B：宏参数不能含「裸逗号」</strong></p>
+<pre class="code" data-label="cpp"><code class="c">#define LOG(x) std::cout &lt;&lt; x &lt;&lt; std::endl
+LOG(&quot;a&quot;, &quot;b&quot;);   // 实测 error: too many arguments provided to function-like macro invocation
+</code></pre>
+<p>宏的参数分隔只看逗号，<strong>不认括号层级</strong>（<code class="c">LOG(std::pair&lt;int,int&gt;(1,2))</code> 同样会被切成两个参数）。要多参数就上变参宏：</p>
+<pre class="code" data-label="cpp"><code class="c">#define LOG(...) std::cout &lt;&lt; __VA_ARGS__ &lt;&lt; '\n'          // C++11 起，但下面这个坑照样踩
+#define LOGF(fmt, ...) printf(fmt, __VA_ARGS__)            // 逗号在 __VA_ARGS__ 之后才安全
+</code></pre>
+<p><strong>坑 B 续：变参宏配 <code class="c">&lt;&lt;</code> 链，逗号会变成逗号运算符</strong>（<code class="c">examples/log-macro-demo.cpp</code> 实测踩到过）：</p>
+<pre class="code" data-label="cpp"><code class="c">#define LOGF(...) std::cout &lt;&lt; &quot;[D] &quot; &lt;&lt; __VA_ARGS__ &lt;&lt; '\n'
+LOGF(&quot;a=&quot;, 1, &quot; b=&quot;, 2);
+// 展开：std::cout &lt;&lt; &quot;[D] &quot; &lt;&lt; &quot;a=&quot;, 1, &quot; b=&quot;, 2 &lt;&lt; '\n'
+//       ↑ &lt;&lt; 优先级高于逗号 → 变成 (...), 1, (&quot; b=&quot;), (2 &lt;&lt; '\n')
+// 实测输出乱成一团，还带 -Wunused-value 警告
+</code></pre>
+<p><strong>正解：宏只负责"要不要调用"，拼接交给类型安全的 fold 函数</strong>（这也是 spdlog/fmt 的分工）：</p>
+<pre class="code" data-label="cpp"><code class="c">template &lt;class... Args&gt;
+void log_line(const char* tag, Args&amp;&amp;... args) {
+    ((std::cout &lt;&lt; tag) &lt;&lt; ... &lt;&lt; args) &lt;&lt; '\n';   // C++17 二元左折叠，init 必须加括号
+}
+#define LOGF(...) log_line(&quot;[D] &quot;, __VA_ARGS__)     // Debug
+#define LOGF(...)                                   // Release：连调用都没有
+</code></pre>
+<blockquote>
+<p>二元折叠的 init 写成 <code class="c">(std::cout &lt;&lt; tag) &lt;&lt; ... &lt;&lt; args</code> 才能过编译——<code class="c">(std::cout &lt;&lt; tag &lt;&lt; ... &lt;&lt; args)</code> 会报 <code class="c">expression not permitted as operand of fold expression</code>，因为折叠左操作数要求是 cast-expression。</p>
+</blockquote>
+<p>C23 / C++20 起可用 <code class="c">__VA_OPT__</code> 处理「变参部分为空」的逗号（版本边界实测见 <a href="../../../../01-c-language/02-advanced-pointers-and-memory/html/chapter-14.html#s-14-2-3">Pointers on C §14.2.3 带参数的宏</a>）。</p>
+<h3>两处措辞校准（讲给别人的时候容易讲歪）</h3>
+<ol>
+<li><strong>宏不是「给代码起别名」</strong>。"别名"暗示有实体、有作用域、有类型；宏只是<strong>带参数的文本替换模板</strong>，<code class="c">LOG</code> 这个名字在编译后的符号表里根本不存在（前文 <code class="c">nm</code> 证据）。讲的时候说"模板化的文本替换"比"别名"安全。</li>
+<li><strong>空宏替换后不是「一行空白」，是留下一个空语句 <code class="c">;</code></strong>。实测 <code class="c">-DPR_RELEASE -E</code> 的输出是 <code class="c">int main() { ; }</code>。这个 <code class="c">;</code> 无害，但它确实是<strong>一条语句</strong>——所以 <code class="c">if (c) LOG(x); else foo();</code> 展开成 <code class="c">if (c) ; else foo();</code> 依然合法；反过来如果宏体写成两条语句又没包 <code class="c">do{}while(0)</code>，<code class="c">else</code> 就会悬空。</li>
+</ol>
+<h3>构建侧怎么定义</h3>
+<pre class="code" data-label="shell"><code class="c">clang++ -std=c++17 -DPR_DEBUG=1   -o app main.cpp   # Debug
+clang++ -std=c++17 -DPR_RELEASE=1 -o app main.cpp   # Release，零开销
+</code></pre>
+<pre class="code" data-label="cmake"><code class="c"># 按构建类型自动切换，避免手改代码
+target_compile_definitions(app PRIVATE
+    $&lt;$&lt;CONFIG:Debug&gt;:PR_DEBUG=1&gt;
+    $&lt;$&lt;CONFIG:Release&gt;:PR_RELEASE=1&gt;
+)
+</code></pre>
+<p>VS：项目属性 → C/C++ → 预处理器 → 预处理器定义里加 <code class="c">PR_DEBUG=1</code>。</p>
+<p><strong>完整可跑版</strong>（四种编译配置都能过，含 <code class="c">#else</code> 兜底、副作用、<code class="c">assert</code> 三个现场演示，注释里写了三种构建侧写法）：<a href="https://github.com/cshonor/hft-embedded-linux-study/blob/main/examples/log-macro-demo.cpp"><code class="c">examples/log-macro-demo.cpp</code></a></p>
+<pre class="code" data-label="code"><code class="c">$ clang++ -std=c++17 -DPR_DEBUG=1   -o demo examples/log-macro-demo.cpp &amp;&amp; ./demo
+build mode : DEBUG
+[D] Hello
+[D] a=1 b=2
+[D] 1
+n           = 1          ← LOG(++n) 的副作用发生了
+m           = 1
+
+$ clang++ -std=c++17 -DPR_RELEASE=1 -o demo examples/log-macro-demo.cpp &amp;&amp; ./demo
+build mode : RELEASE
+n           = 0          ← 空宏吞掉 ++n，Release 行为已变
+m           = 1
+</code></pre>
+<p>零开销的另一个证据（<code class="c">-O2</code> 后查二进制字符串）：Debug 版 <code class="c">strings demo | grep Hello</code> 能搜到 <code class="c">"Hello"</code>，Release 版<strong>搜不到</strong>——字符串字面量根本没进二进制，不只是"不执行"。</p>
+<h3>同类机制：<code class="c">assert</code> / <code class="c">NDEBUG</code></h3>
+<p><code class="c">assert(expr)</code> 是同一套思路的标准版：定义 <code class="c">NDEBUG</code> 后 <code class="c">assert</code> 展开成 <code class="c">((void)0)</code>，<strong>表达式完全不求值</strong>——所以 <code class="c">assert(++i)</code> 或 <code class="c">assert(do_something())</code> 会和上面坑 4 一样，在 Release 下静默改变行为。判定表达式必须无副作用。</p>
 <hr />
 <h2>HFT 视角</h2>
 <ul>
 <li>协议里的 <strong>magic number</strong>（消息类型、字段长度、tick size）用 <strong><code class="c">constexpr</code> / <code class="c">const</code></strong> 命名，崩溃栈和日志里能看到符号名，比裸数字好查。</li>
 <li><strong>热路径「像宏一样快」的小函数</strong>（如 <code class="c">max</code>、<code class="c">clamp</code>）用 <strong><code class="c">inline</code> / <code class="c">constexpr</code> 模板</strong>，避免函数式宏的多次求值坑（例如对计数器或指针自增传参）。</li>
 <li>类内 <strong>缓冲区大小、队列深度</strong> 用 <code class="c">static constexpr</code> 或 enum hack，便于封装且编译期定长数组。</li>
+<li><strong>日志</strong>：Debug 侧用条件编译宏做到 Release 零开销（本节实测 <code class="c">int main(){ ; }</code>），但宏体必须写 <code class="c">'\n'</code> 而非 <code class="c">std::endl</code>（实测慢约 5 倍，flush 是热路径尖峰源）；Release 空宏会吞掉实参，所以<strong>日志实参一律无副作用</strong>。生产级做法：日志级别编译期过滤 + 异步落盘（spdlog 等），热路径只做无锁 enqueue。</li>
 </ul>
 <hr />
 <h2>C++20 之后，<code class="c">#define</code> 还剩下哪些活路</h2>
@@ -843,6 +972,27 @@ int main() {
 <details>
 <summary>参考答案</summary>
 <p>模板函数调用是<strong>运行期值</strong>，不是常量表达式——<code class="c">int arr[运行期值]</code> 在标准 C++ 里非法。clang 默认放行是因为把它当成了 <strong>VLA 扩展</strong>（<code class="c">-pedantic-errors</code> 实测报 <code class="c">variable length arrays in C++ are a Clang extension</code>），GCC 同理。修正：给函数加 <code class="c">constexpr</code>——<code class="c">template&lt;typename T&gt; constexpr T square(T x)</code>，<code class="c">square_tpl(4)</code> 就成了编译期常量，<code class="c">arr</code> 是正经的定长数组（也才能用于 <code class="c">static_assert</code>、模板实参）。MSVC 不支持 VLA 扩展，这段代码在 MSVC 直接编译失败——换编译器立刻暴露。</p>
+</details>
+<p><strong>题目 5：</strong> 条件编译日志宏（本题全部有实测结果）</p>
+<pre class="code" data-label="cpp"><code class="c">#if PR_DEBUG == 1
+#define LOG(x) std::cout &lt;&lt; x &lt;&lt; std::endl
+#elif defined(PR_RELEASE)
+#define LOG(x)
+#endif
+
+int n = 0;
+LOG(++n);
+std::cout &lt;&lt; &quot;n = &quot; &lt;&lt; n &lt;&lt; std::endl;
+</code></pre>
+<blockquote>
+<p>问：① 不传任何 <code class="c">-D</code> 直接编译会怎样？② <code class="c">-DPR_DEBUG=0</code> 呢？③ <code class="c">-DPR_DEBUG=1</code> 和 <code class="c">-DPR_RELEASE</code> 两种构建下 <code class="c">n</code> 分别打印多少？</p>
+</blockquote>
+<details>
+<summary>参考答案</summary>
+<p>① <strong>编译失败</strong>：<code class="c">#if PR_DEBUG == 1</code> 未定义时按 <code class="c">0 == 1</code> 判定为假（<code class="c">#if</code> 里未定义标识符一律当 0），<code class="c">#elif defined(PR_RELEASE)</code> 也为假，<code class="c">LOG</code> 从未定义 → 实测 <code class="c">error: use of undeclared identifier 'LOG'</code>。</p>
+<p>② 同样<strong>编译失败</strong>：<code class="c">PR_DEBUG=0</code> 不满足 <code class="c">== 1</code>，而 <code class="c">#elif</code> 只查 <code class="c">PR_RELEASE</code>，落在两个分支的空隙里。<strong>修正</strong>：加 <code class="c">#else</code> 兜底（默认关日志）。</p>
+<p>③ Debug 打印 <code class="c">1</code> 然后 <code class="c">n = 1</code>；Release 只打印 <code class="c">n = 0</code>——空宏把实参 <code class="c">++n</code> <strong>整个丢弃</strong>，自增从未发生。这是条件编译日志宏最阴的坑：<strong>Release 下程序行为静默改变</strong>。铁律：日志宏实参必须无副作用（不能 <code class="c">++i</code>、不能放带状态的函数调用）。</p>
+<p>补充：<code class="c">assert(++i)</code> 同理——<code class="c">NDEBUG</code> 下 <code class="c">assert</code> 展开为 <code class="c">((void)0)</code>，表达式不求值。</p>
 </details>
       </section>
       <section class="section" id="s-item03">

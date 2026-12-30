@@ -1,8 +1,6 @@
 # 第 18 章 尽量不要调试程序（书 p295–298）
 
-> 📖 主书《高效 C/C++ 调试》· 严琦（Michael Yan）、卢宪廷 · 清华大学出版社 2024-01 · ISBN 9787302649717
 > **章导航**：← [第 17 章](../17-containers/README.md) · [book/ 索引](../README.md) · **全书收官**
-> **读/跳**：🔴 精读 · 这一章是主线地基，建议按小节顺序读完并跑对应 demo。 · 对应按症状层：[symptom/chapter-01-methodology](../../symptom/chapter-01-methodology/)
 > **本章规模**：5 个二级小节 → 5 篇笔记；2 个三级小节收进所属篇内 `###`。
 
 ---
@@ -127,7 +125,5 @@ gcc -g -O0 -fsanitize=address,undefined -o defense_asan defense_probe.c && ./def
 > 各小节篇里的「代码自测」是**概念自测题**；上面这份可运行 C 实验是**章级共享**的，避免同一份代码在每篇里重复。
 
 ## 衔接
-
-
 
 - [book/ 全书索引与两遍法](../README.md) · [两层导航与双向映射](../../BOOK-MAP.md) · [按症状查](../../symptom/)
