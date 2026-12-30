@@ -1,4 +1,4 @@
-# 第 9 章 拓展调试器能力（书 p193–206）
+# 第 9 章 拓展调试器能力
 
 > **章导航**：← [第 8 章](../08-more-debugging-methods/README.md) · [book/ 索引](../README.md) · [第 10 章](../10-memory-debug-tools/README.md) →
 > **本章规模**：3 个二级小节 → 3 篇笔记；6 个三级小节收进所属篇内 `###`。

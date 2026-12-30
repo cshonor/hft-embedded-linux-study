@@ -1,4 +1,4 @@
-# 第 11 章 Core Analyzer（书 p236–246）
+# 第 11 章 Core Analyzer
 
 > **章导航**：← [第 10 章](../10-memory-debug-tools/README.md) · [book/ 索引](../README.md) · [第 12 章](../12-more-debug-tools/README.md) →
 > **本章规模**：3 个二级小节 → 3 篇笔记；5 个三级小节收进所属篇内 `###`。

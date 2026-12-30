@@ -1,4 +1,4 @@
-# 第 6 章 进程镜像（书 p142–170）
+# 第 6 章 进程镜像
 
 > **章导航**：← [第 5 章](../05-optimized-binary/README.md) · [book/ 索引](../README.md) · [第 7 章](../07-multithreaded-debugging/README.md) →
 > **本章规模**：4 个二级小节 → 4 篇笔记；11 个三级小节收进所属篇内 `###`。

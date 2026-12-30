@@ -1,4 +1,4 @@
-# 第 4 章 C++ 对象布局（书 p69–101）
+# 第 4 章 C++ 对象布局
 
 > **章导航**：← [第 3 章](../03-memory-corruption/README.md) · [book/ 索引](../README.md) · [第 5 章](../05-optimized-binary/README.md) →
 > **本章规模**：5 个二级小节 → 5 篇笔记；2 个三级小节收进所属篇内 `###`。

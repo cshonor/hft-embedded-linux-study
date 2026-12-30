@@ -1,4 +1,4 @@
-# 第 8 章 更多调试方法（书 p180–192）
+# 第 8 章 更多调试方法
 
 > **章导航**：← [第 7 章](../07-multithreaded-debugging/README.md) · [book/ 索引](../README.md) · [第 9 章](../09-extending-gdb/README.md) →
 > **本章规模**：5 个二级小节 → 5 篇笔记；11 个三级小节收进所属篇内 `###`。
