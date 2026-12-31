@@ -28,6 +28,8 @@
 | AB-BA | 最典型的死锁模式：线程 1 按 A→B、线程 2 按 B→A 加锁 |
 | happens-before | 同步建立的「先于」关系，没有它就没有顺序保证 |
 
+
+![多线程调试](assets/ch07-threads.png)
 ---
 
 这一章处理「时对时错」的并发 bug：先分清竞争条件与 data race，再讲调试手法与死锁。对应 symptom/Ch4 并发篇，书给概念，笔记给 TSan / Helgrind / rr 的可跑实测。

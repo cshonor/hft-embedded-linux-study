@@ -23,6 +23,8 @@
 | bin | 空闲 chunk 按大小分桶存放的链表/数组，加速复用 |
 | 堆元数据 | chunk 头里记录尺寸 / 标志的字段，越界写最常破坏它 |
 
+
+![malloc 的批发与零售](assets/ch02-heap-flow.png)
 ---
 
 这一章先把内存管理器（ptmalloc / TCMalloc）的堆块布局讲清楚，再讲怎么利用堆元数据反查。它本身不直接抓 bug，但 Ch3 / Ch10 / Ch14 全靠它打底。

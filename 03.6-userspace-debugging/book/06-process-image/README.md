@@ -31,6 +31,8 @@
 | core dump | 进程崩溃瞬间的内存 + 寄存器快照（ELF 格式） |
 | NT_FILE / PT_NOTE | core 里记录「加载了哪些文件 / 寄存器」的注记段 |
 
+
+![进程映像：文件到内存](assets/ch06-process-image.png)
 ---
 
 这一章把视角从编译器拉到运行期：ELF 格式、加载与动态链接、进程映射表与 core。它是理解 coredump、LD_PRELOAD 拦截、PLT/GOT 的地基。

@@ -44,6 +44,8 @@ Valgrind 抓未初始化 int 分支   → Conditional jump or move depends on un
 
 > 生活类比：`MALLOC_CHECK_` 是「仓库管理员月底盘点发现标签对不上」，ASan 是「每个摊位都装了红外报警，手一伸出去就响」。前者便宜但滞后，后者当场但费电。
 
+
+![内存调试三件套](assets/ch10-memtools.png)
 ---
 
 这一章把 Ch3 的内存损坏分类接到具体工具：glibc 自带的 MALLOC_CHECK_、ASan、AccuTrak，再给一套调查流程与实战故事。

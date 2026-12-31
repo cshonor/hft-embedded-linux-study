@@ -27,6 +27,8 @@
 | 调用约定 (calling convention) | 参数放哪个寄存器、谁清栈、返回地址在哪 |
 | DWARF 行号表 | 机器指令 ↔ 源码行的映射，优化后变得不连续 |
 
+
+![优化后的二进制为什么难调](assets/ch05-optimized.png)
 ---
 
 这一章回答「为什么 Debug 好端端、Release 就崩」，并给出读优化后汇编与 core 的方法。正对 symptom/2.7 的实测现象。
