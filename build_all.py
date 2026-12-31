@@ -3,7 +3,7 @@
 支持 chapter-XX-name/{README, notes/section-X.Y-*.md} 结构 + 独立 appendix-*.md。
 跨书链接基于全局 section 编号（s-X-Y / app-X）解析到对应 html。
 """
-import re, html as html_mod, os
+import re, html as html_mod, os, shutil
 from pathlib import Path
 import markdown as md_lib
 
@@ -709,6 +709,14 @@ def build_book(book, chapters, appendices):
             continue
         _write_if_changed(out_dir / f"appendix-{letter}.html", html)
         n += 1
+    # 图片等资源：book/**/assets/* → html/assets/，与 md 里的相对路径引用对应
+    for adir in book_root.rglob("assets"):
+        if adir.is_dir():
+            dest = out_dir / "assets"
+            dest.mkdir(exist_ok=True)
+            for f in adir.iterdir():
+                if f.is_file():
+                    shutil.copy2(f, dest / f.name)
     return n, all_pages
 
 # ---------- 顶层封面（跨全部书，按领域分组） ----------
