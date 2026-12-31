@@ -17,6 +17,31 @@
 
 关键心法：这些工具不是竞品，是**不同精度的滤网**。`MALLOC_CHECK_` 适合生产环境兜底，ASan 适合开发期盘前全量跑，valgrind（书没讲）适合深挖未初始化读。
 
+### 书外补充：ASan / Valgrind / heaptrack 三件套选型（✅ 本机实测）
+
+书里的老三件之外，现代 Linux 内存调试的日常主力是这三件——分工如下：
+
+| 工具 | 介入方式 | 运行开销 | 最擅长 | 局限 |
+|---|---|---|---|---|
+| **ASan** | 编译期插桩 `-fsanitize=address` | 约 2× | 越界（堆/栈/全局）、UAF、Use-After-Return、泄漏（LSan） | 要重编；内存占用大，嵌入式目标板跑不动时在 x86 宿主机复现 |
+| **Valgrind（Memcheck）** | 动态二进制插桩，**无需重编** | 10×–30×+ | **未初始化内存读**（独家强项）、非法读写、重复释放、泄漏 | 极慢——压测/实时场景不可用 |
+| **heaptrack** | 拦截分配函数 | 低（比 ASan 还轻） | **堆泄漏定位**（分配点+调用栈）、分配热点、峰值来源 | 只管堆分配统计，不抓越界/未初始化 |
+
+**本机实测**（Ubuntu 24.04，gcc 13.3 / valgrind 3.22）：
+
+```text
+ASan 抓 p[4]=1（int[4] 越界）  → heap-buffer-overflow，含完整栈与 BuildId ✓
+Valgrind 抓未初始化 int 分支   → Conditional jump or move depends on uninitialised value(s) ✓
+（heaptrack 本机未装，需 sudo apt install heaptrack；形态与用法同下）
+```
+
+**选型口诀**：
+
+- 莫名崩溃/越界/UAF → 先 **ASan**（加 `-fno-omit-frame-pointer` 栈更清）；
+- 不能重编、或怀疑未初始化读 → **Valgrind**（`--leak-check=full --show-leak-kinds=all`）；
+- RSS 持续上涨、想知道谁在疯狂分配 → **heaptrack**（`heaptrack ./app` 出报告）；
+- 嵌入式目标板资源紧 → 宿主机 ASan/heaptrack 跑单测，板上靠 gdb + coredump + `/proc/<pid>/smaps` 轻量定位。
+
 > 生活类比：`MALLOC_CHECK_` 是「仓库管理员月底盘点发现标签对不上」，ASan 是「每个摊位都装了红外报警，手一伸出去就响」。前者便宜但滞后，后者当场但费电。
 
 ---
