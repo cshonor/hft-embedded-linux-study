@@ -65,7 +65,7 @@ gdb 自带的 `print` 对简单类型够用，但遇到 `std::vector`、链表�
 
 ---
 
-## 本章可运行实验（本轮未实跑，需在 Linux / Pi 5 上验证）
+## 本章可运行实验（✅ 2026-12-31 本机实测：Ubuntu 24.04 / gdb 15.1 / Python 3.12）
 
 `mycmd.gdb`（不用 Python，先用 `define` 练手）：
 
@@ -109,7 +109,7 @@ gdb -batch -ex "source pretty.py" -ex "break main" -ex run -ex "p p" ./target
 | `showregs` 一条命令输出寄存器 + 栈顶 + 5 帧 | `9.2` 自定义命令生效 |
 | `p p` 显示 `Pair(a=..., b=...)` 而非原始字段列表 | `9.1.2` pretty printer 生效 |
 
-**验证路径**：Linux / Pi 5（`gdb` 需带 Python 支持，多数发行版默认有）；Mac 本机无 gdb，本轮未实跑。
+**验证路径**：✅ 本机 Linux 已实跑（gdb 15.1 自带 Python 3.12 支持）——`showregs` 一条命令输出寄存器+栈顶+调用栈；`p p` 显示 `Pair(a=3, b=4)`（pretty printer 生效）。注意 `pair_probe.c` 需自备（`typedef struct {int a; int b;} pair_t; pair_t p = {3,4};`）。
 **翻车点**：pretty printer 的 `val.type` 字符串要和实际类型完全一致，`typedef` / 匿名结构会匹配不上；`gdb.pretty_printers` 是**全局列表**，脚本重复 source 会重复注册。
 
 ---

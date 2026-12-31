@@ -61,9 +61,30 @@
 
 ---
 
-## 本章可运行实验（本轮未实跑，需在 Linux / Pi 5 上验证）
+## 本章可运行实验（✅ 2026-12-31 本机实测：Ubuntu 24.04 / gdb 15.1 + gdbserver）
 
-> 各小节篇里的「代码自测」是**概念自测题**；上面这份可运行 C 实验是**章级共享**的，避免同一份代码在每篇里重复。
+gdbserver 远程调试的**本机 loopback 版**（把"板子"换成本机回环地址，链路完全相同）：
+
+```bash
+# 终端 1：gdbserver 托管目标程序
+gdbserver --once 127.0.0.1:4242 ./target
+
+# 终端 2：gdb 连上去
+gdb -batch -ex 'target remote 127.0.0.1:4242' -ex 'b main' -ex continue -ex 'p p.a + p.b' ./target
+```
+
+**本机实测输出**：
+
+```text
+Listening on port 4242
+Remote debugging from host 127.0.0.1, port 53756
+Breakpoint 1, main () at pair_probe.c:4     ← 断点命中
+$1 = 7                                       ← 远程读变量正常
+```
+
+在 Pi 5 上时把 `127.0.0.1:4242` 换成板子的 IP 即可，其余一字不改（RSP 协议与平台无关）。
+
+> 各小节篇里的「代码自测」是**概念自测题**；本章可运行实验是**章级共享**的，避免同一份代码在每篇里重复。
 
 ## 衔接
 
