@@ -715,8 +715,16 @@ def build_book(book, chapters, appendices):
             dest = out_dir / "assets"
             dest.mkdir(exist_ok=True)
             for f in adir.iterdir():
-                if f.is_file():
-                    shutil.copy2(f, dest / f.name)
+                if not f.is_file():
+                    continue
+                d = dest / f.name
+                # 内容相同就跳过：避免重复拷贝，也绕开文件被预览占用导致的写失败
+                if d.exists() and d.read_bytes() == f.read_bytes():
+                    continue
+                try:
+                    shutil.copy2(f, d)
+                except PermissionError:
+                    print(f"  ! assets 拷贝跳过（文件被占用）: {d}")
     return n, all_pages
 
 # ---------- 顶层封面（跨全部书，按领域分组） ----------
