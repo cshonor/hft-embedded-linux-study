@@ -1669,9 +1669,6 @@ mmap(NULL, 204800, ...) = 0x7f...       ← 200 KB 大块不走 arena，直接 m
 munmap(0x7f..., 204800) = 0             ← free(big)：立刻 munmap 还给 OS
 </code></pre>
 <p>注意 <strong><code class="c">free(a)</code> 之后没有任何 syscall</strong>——那 40 字节只是挂回 bin 里等下次复用，RSS 纹丝不动。这就是"RSS 高 ≠ 泄漏"的物理来源：小块还给了批发商，没还给内核。</p>
-<blockquote>
-<p><strong>换个类比把这条说透</strong>（和上面例子同一件事）：你从公司文具柜（内核）领了一卷 40cm 胶带（40 字节），用完了没有退回文具柜，而是放回自己抽屉（bin）里等下次用。从文具柜管理员（RSS 统计）的视角看，你名下的物资一点没少——但这不叫"弄丢"（泄漏），胶带还在你抽屉里随时能复用。<strong>泄漏是另一种情况</strong>：胶带不知道被你塞哪了，永远找不回来——那才是问题。判定时别只看 RSS 高，要用 valgrind/LSan 看「永远找不回来的块」有没有增长（Ch14）。</p>
-</blockquote>
 <h3><code class="c">malloc_usable_size</code> 到底返回的是什么</h3>
 <p>上面例子里的 <code class="c">malloc_usable_size(a)</code> 读的是<strong>分配器内部账本</strong>：你申请的字节数，经过「加 chunk 头 + 对齐到 16 字节」之后，这块 chunk 实际给你多少字节。它是 glibc 的非标准扩展（声明在 <code class="c">&lt;malloc.h&gt;</code>），jemalloc/tcmalloc 有同名函数，Windows 对应物是 <code class="c">_msize()</code>。</p>
 <p><strong>本机实测</strong>（Ubuntu 24.04，glibc 2.39）能看出 ptmalloc 的分档粒度：</p>
@@ -1758,6 +1755,16 @@ calloc(3,16) → usable 56    ← 48 请求 → 56（+8）
 <td>RSS 一直涨就一定是泄漏</td>
 <td>内存没还回来=忘了 free</td>
 <td>ptmalloc 把小块留在 arena/bin 复用，RSS 是历史水位；要用 valgrind/LSan 判定真泄漏</td>
+</tr>
+<tr>
+<td>chunk 头里有"我空闲吗"标志位</td>
+<td>每块的头记录自己是空闲/在用</td>
+<td><strong>没有</strong>。块的在用状态存在<strong>下一块</strong>的 P 位里（2026-10 本机实测：<code class="c">free(a)</code> 后 B.size 从 <code class="c">0x511</code>→<code class="c">0x510</code>，P 位清 0）；判断"这空闲吗"要往前走一块——这正是 2.2 合并逻辑的物理基础</td>
+</tr>
+<tr>
+<td>free 后下一块的 P 位一定会清 0</td>
+<td>free 总是更新边界标记</td>
+<td><strong>tcache 不走这条路</strong>：小块（≤1032B）free 时直接挂 tcache 链表，P 位保持 1 不变（实测 D.size 恒为 <code class="c">0x51</code>），防止相邻块被合并、省掉清位开销。所以 gdb 里看到 P=1 不代表上一块没 free——它可能在 tcache 里</td>
 </tr>
 <tr>
 <td>以为只有一个堆</td>
