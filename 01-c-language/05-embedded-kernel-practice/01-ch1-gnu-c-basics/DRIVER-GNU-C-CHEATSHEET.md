@@ -33,6 +33,23 @@ struct regmap {
 } __attribute__((packed));
 ```
 
+### 高频 `__attribute__` 速查（嵌入式场景版）
+
+嵌入式/内核代码里 GNU 扩展是「日常词汇」，下面这组按出现频率排序。语法统一是 `__attribute__((xxx))`（两层括号，GNU 扩展不是 C 标准）；内核从不裸写，一律封成短宏（`__packed`、`__aligned(n)`、`__noreturn`……），认得宏 = 认得属性。
+
+| 属性 | 嵌入式里干什么 | 风险 / 注意 | 深挖 |
+|------|----------------|-------------|------|
+| `packed` | 寄存器块、网络协议头的紧凑布局 | 未对齐访问：x86 变慢，部分 ARM 直接 `SIGBUS`；HFT 慎用 | [2.2.4](../02-ch2-gnu-c-advanced/2.2-aligned/2.2.4-属性声明-packed.md) |
+| `aligned(N)` | cache 行对齐（64B）、DMA 缓冲、防 false sharing | N 必须是 2 的幂；管不了 malloc 的运行时分配 | [2.2](../02-ch2-gnu-c-advanced/2.2-aligned/2.2-属性声明-aligned.md) |
+| `section("...")` | 放进指定 ELF 段：`__init`/`__exit`、initcall 表 | 段名写错静默落到默认段 | [2.1.2](../02-ch2-gnu-c-advanced/2.1-section/2.1.2-属性声明-section.md) |
+| `noreturn` | `panic()`/`do_exit()` 类函数永不返回 | 谎称 noreturn = 静默 UB（实测 SIGSEGV） | [2.1.1](../02-ch2-gnu-c-advanced/2.1-section/2.1.1-GNU-C编译器扩展关键字-__attribute__.md) |
+| `always_inline` / `noinline` | 低延迟热路径强制内联 / 性能调试时禁止内联 | always_inline 滥用胀代码挤 i-cache；做不到内联时 always_inline 直接报错 | [1.6.1](./1.6-inline/1.6.1-属性声明-noinline.md) |
+| `hot` / `cold` | 冷热路径分开放，热路径不占 i-cache | gcc 会把热函数里的冷分支自动抽成 `xxx.cold` | [2.1.1 实测](../02-ch2-gnu-c-advanced/2.1-section/2.1.1-GNU-C编译器扩展关键字-__attribute__.md) |
+| `constructor` / `destructor` | main 之前/退出前自动执行（初始化钩子） | 内核里对应物是 initcall 机制（section + 链接表实现） | [2.1.1](../02-ch2-gnu-c-advanced/2.1-section/2.1.1-GNU-C编译器扩展关键字-__attribute__.md) |
+| `unused` | 条件编译下抑制未使用警告 | — | [2.1.1](../02-ch2-gnu-c-advanced/2.1-section/2.1.1-GNU-C编译器扩展关键字-__attribute__.md) |
+
+顺带记住一个常见混淆：**`restrict` 不是 attribute**——它是 C99 标准关键字，承诺指针无别名，低延迟代码常用；不写进 `__attribute__((...))` 里。辨析见 [2.1.1「别混淆」](../02-ch2-gnu-c-advanced/2.1-section/2.1.1-GNU-C编译器扩展关键字-__attribute__.md)。
+
 ### 语句表达式 + typeof（宏）
 
 ```c
