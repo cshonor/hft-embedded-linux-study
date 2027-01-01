@@ -1669,6 +1669,23 @@ mmap(NULL, 204800, ...) = 0x7f...       ← 200 KB 大块不走 arena，直接 m
 munmap(0x7f..., 204800) = 0             ← free(big)：立刻 munmap 还给 OS
 </code></pre>
 <p>注意 <strong><code class="c">free(a)</code> 之后没有任何 syscall</strong>——那 40 字节只是挂回 bin 里等下次复用，RSS 纹丝不动。这就是"RSS 高 ≠ 泄漏"的物理来源：小块还给了批发商，没还给内核。</p>
+<h3><code class="c">malloc_usable_size</code> 到底返回的是什么</h3>
+<p>上面例子里的 <code class="c">malloc_usable_size(a)</code> 读的是<strong>分配器内部账本</strong>：你申请的字节数，经过「加 chunk 头 + 对齐到 16 字节」之后，这块 chunk 实际给你多少字节。它是 glibc 的非标准扩展（声明在 <code class="c">&lt;malloc.h&gt;</code>），jemalloc/tcmalloc 有同名函数，Windows 对应物是 <code class="c">_msize()</code>。</p>
+<p><strong>本机实测</strong>（Ubuntu 24.04，glibc 2.39）能看出 ptmalloc 的分档粒度：</p>
+<pre class="code" data-label="text"><code class="c">malloc( 1) → usable 24      ← 最小 chunk：8 头 + 16 对齐
+malloc(15) → usable 24
+malloc(22) → usable 24
+malloc(29) → usable 40      ← 跨过 24 后进入下一档
+malloc(36) → usable 40
+calloc(3,16) → usable 56    ← 48 请求 → 56（+8）
+</code></pre>
+<p>规律：<strong>请求的字节数先 +8（chunk 头内嵌），再向上取整到 16 的倍数</strong>，usable 就是那档的大小。所以 <code class="c">malloc(32)</code> 实际可用 40（32+8=40，正好落在档上）。</p>
+<p><strong>三个使用注意</strong>：</p>
+<ol>
+<li><strong>它不是标准函数</strong>——跨平台代码里用它换 <code class="c">sizeof</code> 思路要慎重；它的正确位置是<strong>调试/统计</strong>（统计实际内存开销、看缓冲区有没有富余），不是生产逻辑。</li>
+<li><strong>绝不能用它做边界判断</strong>。<code class="c">malloc_usable_size</code> 告诉你的是分配器给了多大，<strong>不是你逻辑上的容量</strong>——解析协议/拷贝数据时按它写数据，就是把「分配器内部布局」当成「业务缓冲区长度」，越界写得理直气壮。分配器给你的富余（比如申请 29 给了 40）<strong>不等于你有权使用那 11 字节</strong>。</li>
+<li><strong>越界踩到的第一样东西</strong>就在这 8 字节头部里（chunk 的 size 字段）——所以本节的「你踩的是账本」可以精确到：<code class="c">p[usable]</code> 起的若干字节，就是下一个 chunk 的头。</li>
+</ol>
 <blockquote>
 <p>这一篇只管一个知识点：读完你应该能说清「它是什么、什么时候会碰到、第一步看什么」。更细的命令与真实输出在 <code class="c">symptom/</code> 对应篇里。</p>
 </blockquote>
