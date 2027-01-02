@@ -525,8 +525,16 @@ f(3.14);           // T = double
 <p>听起来很美好。<strong>坑在于：</strong> <code class="c">T</code> 推成什么，不只取决于你传什么，还取决于形参 <code class="c">param</code> 的写法（<code class="c">T&amp;</code>？<code class="c">T&amp;&amp;</code>？<code class="c">T</code>？）。同一个实参，形参换个写法，<code class="c">T</code> 就不一样。而且推导规则里有几个"反直觉"的地方（比如按值传参会把 const 剥掉），不懂规则就会在泛型代码里踩坑。</p>
 <p>这节就是把这些规则讲清楚。<strong>读不懂 muduo 回调、DPDK C++ 封装里的 <code class="c">template&lt;class F&gt; void set_cb(F&amp;&amp; f)</code>，根因多半是这节没吃透。</strong></p>
 <hr />
-<h2>形态一：ParamType 是引用（<code class="c">T&amp;</code>）</h2>
-<p><strong>一句话直觉：</strong> 形参是引用时，实参的"引用性"被剥掉，const 被保留进 T。</p>
+<h2>形态一：ParamType 是引用（<code class="c">T&amp;</code> 或 <code class="c">const T&amp;</code>）</h2>
+<p><strong>一句话直觉：</strong> 形参是引用时，推导只关心"被引用对象的类型"——实参的引用性不参与，<code class="c">const</code> 必须保留进 <code class="c">T</code>。</p>
+<h3>规则与三步走</h3>
+<p>调用 <code class="c">f(expr)</code> 时按开头的顺序走：</p>
+<ol>
+<li><strong>读外壳</strong>：<code class="c">T&amp;</code>，外壳只收了一个 <code class="c">&amp;</code>；</li>
+<li><strong>推 <code class="c">T</code></strong>：把 <code class="c">expr</code> 的类型往外壳里装——引用性忽略（表达式层面本来就没有引用），剩下的部分全部归 <code class="c">T</code>，<strong>包括 <code class="c">const</code></strong>；</li>
+<li><strong>代入</strong>：<code class="c">param</code> 的类型 = <code class="c">T&amp;</code>。</li>
+</ol>
+<h3>三个调用逐个走</h3>
 <pre class="code" data-label="cpp"><code class="c">template&lt;class T&gt;
 void f(T&amp; param);
 
@@ -538,7 +546,24 @@ f(x);    // T 推为 int，        param 类型是 int&amp;
 f(cx);   // T 推为 const int，  param 类型是 const int&amp;
 f(rx);   // T 推为 const int，  param 类型是 const int&amp;（引用性被忽略）
 </code></pre>
-<p><strong>规则：</strong> <code class="c">expr</code> 的引用性被忽略，<code class="c">const</code> 被保留进 <code class="c">T</code>。</p>
+<ul>
+<li><strong><code class="c">f(x)</code></strong>：<code class="c">x</code> 的类型是 <code class="c">int</code>，没有 const 要处理，<code class="c">T = int</code>，代入得 <code class="c">param</code> 是 <code class="c">int&amp;</code>。</li>
+<li><strong><code class="c">f(cx)</code></strong>：<code class="c">cx</code> 的类型是 <code class="c">const int</code>。外壳只收 <code class="c">&amp;</code>，<code class="c">const</code> 没处去，必须进 <code class="c">T</code>——<code class="c">T = const int</code>，代入得 <code class="c">param</code> 是 <code class="c">const int&amp;</code>。</li>
+<li><strong><code class="c">f(rx)</code></strong>：<code class="c">rx</code> 声明类型是 <code class="c">const int&amp;</code>，但作为表达式它的类型是 <code class="c">const int</code>（引用性在进入推导前就没了，机制见深挖节），所以结果和 <code class="c">f(cx)</code> 完全一样。</li>
+</ul>
+<h3>const 为什么必须进 T（反面论证）</h3>
+<p>假设规则允许剥掉 const：<code class="c">f(cx)</code> 时 <code class="c">T = int</code>，<code class="c">param</code> 就是 <code class="c">int&amp;</code>——函数里写 <code class="c">param = 99;</code> 将改掉一个 const 对象，const 承诺形同虚设。类型系统不允许开这个口子，所以 <code class="c">T&amp;</code> 形态下实参的 const <strong>只能</strong>进 <code class="c">T</code>。这也回答了"能不能传 const 变量给 <code class="c">T&amp;</code>"：能传，代价是 <code class="c">T</code> 带上 const，函数里就不能改。</p>
+<h3>变体：外壳自己带 const 的 <code class="c">const T&amp;</code></h3>
+<pre class="code" data-label="cpp"><code class="c">template&lt;class T&gt;
+void g(const T&amp; param);
+
+int x = 27;
+const int cx = x;
+
+g(x);    // T 推为 int；param 类型是 const int&amp;（const 由外壳提供）
+g(cx);   // T 推为 int；param 类型是 const int&amp;
+</code></pre>
+<p>第二行是关键：外壳里已经有 const 了，<code class="c">cx</code> 的 const 被外壳"收走"，不用再进 <code class="c">T</code>——所以 <code class="c">T = int</code>，不是 <code class="c">const int</code>。<strong>同一个 <code class="c">cx</code>，<code class="c">f(cx)</code>（外壳 <code class="c">T&amp;</code>）推 <code class="c">T = const int</code>，<code class="c">g(cx)</code>（外壳 <code class="c">const T&amp;</code>）推 <code class="c">T = int</code></strong>——这就是"修饰归属决定 <code class="c">T</code>"最直接的例子。另外 <code class="c">const T&amp;</code> 还能绑右值（<code class="c">g(27)</code> 合法），<code class="c">T&amp;</code> 做不到。</p>
 <p><strong>新手陷阱：</strong> <code class="c">rx</code> 虽然是 <code class="c">const int&amp;</code>，但推导时<strong>引用性被剥掉</strong>，<code class="c">T</code> 推成 <code class="c">const int</code>（不是 <code class="c">const int&amp;</code>）。<code class="c">param</code> 的那个 <code class="c">&amp;</code> 是 <code class="c">ParamType</code> 自己加的，不是从 <code class="c">expr</code> 继承的。</p>
 <blockquote>
 <p>机制根源见下面「深挖：为什么推导看不见 <code class="c">&amp;</code>」——这不是一条孤立的记忆规则，而是"表达式没有引用类型"的必然结果。</p>
@@ -551,25 +576,77 @@ f(rx);   // T 推为 const int，  param 类型是 const int&amp;（引用性被
 <strong>判断标准：</strong> 只有当<strong>类型推导发生</strong>（模板 + <code class="c">T&amp;&amp;</code>）时才是万能引用。<code class="c">void f(int&amp;&amp;)</code> 这种没有推导的，就是普通右值引用。
 这玩意儿是完美转发的根基（Item 25 详谈），现在先记住"能接左右两种值"就行。</p>
 </blockquote>
+<h3>规则与三步走</h3>
+<ol>
+<li><strong>读外壳</strong>：<code class="c">T&amp;&amp;</code>，模板 + 推导，确认是万能引用；</li>
+<li><strong>推 <code class="c">T</code></strong>：先问实参是左值还是右值——
+   - <strong>左值</strong> → <code class="c">T</code> 推为「实参类型 + <code class="c">&amp;</code>」（引用类型，这是 <code class="c">T&amp;&amp;</code> 的专属特例）；
+   - <strong>右值</strong> → <code class="c">T</code> 推为实参类型本身（const 保留）；</li>
+<li><strong>代入 + 折叠</strong>：把 <code class="c">T</code> 代回 <code class="c">T&amp;&amp;</code>，出现"引用的引用"就按折叠规则压成一个。</li>
+</ol>
+<h3>四个调用逐个走</h3>
 <pre class="code" data-label="cpp"><code class="c">template&lt;class T&gt;
 void f(T&amp;&amp; param);
 
 int x = 27;
-f(x);    // x 是左值 → T 推为 int&amp;，  param 是 int&amp; &amp;&amp; → 折叠成 int&amp;
-f(27);   // 27 是右值 → T 推为 int，  param 是 int&amp;&amp;
+const int cx = x;
+
+f(x);            // 左值       → T = int&amp;；       param = int&amp; &amp;&amp;       → 折叠成 int&amp;
+f(cx);           // const 左值 → T = const int&amp;； param = const int&amp; &amp;&amp; → 折叠成 const int&amp;
+f(27);           // 右值       → T = int；        param = int&amp;&amp;（无需折叠）
+f(std::move(x)); // move 产出右值 → T = int；     param = int&amp;&amp;
 </code></pre>
-<p><strong>规则：</strong>
-- 左值实参 → <code class="c">T</code> 推为 <code class="c">T&amp;</code>（引用折叠后 <code class="c">param</code> 是 <code class="c">T&amp;</code>）
-- 右值实参 → <code class="c">T</code> 推为 <code class="c">T</code>（<code class="c">param</code> 是 <code class="c">T&amp;&amp;</code>）</p>
-<blockquote>
-<p><strong>术语铺垫：什么是"引用折叠"？</strong>
-C++ 不允许"引用的引用"（<code class="c">int&amp; &amp;</code>），但模板推导会产生这种情况。规则很简单：<strong>只要其中有一个是左值引用（<code class="c">&amp;</code>），结果就是 <code class="c">&amp;</code>；只有两个都是右值引用（<code class="c">&amp;&amp;</code>），结果才是 <code class="c">&amp;&amp;</code>。</strong>
-记法：<code class="c">&amp;</code> 比 <code class="c">&amp;&amp;</code> "强"，一个 <code class="c">&amp;</code> 就把 <code class="c">&amp;&amp;</code> 拉下水。
-这规则决定了万能引用接左值时变成左值引用——不是魔法，是折叠。</p>
-</blockquote>
+<h3>为什么左值要把 T 推成引用（反面论证）</h3>
+<p>目标只有一个：<strong>让 <code class="c">param</code> 能绑上实参</strong>。假设左值也按普通规则推 <code class="c">T = int</code>，那 <code class="c">param</code> 的类型是 <code class="c">int&amp;&amp;</code>——右值引用不能绑左值，<code class="c">f(x)</code> 直接编译错误，"万能"就名不副实了。所以规则给左值开特例：<code class="c">T</code> 推成 <code class="c">int&amp;</code>，代入得 <code class="c">int&amp; &amp;&amp;</code>，折叠后正好是左值引用 <code class="c">int&amp;</code>，能绑 <code class="c">x</code>。<code class="c">T</code> 推成引用类型不是为了表达"x 是引用"，而是为了让代入折叠后的 <code class="c">param</code> 恰好能绑——<strong>手段是 T，目的是 param</strong>。</p>
+<h3>引用折叠的四种组合</h3>
+<p>C++ 不允许"引用的引用"，代入后撞上时就折叠：</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th><code class="c">T</code> 推为</th>
+<th>外壳</th>
+<th>代入后</th>
+<th>折叠结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="c">int</code></td>
+<td><code class="c">&amp;&amp;</code></td>
+<td><code class="c">int&amp;&amp;</code></td>
+<td><code class="c">int&amp;&amp;</code></td>
+</tr>
+<tr>
+<td><code class="c">int&amp;</code></td>
+<td><code class="c">&amp;&amp;</code></td>
+<td><code class="c">int&amp; &amp;&amp;</code></td>
+<td><code class="c">int&amp;</code></td>
+</tr>
+<tr>
+<td><code class="c">int</code></td>
+<td><code class="c">&amp;</code>（对照）</td>
+<td><code class="c">int&amp;</code></td>
+<td><code class="c">int&amp;</code></td>
+</tr>
+<tr>
+<td><code class="c">int&amp;</code></td>
+<td><code class="c">&amp;</code>（对照）</td>
+<td><code class="c">int&amp; &amp;</code></td>
+<td><code class="c">int&amp;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>规则：只要有一个是 <code class="c">&amp;</code>，结果就是 <code class="c">&amp;</code>；两个都是 <code class="c">&amp;&amp;</code> 才是 <code class="c">&amp;&amp;</code>。</strong> 记法：<code class="c">&amp;</code> 比 <code class="c">&amp;&amp;</code> "强"，一个 <code class="c">&amp;</code> 就把 <code class="c">&amp;&amp;</code> 拉下水。万能引用接左值变成左值引用，靠的就是这条——不是魔法，是折叠。</p>
 <hr />
 <h2>形态三：ParamType 是按值（<code class="c">T</code>）</h2>
-<p><strong>一句话直觉：</strong> 按值传递 = 拷贝一份，副本上的 const 没意义，所以顶层 const 被剥掉。</p>
+<p><strong>一句话直觉：</strong> 按值传递 = 造一份独立副本，副本上的顶层 const 没意义，所以剥掉；但副本若是指针，它指向的 const 数据还是 const。</p>
+<h3>规则与三步走</h3>
+<ol>
+<li><strong>读外壳</strong>：<code class="c">T</code>，什么修饰都没有——修饰无处可放；</li>
+<li><strong>推 <code class="c">T</code></strong>：忽略实参的引用性，再剥掉<strong>顶层 const</strong>，剩下的归 <code class="c">T</code>；</li>
+<li><strong>代入</strong>：<code class="c">param</code> 的类型 = <code class="c">T</code>（按值形态下两者必然相同，这是唯一"T 和 param 看起来一样"的形态）。</li>
+</ol>
+<h3>三个调用逐个走</h3>
 <pre class="code" data-label="cpp"><code class="c">template&lt;class T&gt;
 void f(T param);  // 按值传递（拷贝）
 
@@ -577,11 +654,19 @@ int x = 27;
 const int cx = x;
 const char* const ptr = &quot;hello&quot;;  // 顶层 const（指针本身）+ 底层 const（指向的字符）
 
-f(x);    // T 推为 int
-f(cx);   // T 推为 int（顶层 const 被剥掉！）
-f(ptr);  // T 推为 const char*（顶层 const 剥掉，底层 const 保留）
+f(x);    // T 推为 int；param 是 int
+f(cx);   // T 推为 int；param 是 int（顶层 const 被剥掉！）
+f(ptr);  // T 推为 const char*；param 是 const char*（顶层剥、底层留）
 </code></pre>
-<p><strong>规则：</strong> 按值传递会剥掉<strong>顶层 const</strong> 和引用性，但保留<strong>底层 const</strong>。</p>
+<ul>
+<li><strong><code class="c">f(x)</code></strong>：<code class="c">x</code> 是 <code class="c">int</code>，没有什么可剥，<code class="c">T = int</code>。</li>
+<li><strong><code class="c">f(cx)</code></strong>：<code class="c">cx</code> 是 <code class="c">const int</code>，const 是顶层（修饰 <code class="c">cx</code> 本身）——剥掉，<code class="c">T = int</code>。所以函数里 <code class="c">param = 10;</code> 合法，改的是副本，<code class="c">cx</code> 还是 5。</li>
+<li><strong><code class="c">f(ptr)</code></strong>：<code class="c">ptr</code> 有两层 const。顶层（指针本身不可改指向）剥掉；底层（指向的字符不可改）保留——<code class="c">T = const char*</code>。结果：<code class="c">param</code> 可以改指向别的字符串，但不能通过它改字符。</li>
+</ul>
+<h3>为什么顶层能剥、底层不能剥（反面论证）</h3>
+<p><strong>顶层 const 限定的是"这个变量本身不可改"。</strong> 按值传递造的是新副本，改副本不影响原对象——副本上的 const 保护不了任何东西，纯属碍事，所以规则特许剥掉。</p>
+<p><strong>底层 const 限定的是"指向的数据不可改"。</strong> 副本指针指向的还是原来那块 const 数据。假设底层也剥：<code class="c">f(ptr)</code> 推 <code class="c">T = char*</code>，函数里 <code class="c">param[0] = 'H';</code> 就会去改字符串常量——未定义行为，典型结果是段错误。类型系统不允许开这个口子，所以底层 const 必须保留。</p>
+<p>一句话：<strong>剥不剥的标准是"剥了之后能不能碰到原对象的 const 数据"</strong>——顶层 const 剥了只影响副本，安全；底层 const 剥了能碰到原数据，禁止。</p>
 <p><strong>新手陷阱：</strong> 这是最容易踩的坑——传 <code class="c">const int</code> 给按值形参，<code class="c">T</code> 是 <code class="c">int</code> 不是 <code class="c">const int</code>。很多人在泛型代码里发现"const 怎么没了"，根因在这。</p>
 <p><strong>顶层 vs 底层 const 速记：</strong>
 | 表达式 | 顶层 const | 底层 const | 大白话 |
