@@ -577,7 +577,7 @@ std::array<int, arraySize(keyMap)> mappedKeys;  // 编译期拿 256，零运行�
 #include <typeinfo>
 
 template<class T> void byRef(T& param)       { std::cout << "byRef    T=" << typeid(T).name() << "\n"; }
-template<class T> byUniRef(T&& param)        { std::cout << "uniRef   T=" << typeid(T).name() << "\n"; }
+template<class T> void byUniRef(T&& param)   { std::cout << "uniRef   T=" << typeid(T).name() << "\n"; }
 template<class T> void byVal(T param)        { std::cout << "byVal    T=" << typeid(T).name() << "\n"; }
 
 int main() {
@@ -598,6 +598,17 @@ int main() {
 ```
 
 > 注：`typeid(T).name()` 输出是编译器相关的 mangled 名（gcc 下 `int` 是 `i`，`const int` 是 `Ki`），重点是看**不同形态下 T 不同**，不用纠结名字。
+
+### 编译期验证版（三种形态的全部调用）
+
+上面运行时打印版只能"看"，本目录下的 [item01-three-forms.cpp](./item01-three-forms.cpp) 用 `static_assert` 把三种形态涉及的**全部 14 个调用**（含 `const T&` 变体、`std::move` 右值、`const char* const ptr` 双层 const）在编译期逐一钉死——**编译通过即推导结果与本文规则一致**。手法：probe 函数只有声明没有定义，只出现在 `decltype` 里（不求值），用返回类型 `As<T>` 把推出来的 `T` 套出来交给 `std::is_same_v` 检查。
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Werror item01-three-forms.cpp && ./a.out
+# 输出：all static_assert passed: T deductions match Item 1 rules
+```
+
+已验证：gcc 13.2（Compiler Explorer），`-std=c++17 -Wall -Wextra -Werror` 零告警，全部 static_assert 通过。
 
 ---
 
