@@ -380,8 +380,48 @@ decltype((x)) y;    // decltype((x)) → int&amp;  ！加括号变成引用
 <blockquote>
 <p><strong>所属章节：</strong> <a href="#intro">ch01 类型推导</a> · Items 1–4 的第 1 条
 <strong>难度：</strong> ⭐⭐⭐（M1 硬门槛，第一次读不懂很正常，读完 ch04 智能指针再回来复习会顺很多）
-<strong>一句话：</strong> 模板推导有三种形态，按值传递会剥掉顶层 const；文末深挖节讲清"推导为什么看不见 <code class="c">&amp;</code>"的机制根源。</p>
+<strong>一句话：</strong> 一次调用推两样东西——<code class="c">T</code> 和 <code class="c">param</code> 的类型，它们通常不一样；规则按 <code class="c">ParamType</code> 三种形态分开，按值传递会剥掉顶层 const；文末深挖节讲清"推导为什么看不见 <code class="c">&amp;</code>"的机制根源。</p>
 </blockquote>
+<hr />
+<h2>先钉死一件事：推导推的是两个类型，不是一个</h2>
+<p>学模板类型推导，第一个要回答的问题是：<strong>编译器到底在推什么？</strong></p>
+<pre class="code" data-label="cpp"><code class="c">template&lt;typename T&gt;
+void f(ParamType param);   // ParamType 是带修饰的 T：T、T&amp;、const T&amp;、T&amp;&amp; ...
+
+f(expr);                   // 调用时传一个表达式 expr
+</code></pre>
+<p>答案是：<strong>一次调用，推两样东西</strong>——</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>被推的东西</th>
+<th>是什么</th>
+<th>由什么决定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code class="c">T</code> 的类型</strong>（模板实参）</td>
+<td>尖括号里的占位符被替换成什么</td>
+<td><code class="c">expr</code> 的类型 + <code class="c">ParamType</code> 的形状（反解规则）</td>
+</tr>
+<tr>
+<td><strong><code class="c">param</code> 的类型</strong>（函数形参的最终类型）</td>
+<td>括号里这个变量实际是什么类型</td>
+<td>把推出来的 <code class="c">T</code> 代回 <code class="c">ParamType</code>，再经过可能的引用折叠</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>这两个结果通常不一样</strong>，因为 <code class="c">ParamType</code> 往往带着 <code class="c">const</code>、<code class="c">&amp;</code>、<code class="c">&amp;&amp;</code> 这些修饰。同一个调用里，它们各是各的：</p>
+<pre class="code" data-label="cpp"><code class="c">template&lt;typename T&gt;
+void f(const T&amp; param);    // ParamType = const T&amp;
+
+int x = 0;
+f(x);                      // T 推为 int；        param 的类型是 const int&amp;
+                           // ↑ T 没有 const、没有 &amp;；param 全都有
+</code></pre>
+<p>看清这个分工：后面讲每条"推导规则"时，都要听清主语——<strong>说的是 <code class="c">T</code> 推成什么，还是 <code class="c">param</code> 是什么类型</strong>。两条线并行，混在一起就全乱了。三种形态的分歧，本质是"<code class="c">T</code> 的反解规则"不同；而 <code class="c">param</code> 的类型永远是最后一步机械代入的结果，没有新规则。</p>
+<p>本节路线：三种形态（<code class="c">T&amp;</code> / <code class="c">T&amp;&amp;</code> / 按值）分别讲 <code class="c">T</code> 怎么反解，最后一节深挖"为什么推导看不见 <code class="c">&amp;</code>"——语言层与实现层的分层，以及四种常见说法的勘误。</p>
 <hr />
 <h2>为什么要学这个（先建立直觉）</h2>
 <p>如果你从 C 过来，函数参数的类型是你<strong>手写死</strong>的：</p>
@@ -397,12 +437,6 @@ f(3.14);           // T = double
 </code></pre>
 <p>听起来很美好。<strong>坑在于：</strong> <code class="c">T</code> 推成什么，不只取决于你传什么，还取决于形参 <code class="c">param</code> 的写法（<code class="c">T&amp;</code>？<code class="c">T&amp;&amp;</code>？<code class="c">T</code>？）。同一个实参，形参换个写法，<code class="c">T</code> 就不一样。而且推导规则里有几个"反直觉"的地方（比如按值传参会把 const 剥掉），不懂规则就会在泛型代码里踩坑。</p>
 <p>这节就是把这些规则讲清楚。<strong>读不懂 muduo 回调、DPDK C++ 封装里的 <code class="c">template&lt;class F&gt; void set_cb(F&amp;&amp; f)</code>，根因多半是这节没吃透。</strong></p>
-<hr />
-<h2>这节讲什么</h2>
-<p>模板形如 <code class="c">template&lt;class T&gt; void f(ParamType param)</code>，调用 <code class="c">f(expr)</code> 时编译器干两件事：
-1. 根据 <code class="c">expr</code> 推导 <code class="c">T</code> 的类型
-2. 根据 <code class="c">ParamType</code> 的形态（引用？万能引用？按值？）调整最终类型</p>
-<p>关键：<strong><code class="c">T</code> 的推导结果不仅取决于 <code class="c">expr</code>，还取决于 <code class="c">ParamType</code> 长什么样。</strong> 下面三种形态分别讲，最后一节深挖"为什么推导看不见 <code class="c">&amp;</code>"——语言层与实现层的分层，以及四种常见说法的勘误。</p>
 <hr />
 <h2>术语分层：模板参数、模板实参、函数形参别混</h2>
 <p>三个词在讨论推导时极易混用，先钉准：</p>
